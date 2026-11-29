@@ -106,31 +106,10 @@ export const SomaticAxisVisual: React.FC<{
         </>
       )}
 
-      {canonical === 'emotion' && (
-        <>
-          {/* Warm empathetic resonance & peaceful self-anchor ("Keluf") */}
-          <circle cx="28" cy="25" r="11" fill={violet} fillOpacity="0.12" />
-          <circle cx="22" cy="16" r="4" fill="#FCE0C8" stroke={violet} strokeWidth="2" />
-          <path
-            d="M22 21 C23 28, 23 35, 20 44 M23 25 L27 27"
-            stroke={violet}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <circle cx="34" cy="16" r="4" fill="#FCE0C8" stroke={orange} strokeWidth="2" />
-          <path
-            d="M34 21 C33 28, 33 35, 36 44 M33 25 L29 27"
-            stroke={orange}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <circle cx="28" cy="26" r="2.7" fill={violet} />
-        </>
-      )}
-
       {canonical === 'ethics' && (
         <>
-          {/* Two Rivers: autonomous grounded clarity & clear door handle */}
+          {/* Two Rivers, Emotion & Power Dynamics: autonomous grounded clarity & clear door handle */}
+          <circle cx="28" cy="25" r="11" fill={violet} fillOpacity="0.08" />
           <path
             d="M28 11 C26 22, 30 33, 28 44"
             stroke="#94A3B8"

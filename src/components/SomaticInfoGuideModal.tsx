@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Compass,
+  ExternalLink,
   Info,
   Layers,
   Search,
@@ -10,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
-import { AppNavTab, GuideSectionKey } from '../types/contactWays';
+import { AppNavTab, GuideSectionKey, MASTER_MATRIX_APP_URL } from '../types/contactWays';
 import { SomaticAxisVisual } from './SomaticAxisVisual';
 
 type SectionFilter = 'all' | GuideSectionKey;
@@ -22,7 +23,7 @@ const SECTION_TABS: Array<{
 }> = [
   { id: 'all', labelHe: 'הכל', labelEn: 'All' },
   { id: 'philosophy', labelHe: 'פילוסופיה ומבנה', labelEn: 'Philosophy & Structure' },
-  { id: 'axes_matrix', labelHe: '5 צירים ו-150 פרמטרים', labelEn: '5 Axes & 150 Matrix' },
+  { id: 'axes_matrix', labelHe: '4 צירים ו-120 מושגים', labelEn: '4 Axes & 120 Concepts' },
   { id: 'scores', labelHe: 'ספריית התרגולים (Scores)', labelEn: 'Guided Scores' },
   { id: 'manager', labelHe: 'סטודיו מנהל', labelEn: 'Manager Studio' },
 ];
@@ -119,37 +120,47 @@ export const SomaticInfoGuideModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-3 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={isHe ? topic.titleHe : topic.titleEn}
       onClick={closeGuideTopic}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#DCE8F5] bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Hub Header */}
-        <div className="border-b border-[#DCE8F5] bg-[#FBFDFF] px-5 py-4 space-y-3">
+        <div className="border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCE8F5] bg-white text-[#4F46E5]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#0F766E]">
                 <Compass className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-                  <span className="font-semibold text-[#4F46E5]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
+                  <span className="font-semibold text-[#0F766E]">
                     {tr('מרכז המדריך והאדריכלות', 'Interactive Somatic & Architecture Guide')}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {tr('מסך נוכחי:', 'Current view:')} <strong className="text-[#1E293B]">{activeScreenLabel}</strong>
+                    {tr('מסך נוכחי:', 'Current view:')} <strong className="text-[#0C0A09]">{activeScreenLabel}</strong>
                   </span>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={MASTER_MATRIX_APP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
+                  >
+                    <span>{tr('קובץ מאסטר (מאגר ידע)', 'Master File (Knowledge Base)')}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
-                <h2 className="font-display truncate text-base font-bold text-[#1E293B] sm:text-lg">
+                <h2 className="font-display truncate text-base font-bold text-[#0C0A09] sm:text-lg">
                   {tr(
-                    'מדריך שלם: 5 צירים, 150 פרמטרים, תרגולי Scores ומבנה האפליקציה',
-                    'Complete Guide: 5 Axes, 150 Matrix Parameters, Guided Scores & Flow',
+                    'מדריך שלם: 4 צירים, 120 מושגים (היכרות / מתקדם / חקר), תרגולי Scores ומבנה האפליקציה',
+                    'Complete Guide: 4 Axes, 120 Concepts (Intro / Advanced / Research), Guided Scores & Flow',
                   )}
                 </h2>
               </div>
@@ -158,7 +169,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
             <button
               type="button"
               onClick={closeGuideTopic}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-white hover:text-[#0C0A09]"
               aria-label={tr('סגור', 'Close')}
             >
               <X className="h-4 w-4" />
@@ -174,13 +185,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tr('חיפוש במדריך (מעקבים, כרטיסיות, מנהל)...', 'Search guide topics...')}
-                className="w-full rounded-xl border border-[#DCE8F5] bg-white py-1.5 ps-8 pe-7 text-xs text-[#1E293B] focus:border-[#4F46E5] focus:outline-none"
+                className="w-full rounded-xl border border-[#E7E5E4] bg-white py-1.5 ps-8 pe-7 text-xs text-[#1C1917] focus:border-[#0D9488] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 end-2 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]"
+                  className="absolute top-1/2 end-2 -translate-y-1/2 text-[#78716C] hover:text-[#0C0A09]"
                   aria-label={tr('נקה חיפוש', 'Clear search')}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -199,8 +210,8 @@ export const SomaticInfoGuideModal: React.FC = () => {
                     onClick={() => setSectionFilter(sec.id)}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                        : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]'
+                        ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                        : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA]'
                     }`}
                   >
                     <span>{isHe ? sec.labelHe : sec.labelEn}</span>
@@ -234,10 +245,10 @@ export const SomaticInfoGuideModal: React.FC = () => {
           </div>
 
           {/* Left Index Pane (Desktop / Tablet) */}
-          <aside className="hidden md:flex md:col-span-4 flex-col border-e border-[#DCE8F5] bg-[#FBFDFF] overflow-y-auto">
+          <aside className="hidden md:flex md:col-span-4 flex-col border-e-2 border-[#D6D3D1] bg-[#F7FAF9] overflow-y-auto">
             {filteredTopics.length === 0 ? (
               <div className="p-6 text-center space-y-3">
-                <p className="text-xs font-medium text-[#475569]">
+                <p className="text-xs font-medium text-[#57534E]">
                   {tr('לא נמצאו נושאים התואמים לחיפוש.', 'No guide topics match your search.')}
                 </p>
                 <button
@@ -246,13 +257,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                     setSearchQuery('');
                     setSectionFilter('all');
                   }}
-                  className="rounded-lg border border-[#DCE8F5] bg-white px-3 py-1.5 text-xs font-semibold text-[#4F46E5] hover:bg-[#F0F7FF]"
+                  className="rounded-lg border border-[#E7E5E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
                 >
                   {tr('נקה חיפוש', 'Clear Search')}
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#DCE8F5]">
+              <div className="divide-y divide-[#E7E5E4]">
                 {filteredTopics.map((t) => {
                   const active = t.id === topic.id;
                   const secMeta =
@@ -265,12 +276,12 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       onClick={() => openGuideTopic(t.id)}
                       className={`w-full px-4 py-3 text-start transition-colors ${
                         active
-                          ? 'bg-[#EEF2FF] border-s-4 border-s-[#4F46E5]'
+                          ? 'bg-[#F0FDFA] border-s-4 border-s-[#0D9488]'
                           : 'hover:bg-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#475569]">
-                        <span className={active ? 'text-[#4F46E5] font-semibold' : ''}>
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#57534E]">
+                        <span className={active ? 'text-[#0F766E] font-semibold' : ''}>
                           {isHe ? secMeta.labelHe : secMeta.labelEn}
                         </span>
                         {t.quickActions && t.quickActions.length > 0 && (
@@ -281,12 +292,12 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       </div>
                       <div
                         className={`mt-0.5 text-xs font-semibold leading-snug ${
-                          active ? 'text-[#312E81]' : 'text-[#1E293B]'
+                          active ? 'text-[#042F2E]' : 'text-[#0C0A09]'
                         }`}
                       >
                         {isHe ? t.titleHe : t.titleEn}
                       </div>
-                      <div className="mt-0.5 line-clamp-1 text-[11px] text-[#64748B]">
+                      <div className="mt-0.5 line-clamp-1 text-[11px] text-[#57534E]">
                         {isHe ? t.subtitleHe : t.subtitleEn}
                       </div>
                     </button>

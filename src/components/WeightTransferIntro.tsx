@@ -127,26 +127,26 @@ export const WeightTransferIntro: React.FC = () => {
       {/* Rationale Modal */}
       {showRationale && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
           onClick={() => setShowRationale(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-[#DCE8F5] bg-white p-6 text-start shadow-xl"
+            className="w-full max-w-md rounded-2xl border-2 border-[#D6D3D1] bg-white p-6 text-start shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-[#1E293B]">
+            <div className="flex items-center justify-between border-b-2 border-[#D6D3D1] pb-3">
+              <h3 className="font-display text-base font-bold text-[#0C0A09]">
                 {tr('מהות מהלך העברת המשקל', 'The Essence of Weight Transfer')}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowRationale(false)}
-                className="rounded-lg p-1 text-[#475569] hover:bg-[#F0F7FF]"
+                className="rounded-lg p-1 text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+            <p className="mt-3 text-sm leading-relaxed text-[#1C1917]">
               {tr(
                 'באימפרוביזציה במגע, המפגש אינו מתחיל בתכנון צעדים אלא בהקשבה לכוח המשיכה, מציאת נקודת מגע מתגלגלת ובניית קשת אמון הדדית.',
                 'In Contact Improvisation, a duet begins not with preset steps, but with listening to gravity, meeting a rolling point of contact, and leaning into mutual counterbalance.',

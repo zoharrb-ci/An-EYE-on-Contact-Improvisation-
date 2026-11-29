@@ -68,7 +68,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 };
 
 /**
- * Small emblem icon representing the 5-Axis Presence Radar Map ("לוגו קטן של מפת הצירים")
+ * Small emblem icon representing the 4-Axis Presence Compass Map ("לוגו קטן של מפת 4 הצירים")
  */
 export const MiniAxesMapLogo: React.FC<{ className?: string }> = ({
   className = 'h-4 w-4 shrink-0',
@@ -80,9 +80,9 @@ export const MiniAxesMapLogo: React.FC<{ className?: string }> = ({
     className={className}
     aria-hidden="true"
   >
-    {/* Outer 5-axis pentagon */}
+    {/* Outer 4-axis diamond */}
     <polygon
-      points="12,2.2 21.3,9 17.8,19.8 6.2,19.8 2.7,9"
+      points="12,2.2 21.8,12 12,21.8 2.2,12"
       stroke="currentColor"
       strokeWidth="1.6"
       strokeLinejoin="round"
@@ -91,24 +91,22 @@ export const MiniAxesMapLogo: React.FC<{ className?: string }> = ({
     />
     {/* Inner Flow balance ring */}
     <polygon
-      points="12,6.5 17.2,10.3 15.2,16.4 8.8,16.4 6.8,10.3"
+      points="12,6.4 17.6,12 12,17.6 6.4,12"
       stroke="#0F766E"
       strokeWidth="1.3"
       strokeDasharray="2 1.5"
       fill="#10B981"
       fillOpacity="0.18"
     />
-    {/* 5 Axis spokes from center */}
+    {/* 4 Axis spokes from center */}
     <line x1="12" y1="12" x2="12" y2="2.2" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="21.3" y2="9" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="17.8" y2="19.8" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="6.2" y2="19.8" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="2.7" y2="9" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    {/* 5 Vertex dots */}
-    <circle cx="12" cy="2.2" r="1.5" fill="#2A82C5" />
-    <circle cx="21.3" cy="9" r="1.5" fill="#0F766E" />
-    <circle cx="17.8" cy="19.8" r="1.5" fill="#F36523" />
-    <circle cx="6.2" cy="19.8" r="1.5" fill="#7C3AED" />
-    <circle cx="2.7" cy="9" r="1.5" fill="#D97706" />
+    <line x1="12" y1="12" x2="21.8" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
+    <line x1="12" y1="12" x2="12" y2="21.8" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
+    <line x1="12" y1="12" x2="2.2" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
+    {/* 4 Vertex dots */}
+    <circle cx="12" cy="2.2" r="1.6" fill="#2A82C5" />
+    <circle cx="21.8" cy="12" r="1.6" fill="#0F766E" />
+    <circle cx="12" cy="21.8" r="1.6" fill="#F36523" />
+    <circle cx="2.2" cy="12" r="1.6" fill="#7C3AED" />
   </svg>
 );

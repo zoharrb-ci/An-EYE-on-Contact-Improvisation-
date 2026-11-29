@@ -38,93 +38,91 @@ export interface SomaticAxisMeta {
   overLabelHe: string;
   overLabelEn: string;
   accentColor: string;
+  borderColor: string;
+  bgColor: string;
+  badgeColor: string;
   guideTopicId: SomaticGuideTopicId;
 }
 
 export const SOMATIC_AXES: SomaticAxisMeta[] = [
   {
     type: 'mechanics',
-    titleHe: 'מכניקה, פיזיקה ומורפולוגיה',
-    titleEn: 'Mechanics, Physics & Morphology',
-    shortLabelHe: 'מכניקה ושלד',
-    shortLabelEn: 'Mechanics',
-    subtitleHe: 'שיתוף משקל, טנסגריטי שלד, תנופה וסגנונות נפילה עם כבידה',
-    subtitleEn: 'Weight sharing, skeletal tensegrity, spirals, and gravity flow',
-    underLabelHe: 'החזקה שרירית / נוקשות',
-    underLabelEn: 'Muscular holding / Bracing',
-    flowLabelHe: 'Flow · זרימת מסה ואמון שלדי',
-    flowLabelEn: 'Flow · Skeletal ease & buoyancy',
-    overLabelHe: 'קריסת משקל / פזיזות',
-    overLabelEn: 'Weight dumping / Unchecked drop',
-    accentColor: '#F36523',
+    titleHe: 'ציר המכניקה והפיזיקה (Advanced Mechanics & Physics)',
+    titleEn: 'Advanced Mechanics & Physics',
+    shortLabelHe: 'מכניקה ופיזיקה',
+    shortLabelEn: 'Mechanics & Physics',
+    subtitleHe: 'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן (30 מושגים)',
+    subtitleEn: 'Physical forces, skeletal biomechanics, and embodied intelligence (30 concepts)',
+    underLabelHe: 'החזקה עצמית / ניתוק מהקרקע',
+    underLabelEn: 'Self-holding / Disconnected from earth',
+    flowLabelHe: 'Flow · משקל רספונסיבי ונקודה מתגלגלת',
+    flowLabelEn: 'Flow · Responsive weight & rolling contact',
+    overLabelHe: 'קריסה / הפלת משקל / דחיפה כוחנית',
+    overLabelEn: 'Collapse / Weight dumping / Pushing',
+    accentColor: '#0F766E',
+    borderColor: '#14B8A6',
+    bgColor: '#F0FDFA',
+    badgeColor: '#0D9488',
     guideTopicId: 'AXIS_MECHANICS',
   },
   {
     type: 'perception',
-    titleHe: 'תפיסה, חישה וקשב עורי',
-    titleEn: 'Perception & Sensory Listening',
-    shortLabelHe: 'חישה וקשב',
-    shortLabelEn: 'Perception',
-    subtitleHe: 'העור כמוח השני, מסת נוזלים (90% מים), Soft Focus והפיכות המגע',
-    subtitleEn: 'Skin as sensory organ, 90% fluid mass, Soft Focus & tactile reversibility',
-    underLabelHe: 'קשב מפוזר / נסיגה מחישה',
-    underLabelEn: 'Scattered / Narrow stare',
-    flowLabelHe: 'Flow · הקשבה עורית 360°',
-    flowLabelEn: 'Flow · 360° tactile openness',
-    overLabelHe: 'הצפה חושית / מיזוג יתר',
-    overLabelEn: 'Sensory flood / Blurred merger',
-    accentColor: '#2A82C5',
+    titleHe: 'ציר המגע, התכווננות ותפיסה (Touch, Attunement & Perception)',
+    titleEn: 'Touch, Attunement & Perception',
+    shortLabelHe: 'מגע, התכווננות ותפיסה',
+    shortLabelEn: 'Touch & Perception',
+    subtitleHe: 'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי (30 מושגים)',
+    subtitleEn: 'Internal techniques, attention networks, and touch as an experiential channel (30 concepts)',
+    underLabelHe: 'מעטפת אטומה / פסיביות / קשב מפוזר',
+    underLabelEn: 'Closed barrier / Passivity / Scattered focus',
+    flowLabelHe: 'Flow · עור קשוב, הובלה-עקיבה ונוכחות',
+    flowLabelEn: 'Flow · Sensitive skin, fluid pacing & presence',
+    overLabelHe: 'קשב חודרני / הובלה רודנית / הצפה רגשית',
+    overLabelEn: 'Intrusive focus / Rigid leading / Flooding',
+    accentColor: '#0369A1',
+    borderColor: '#0EA5E9',
+    bgColor: '#F0F9FF',
+    badgeColor: '#0284C7',
     guideTopicId: 'AXIS_PERCEPTION',
   },
   {
     type: 'behavior',
-    titleHe: 'תנועה, ביצוע וזיקות לאבאן',
-    titleEn: 'Movement Behavior & LMA Flow',
-    shortLabelHe: 'תנועה ולאבאן',
-    shortLabelEn: 'Behavior',
-    subtitleHe: 'הריקוד הקטן, גיוס נשימתי ודינמיקת עלייה/שקיעה/פתיחה (LMA)',
-    subtitleEn: 'Small Dance reflexes, Effort/Shape regulation & fluid phrasing',
-    underLabelHe: 'זרימה כבולה / קיפאון',
-    underLabelEn: 'Bound flow / Hesitant freeze',
-    flowLabelHe: 'Flow · זיקות לאבאן וקשב גמיש',
-    flowLabelEn: 'Flow · Expressive LMA phrasing',
-    overLabelHe: 'זרימה פרועה / תזזיתיות',
-    overLabelEn: 'Wild uncontained momentum',
-    accentColor: '#4F46E5',
+    titleHe: 'ציר הזמן, התפתחות ולמידה (Time, Evolution & Behavioral Learning)',
+    titleEn: 'Time, Evolution & Behavioral Learning',
+    shortLabelHe: 'זמן, התפתחות ולמידה',
+    shortLabelEn: 'Time & Learning',
+    subtitleHe: 'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים (30 מושגים)',
+    subtitleEn: 'Pedagogical process, autonomous learning (Heutagogy), and lifecycle evolution (30 concepts)',
+    underLabelHe: 'המתנה פסיבית / קיבעון / שחזור אוטומטי',
+    underLabelEn: 'Passive waiting / Habitual autopilot',
+    flowLabelHe: 'Flow · שאלת מחקר, אמנות ההמתנה ואינטגרציה',
+    flowLabelEn: 'Flow · Physical inquiry, art of waiting & integration',
+    overLabelHe: 'דחיפות תנועתית / פחד משקט / ניתוח-יתר',
+    overLabelEn: 'Movement urgency / Fear of stillness / Over-analysis',
+    accentColor: '#B45309',
+    borderColor: '#F59E0B',
+    bgColor: '#FFFBEB',
+    badgeColor: '#D97706',
     guideTopicId: 'AXIS_BEHAVIOR',
   },
   {
-    type: 'emotion',
-    titleHe: 'ויסות רגשי ודינמיקה בינאישית',
-    titleEn: 'Emotional Regulation & Relating',
-    shortLabelHe: 'רגש ויחסים',
-    shortLabelEn: 'Emotion',
-    subtitleHe: 'טווח הזהב של אמפתיה קינסטטית, נפרדות, תיקון רך וקילוף התפוז',
-    subtitleEn: 'Kinesthetic empathy golden mean, self-other boundaries & soft repair',
-    underLabelHe: 'ניתוק רגשי / ריצוי שקט',
-    underLabelEn: 'Detachment / Quiet appeasement',
-    flowLabelHe: 'Flow · אמפתיה ונפרדות בטוחה',
-    flowLabelEn: 'Flow · Steady empathy & repair',
-    overLabelHe: 'הצפה / האשמה / התפרקות',
-    overLabelEn: 'Emotional flood / Spillover',
-    accentColor: '#7C3AED',
-    guideTopicId: 'AXIS_EMOTION',
-  },
-  {
     type: 'ethics',
-    titleHe: 'אתיקה, הסכמה ומרקם קהילתי',
-    titleEn: 'Ethics, Consent & Community',
-    shortLabelHe: 'אתיקה והסכמה',
-    shortLabelEn: 'Ethics',
-    subtitleHe: 'הסכמה מתמשכת, שני הנהרות, ידית הדלת, פערי כוח ודמוקרטיה בג׳אם',
-    subtitleEn: 'Continuous consent, Two Rivers, door handle ethics & jam democracy',
-    underLabelHe: 'הסכמה שבשתיקה / ביטול עצמי',
-    underLabelEn: 'Silent compliance / Deference',
-    flowLabelHe: 'Flow · בהירות ב״לא״ ו״כן״ מלא',
-    flowLabelEn: 'Flow · Clear "No" & mutual care',
-    overLabelHe: 'משטור נוקשה / פטרונות',
-    overLabelEn: 'Policing rigidity / Intrusion',
-    accentColor: '#D97706',
+    titleHe: 'ציר האתיקה, גבולות, רגש ומבני כוח (Ethics, Boundaries, Emotion & Power)',
+    titleEn: 'Ethics, Boundaries, Emotion & Power Dynamics',
+    shortLabelHe: 'אתיקה, גבולות ורגש',
+    shortLabelEn: 'Ethics, Boundaries & Emotion',
+    subtitleHe: 'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים (30 מושגים)',
+    subtitleEn: 'Trust building, harm prevention, power dynamics, emotion, and community ethics (30 concepts)',
+    underLabelHe: 'ויתור על גבול / ריצוי / הסכמה שבשתיקה',
+    underLabelEn: 'Surrendering boundaries / Silent compliance',
+    flowLabelHe: 'Flow · אחריות עצמית, ״לא״ בוטח ו״כן״ שלם',
+    flowLabelEn: 'Flow · Self-responsibility, clear "No" & wholehearted "Yes"',
+    overLabelHe: 'שימוש ב״לא״ כתוקפנות / משטור / פטרונות',
+    overLabelEn: 'Weaponized boundaries / Policing / Paternalism',
+    accentColor: '#BE123C',
+    borderColor: '#F43F5E',
+    bgColor: '#FFF1F2',
+    badgeColor: '#E11D48',
     guideTopicId: 'AXIS_ETHICS',
   },
 ];
@@ -133,7 +131,6 @@ export const DEFAULT_AXIS_BALANCES: AxisBalances = {
   mechanics: 0,
   perception: 0,
   behavior: 0,
-  emotion: 0,
   ethics: 0,
 };
 
@@ -151,7 +148,6 @@ export function mapLegacyAxisToV2(axis: SomaticAxisType | string): ReflectionAxi
     case 'GROUNDING':
       return 'behavior';
     case 'emotion':
-      return 'emotion';
     case 'ethics':
     case 'BOUNDARIES':
       return 'ethics';
@@ -166,29 +162,32 @@ function clampBalance(v: number): number {
 }
 
 function legacyTenScaleToBalance(score1to10: number, invertedBias = false): number {
-  // Legacy records stored high comfort as ~8..10 (closest to balanced Flow = 0)
-  // Lower values (< 8) reflect slight Under-regulation (-1 to -4) or slight Over (-/+).
   const clamped = Math.max(1, Math.min(10, Number(score1to10) || 7));
-  const deltaFromFlow = Math.max(0, 8.8 - clamped); // 0..7.8
+  const deltaFromFlow = Math.max(0, 8.8 - clamped);
   const mag = Math.min(4.5, deltaFromFlow * 0.6);
   return clampBalance(invertedBias ? mag : -mag);
 }
 
 export function normalizeRecordAxes(record: MovementRecord): AxisBalances {
   if (record.axisBalances) {
+    const anyBal = record.axisBalances as unknown as Record<string, number>;
+    const ethicsVal =
+      typeof anyBal.ethics === 'number'
+        ? anyBal.ethics
+        : typeof anyBal.emotion === 'number'
+          ? anyBal.emotion
+          : 0;
     return {
-      mechanics: clampBalance(record.axisBalances.mechanics),
-      perception: clampBalance(record.axisBalances.perception),
-      behavior: clampBalance(record.axisBalances.behavior),
-      emotion: clampBalance(record.axisBalances.emotion),
-      ethics: clampBalance(record.axisBalances.ethics),
+      mechanics: clampBalance(anyBal.mechanics),
+      perception: clampBalance(anyBal.perception),
+      behavior: clampBalance(anyBal.behavior),
+      ethics: clampBalance(ethicsVal),
     };
   }
 
   const mechanicsRaw = ((record.weightSharingLevel || 8) + (record.fallingMomentumLevel || 8)) / 2;
   const perceptionRaw = ((record.attunementLevel || 8) + (record.tactileAttentionLevel || 8)) / 2;
   const behaviorRaw = ((record.groundingLevel || 8) + (record.fallingMomentumLevel || 8)) / 2;
-  const emotionRaw = ((record.attunementLevel || 8) + (record.groundingLevel || 8)) / 2;
   const ethicsRaw = record.boundaryClarityLevel || 8;
 
   const isOverSignaled =
@@ -200,7 +199,6 @@ export function normalizeRecordAxes(record: MovementRecord): AxisBalances {
     mechanics: legacyTenScaleToBalance(mechanicsRaw, isOverSignaled),
     perception: legacyTenScaleToBalance(perceptionRaw, false),
     behavior: legacyTenScaleToBalance(behaviorRaw, isOverSignaled),
-    emotion: legacyTenScaleToBalance(emotionRaw, false),
     ethics: legacyTenScaleToBalance(ethicsRaw, false),
   };
 }
@@ -222,7 +220,7 @@ export function deriveLegacyLevelsFromBalances(b: AxisBalances): {
     attunementLevel: balanceToTen(b.perception),
     boundaryClarityLevel: balanceToTen(b.ethics),
     fallingMomentumLevel: balanceToTen((b.mechanics + b.behavior) / 2),
-    groundingLevel: balanceToTen((b.behavior + b.emotion) / 2),
+    groundingLevel: balanceToTen((b.behavior + b.ethics) / 2),
     tactileAttentionLevel: balanceToTen(b.perception),
   };
 }
@@ -254,7 +252,7 @@ export const CURIOSITY_CARDS: CuriosityCard[] = [
     sampleIntentionHe: 'במפגשים הקרובים אבדוק איך מסת הגוף זורמת ברכות דרך האגן והגב בלי דחיפה.',
     sampleIntentionEn: 'In my next jams, I want weight to pour cleanly through hips and spine without pushing.',
     axisType: 'mechanics',
-    accentColor: '#F36523',
+    accentColor: '#0F766E',
   },
   {
     id: 'curiosity-perception',
@@ -265,40 +263,29 @@ export const CURIOSITY_CARDS: CuriosityCard[] = [
     sampleIntentionHe: 'אתנסה בהשהיית מבט חד לטובת ראיית Soft Focus והקשבה דרך הגב והצלעות.',
     sampleIntentionEn: 'I want to practice Soft Focus sight and dorsal skin listening across the room.',
     axisType: 'perception',
-    accentColor: '#2A82C5',
+    accentColor: '#0369A1',
   },
   {
     id: 'curiosity-behavior',
-    titleHe: 'הריקוד הקטן וויסות לאבאן',
-    titleEn: 'Small Dance & LMA Tempo',
-    inviteHe: 'לגלות מיקרו-תנודות קרקוע ולשחק בעלייה, שקיעה ופתיחה',
-    inviteEn: 'Notice standing micro-sways and play with LMA rise, sink, and spread',
-    sampleIntentionHe: 'אתחיל דקה של הריקוד הקטן לפני כניסה לדואט כדי לפגוש גמישות במעברים.',
-    sampleIntentionEn: 'I want to begin with one Small Dance minute to unlock expressive phrasing.',
+    titleHe: 'זמן גוף, שאלת מחקר ואמנות ההמתנה',
+    titleEn: 'Body Time, Physical Inquiry & Art of Waiting',
+    inviteHe: 'לשהות בערנות בתוך השקט, להציב שאלת מחקר גופנית ולהאט בפרידה (Decelerando)',
+    inviteEn: 'Rest in alert stillness, hold a physical inquiry, and close with Decelerando',
+    sampleIntentionHe: 'אתחיל בשאלת מחקר גופנית ממוקדת ואאפשר רגעי המתנה ואינטגרציה בסיום.',
+    sampleIntentionEn: 'I want to enter with a focused physical inquiry and honor quiet waiting.',
     axisType: 'behavior',
-    accentColor: '#4F46E5',
-  },
-  {
-    id: 'curiosity-emotion',
-    titleHe: 'אמפתיה, קילוף ותיקון רך',
-    titleEn: 'Empathy, Keluf & Gentle Repair',
-    inviteHe: 'להישאר חמים ונגישים תוך שמירה על נפרדות ונשימה בטוחה',
-    inviteEn: 'Stay warm and receptive while honoring personal separation and calm repair',
-    sampleIntentionHe: 'אם תופיע מבוכה או עומס, אעצור ל"רגע" או "סליחה" ברוך לפני חזרה ל"שלום".',
-    sampleIntentionEn: 'Whenever intensity spikes, I want to use a quiet Rega pause before returning smoothly.',
-    axisType: 'emotion',
-    accentColor: '#7C3AED',
+    accentColor: '#B45309',
   },
   {
     id: 'curiosity-ethics',
-    titleHe: 'בהירות ב״לא״ וידית הדלת',
-    titleEn: 'Clear "No" & Open Door Ethics',
-    inviteHe: 'לסמן גבול פיזי שליו בידיעה שזה מה שמצמיח אמון ו״כן״ שלם',
-    inviteEn: 'Trust calm physical boundaries so wholehearted mutual "Yes" can flourish',
-    sampleIntentionHe: 'אזכור שתמיד קיימת ידית דלת זמינה ליציאה שלמה, האטה או עיצוב קצב הדדי.',
-    sampleIntentionEn: 'I want to remember the open door handle is always available without guilt.',
+    titleHe: 'אתיקה, גבולות, רגש ויכולת לומר "לא" ו"כן"',
+    titleEn: 'Ethics, Boundaries, Emotion & Power of No/Yes',
+    inviteHe: 'נשיאה באחריות עצמית, אמירת "לא" שקטה המאפשרת "כן" שלם ותיקון רך ("רגע, סליחה, שלום")',
+    inviteEn: 'Self-responsibility, calm physical boundaries, and gentle repair',
+    sampleIntentionHe: 'אזכור שהידית נמצאת בצד הפנימי של הגוף ושאמירת "לא" בטוחה מצמיחה "כן" מלא.',
+    sampleIntentionEn: 'I want to remember the internal latch and trust clear, gentle boundaries.',
     axisType: 'ethics',
-    accentColor: '#D97706',
+    accentColor: '#BE123C',
   },
 ];
 
@@ -425,33 +412,31 @@ export function getAxisShortLabel(axis: SomaticAxisType | string, lang: AppLangu
 
 export function getPillarColor(pillar: string): string {
   const p = pillar.toLowerCase();
-  if (p.includes('מכניק') || p.includes('משקל') || p.includes('נפילה') || p.includes('mechan') || p.includes('weight') || p.includes('fall')) return '#F36523';
-  if (p.includes('אתיק') || p.includes('גבול') || p.includes('הסכמה') || p.includes('ethic') || p.includes('bound') || p.includes('consent')) return '#D97706';
-  if (p.includes('רגש') || p.includes('קילוף') || p.includes('אמפתיה') || p.includes('emot') || p.includes('keluf')) return '#7C3AED';
-  if (p.includes('תנועה') || p.includes('לאבאן') || p.includes('ריקוד קטן') || p.includes('קרקוע') || p.includes('behav') || p.includes('lma') || p.includes('small dance')) return '#4F46E5';
-  return '#2A82C5';
+  if (p.includes('מכניק') || p.includes('משקל') || p.includes('נפילה') || p.includes('mechan') || p.includes('weight') || p.includes('fall')) return '#0F766E';
+  if (p.includes('אתיק') || p.includes('גבול') || p.includes('הסכמה') || p.includes('רגש') || p.includes('קילוף') || p.includes('אמפתיה') || p.includes('ethic') || p.includes('bound') || p.includes('consent') || p.includes('emot') || p.includes('keluf')) return '#BE123C';
+  if (p.includes('זמן') || p.includes('למידה') || p.includes('התפתחות') || p.includes('תנועה') || p.includes('לאבאן') || p.includes('ריקוד קטן') || p.includes('קרקוע') || p.includes('behav') || p.includes('time') || p.includes('learn') || p.includes('lma') || p.includes('small dance')) return '#B45309';
+  return '#0369A1';
 }
 
 export function mapPillarToAxis(pillar: string): ReflectionAxisId {
   const p = pillar.toLowerCase();
   if (p.includes('מכניק') || p.includes('משקל') || p.includes('נפילה') || p.includes('mechan') || p.includes('weight') || p.includes('fall')) return 'mechanics';
-  if (p.includes('אתיק') || p.includes('גבול') || p.includes('הסכמה') || p.includes('ethic') || p.includes('bound') || p.includes('consent')) return 'ethics';
-  if (p.includes('רגש') || p.includes('קילוף') || p.includes('אמפתיה') || p.includes('emot') || p.includes('keluf')) return 'emotion';
-  if (p.includes('תנועה') || p.includes('לאבאן') || p.includes('ריקוד קטן') || p.includes('קרקוע') || p.includes('behav') || p.includes('lma') || p.includes('small dance')) return 'behavior';
+  if (p.includes('אתיק') || p.includes('גבול') || p.includes('הסכמה') || p.includes('רגש') || p.includes('קילוף') || p.includes('ethic') || p.includes('bound') || p.includes('consent') || p.includes('emot') || p.includes('keluf')) return 'ethics';
+  if (p.includes('זמן') || p.includes('למידה') || p.includes('התפתחות') || p.includes('תנועה') || p.includes('לאבאן') || p.includes('behav') || p.includes('time') || p.includes('learn')) return 'behavior';
   return 'perception';
 }
 
 export const INITIAL_DANCER_PROFILE: DancerProfile = {
   name: 'זוהר בר-און',
   levelTitle: 'בהקשבה פתוחה לכאן ועכשיו',
-  bio: 'רקדן/ית ומתרגל/ת אימפרוביזציה במגע (CI). חוקר/ת את הדיאלוג בין מרכז הכובד, 5 צירי ויסות Under↔Flow↔Over וגבולות בהירים.',
+  bio: 'רקדן/ית ומתרגל/ת אימפרוביזציה במגע (CI). חוקר/ת את הדיאלוג בין מרכז הכובד, 4 צירי ויסות Under↔Flow↔Over (120 מושגים) וגבולות בהירים.',
   yearsDanced: 3.5,
   primaryRole: 'מתרגל/ת ומטפח/ת מרחב ג׳אם',
   touchPreference: 'מגע הדרגתי וקשוב, שימוש בהרמת אמה ("המתן") ובקילוף עדין',
   activeIntentions: [
-    'בדיקת איכות Flow בציר המכניקה (הקלה שרירית מול קריסה)',
-    'שימוש במודל שני הנהרות ו״ידית הדלת״ במעברים',
-    'תרגול Soft Focus ועור 360° לפני ג׳אמים',
+    'בדיקת איכות Flow בציר המכניקה והפיזיקה (העברת משקל ונקודה מתגלגלת)',
+    'שימוש במודל שני הנהרות ו״מטאפורת הדלת״ בציר האתיקה, גבולות ורגש',
+    'תרגול כוונון פנימי ועור כאיבר חישה בציר המגע, התכווננות ותפיסה',
   ],
   totalJamHours: 142.5,
   currentStreakWeeks: 6,
@@ -471,7 +456,7 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     jamOrWorkshop: 'ג׳אם ירושלמי פתוח',
     partner: 'יונתן ר.',
     durationMinutes: 90,
-    pillarCategory: 'מכניקה, פיזיקה ומורפולוגיה',
+    pillarCategory: 'ציר המכניקה והפיזיקה',
     contactPoints: ['אגן ומרכז', 'גב אל גב', 'שכמות וכתפיים'],
     weightSharingLevel: 9.0,
     attunementLevel: 9.2,
@@ -480,10 +465,10 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     groundingLevel: 9.6,
     tactileAttentionLevel: 9.1,
     reflectionMode: 'deep',
-    axisBalances: { mechanics: 0, perception: 0.5, behavior: 0, emotion: -0.5, ethics: 0 },
+    axisBalances: { mechanics: 0, perception: 0.5, behavior: 0, ethics: 0 },
     flaggedParameters: [
       { paramId: 'mechanics-01', state: 'flow' },
-      { paramId: 'perception-05', state: 'flow' },
+      { paramId: 'perception-01', state: 'flow' },
       { paramId: 'behavior-01', state: 'flow' },
     ],
     twoRiversState: 'יד פתוחה — "כן / העמק" (אמון מלא)',
@@ -498,10 +483,10 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     id: 'rec-2',
     title: 'סדנת "101 דרכים לומר לא" — תרגול שני הנהרות וקילוף התפוז',
     dateStr: 'לפני 4 ימים',
-    jamOrWorkshop: 'סדנת עומק אתיקה והסכמה',
+    jamOrWorkshop: 'סדנת עומק אתיקה, גבולות ורגש',
     partner: 'שירה ל.',
     durationMinutes: 120,
-    pillarCategory: 'אתיקה, הסכמה ומרקם קהילתי',
+    pillarCategory: 'ציר האתיקה, גבולות, רגש ומבני כוח',
     contactPoints: ['כפות ידיים', 'אמות הידיים', 'כתף'],
     weightSharingLevel: 7.4,
     attunementLevel: 9.3,
@@ -510,10 +495,10 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     groundingLevel: 8.9,
     tactileAttentionLevel: 9.0,
     reflectionMode: 'deep',
-    axisBalances: { mechanics: -1.5, perception: 0, behavior: -0.5, emotion: 0.5, ethics: 0 },
+    axisBalances: { mechanics: -1.5, perception: 0, behavior: -0.5, ethics: 0 },
     flaggedParameters: [
       { paramId: 'ethics-02', state: 'flow' },
-      { paramId: 'emotion-19', state: 'flow' },
+      { paramId: 'ethics-10', state: 'flow' },
       { paramId: 'mechanics-01', state: 'under' },
     ],
     twoRiversState: 'הרמת אמה — "המתן / האט"',
@@ -526,12 +511,12 @@ export const INITIAL_RECORDS: MovementRecord[] = [
   },
   {
     id: 'rec-3',
-    title: 'ג׳אם תל אביב: לאבאן שקיעה, ספירלות רצפה ו־Following Through',
+    title: 'ג׳אם תל אביב: אמנות ההמתנה, שאלת מחקר וניהול נפילה',
     dateStr: 'לפני 6 ימים',
     jamOrWorkshop: 'ג׳אם ערב סטודיו נעים',
     partner: 'דניאל ק.',
     durationMinutes: 80,
-    pillarCategory: 'תנועה, ביצוע וזיקות לאבאן',
+    pillarCategory: 'ציר הזמן, התפתחות ולמידה',
     contactPoints: ['צלעות', 'ירכיים', 'משטח הרצפה'],
     weightSharingLevel: 8.2,
     attunementLevel: 8.6,
@@ -540,28 +525,28 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     groundingLevel: 8.0,
     tactileAttentionLevel: 8.5,
     reflectionMode: 'quick',
-    axisBalances: { mechanics: 2.0, perception: 0.5, behavior: 2.0, emotion: 0, ethics: -0.5 },
+    axisBalances: { mechanics: 2.0, perception: 0.5, behavior: 2.0, ethics: -0.5 },
     flaggedParameters: [
-      { paramId: 'mechanics-05', state: 'over' },
+      { paramId: 'mechanics-08', state: 'over' },
       { paramId: 'perception-05', state: 'flow' },
-      { paramId: 'emotion-19', state: 'under' },
+      { paramId: 'behavior-02', state: 'under' },
     ],
     twoRiversState: 'יד פתוחה — "כן / העמק" (תנופה חיה)',
     kelufState: 'רגע (המתנה שקטה לפני האצה)',
     reflectionNotes:
-      'נכנסתי לקצב מהיר ומפוזר מדי בשלב ההאצה, עד שחיבור לשקיעה והארכת שטח הפנים על הרצפה החזיר סנכרון אל הספירלה.',
-    keyTakeaway: 'Following through עם רכיב שקיעה (Sink) עוצר התרסקות ומחזיר ריבאונד נעים.',
+      'נכנסתי לקצב מהיר ומפוזר מדי בשלב ההאצה, עד שחיבור לאמנות ההמתנה והארכת שטח הפנים על הרצפה החזיר סנכרון אל הספירלה.',
+    keyTakeaway: 'שהייה ב"זמן גוף" ופיזור שטח הפנים עוצרים התרסקות ומחזירים ריבאונד נעים.',
     somaticSensations: ['תנופה ספירלית', 'פיזור עומס לקרקע', 'אנרגיה ערה'],
     timestampMs: NOW_REF - 6 * DAY_MS,
   },
   {
     id: 'rec-4',
-    title: 'מעבדת מחקר 1:1 — הקרום המשתנה וראיית Soft Focus',
+    title: 'מעבדת מחקר 1:1 — הקרום המשתנה וקשב טקטילי',
     dateStr: 'לפני שבועיים',
     jamOrWorkshop: 'מרפאת מחקר סומטי 1:1',
     partner: 'נועה מ.',
     durationMinutes: 60,
-    pillarCategory: 'תפיסה, חישה וקשב עורי',
+    pillarCategory: 'ציר המגע, התכווננות ותפיסה',
     contactPoints: ['ראש אל כתף', 'צלעות', 'כפות רגליים'],
     weightSharingLevel: 8.4,
     attunementLevel: 9.4,
@@ -570,17 +555,17 @@ export const INITIAL_RECORDS: MovementRecord[] = [
     groundingLevel: 9.1,
     tactileAttentionLevel: 9.6,
     reflectionMode: 'deep',
-    axisBalances: { mechanics: -0.5, perception: 0, behavior: 0, emotion: 0, ethics: 0 },
+    axisBalances: { mechanics: -0.5, perception: 0, behavior: 0, ethics: 0 },
     flaggedParameters: [
-      { paramId: 'perception-05', state: 'flow' },
+      { paramId: 'perception-04', state: 'flow' },
       { paramId: 'ethics-02', state: 'flow' },
       { paramId: 'mechanics-05', state: 'flow' },
     ],
     twoRiversState: 'יד פתוחה — "כן / העמק"',
     kelufState: 'קילוף ופלחים (קריאת טונוס הדרגתית)',
     reflectionNotes:
-      'עבדנו במודל מרפאת ה־20 דקות (5 שאלה וחוזה / 10 חקירה / 5 אינטגרציה). חוויית הקרום המשתנה של דימוק: הגבול בינינו הרגיש כנקודת שמיעה משותפת.',
-    keyTakeaway: 'העור אינו קו גבול מפריד, אלא מוח שני הקורא כוונות עוד לפני תנועה גלויה.',
+      'עבדנו במודל מרפאת ה־20 דקות (5 שאלה וחוזה / 10 חקירה / 5 אינטגרציה). חוויית הקרום המשתנה: הגבול בינינו הרגיש כנקודת שמיעה משותפת.',
+    keyTakeaway: 'העור אינו קו גבול מפריד, אלא איבר חישה חי הקורא כוונות עוד לפני תנועה גלויה.',
     somaticSensations: ['ראייה היקפית 180°', 'קרום עורי נושם', 'חמימות בינאישית'],
     timestampMs: NOW_REF - 13 * DAY_MS,
   },
@@ -1069,9 +1054,8 @@ function buildRollingWeeklySessions(records: MovementRecord[]): DaySessionData[]
                 (Math.abs(bal.mechanics) +
                   Math.abs(bal.perception) +
                   Math.abs(bal.behavior) +
-                  Math.abs(bal.emotion) +
                   Math.abs(bal.ethics)) /
-                5;
+                4;
               return sum + Math.max(1.5, Math.min(5, 5 - avgDev * 0.65));
             }, 0) / dayRecords.length
           ).toFixed(1),
@@ -1154,7 +1138,6 @@ export function calculateSomaticProgress(
     mechanics: avgBal('mechanics'),
     perception: avgBal('perception'),
     behavior: avgBal('behavior'),
-    emotion: avgBal('emotion'),
     ethics: avgBal('ethics'),
   };
 
@@ -1216,20 +1199,21 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     mechanismHe: 'מערכת תלת-קוטבית: קוטב שמאלי Under (-5) · מרכז שיא Flow (0) · קוטב ימני Over (+5) על פני 5 צירי עומק ו-150 פרמטרים.',
     mechanismEn: 'Tri-polar regulation model: Under (-5) ↔ integrative Flow (0 center ring) ↔ Over (+5) across 5 macro-axes and 150 diagnostic parameters.',
     explanationHe:
-      'במקום לדרוש מרקדן "ציון 1 עד 10", EYE-on-CI מבחינה שכל קושי בתנועה נובע מאחת משתי נטיות קוטביות: תת-תגובה (החזקה, נוקשות, קפיאה, ריצוי שבשתיקה) או תגובת יתר (קריסה, הצפה, פזיזות, משטור נוקשה). שיא האינטגרציה אינו "10" גבוה אלא השקיעה הערנית אל מרכז ה־Flow (0).',
+      'במקום לדרוש מרקדן "ציון 1 עד 10", EYE-on-CI מבחינה שכל קושי בתנועה נובע מאחת משתי נטיות קוטביות: תת-תגובה (החזקה, נוקשות, קפיאה, ריצוי שבשתיקה) או תגובת יתר (קריסה, הצפה, פזיזות, משטור נוקשה). שיא האינטגרציה אינו "10" גבוה אלא השקיעה הערנית אל מרכז ה־Flow (0).\n\nתהליך הרפלקציה המודולרי בנוי מ־4 שלבים ברורים:\n1. קרקוע וכוונה לפני מפגש (טונוס, מערכת עצבים ומיקוד זעיר).\n2. טלמטריה סומטית ומבנית לאחר מפגש (משקל ותנופה, כבידה ורצפה, מרכז וקצוות, נשימה ומקצב).\n3. מיפוי יחסים דיאדי (יוזמה מול הקשבה, בהירות גבולות, הישות השלישית, חיכוך ותיקון).\n4. סינתזת מסע ארוכת-טווח כל 4–6 מפגשים (אסטרטגיות הישרדות, ארכיטיפים של פרטנרים ואינטגרציה לחיים).',
     explanationEn:
-      'Rather than grading movement 1–10, EYE-on-CI recognizes that imbalance occurs at two poles: Under-regulation (bracing, freeze, silent compliance) or Over-regulation (weight dumping, sensory flood, rigid policing). Mastery lives at the poised central Flow ring (0).',
+      'Rather than grading movement 1–10, EYE-on-CI recognizes that imbalance occurs at two poles: Under-regulation (bracing, freeze, silent compliance) or Over-regulation (weight dumping, sensory flood, rigid policing). Mastery lives at the poised central Flow ring (0).\n\nThe modular reflection flow spans 4 phases:\n1. Pre-Session Grounding & Intention (Arrival baseline & micro-focus).\n2. Post-Session Somatic & Structural Telemetry (Weight/Momentum, Gravity/Floor, Center/Periphery, Breath/Rhythm).\n3. Dyadic Relational Mapping (Initiation vs. Listening, Boundary Clarity, Third Entity, Friction & Repair).\n4. Longitudinal Journey Synthesis every 4–6 sessions.',
     ratingLevels: [],
     practicalTipsHe: [
       'עבור בין 4 עדשות המדריך למעלה: פילוסופיה ומבנה, 5 הצירים ו-150 הפרמטרים, ספריית התרגולים (Scores), וסטודיו מנהל.',
-      'לחץ על כל כפתור פעולה חי כדי לפתוח ישירות טיימר תרגול, מסך +תעוד מהיר/עמוק או יומן תנועה.',
+      'לחץ על "הדרכה ראשונית (5 חלקים)" כדי לעבור שלב-אחר-שלב במדריך הכניסה למפגש, הטלמטריה הסומטית והמיפוי הדיאדי.',
     ],
     practicalTipsEn: [
       'Switch between the 4 lenses above: Philosophy, 5 Axes & 150 Matrix, 6 Guided Scores, and Manager CMS.',
-      'Click any live Deep Link below each card to launch interactive score timers, reflection modes, or journal views.',
+      'Click "5-Part Onboarding Guide" below to walk step by step through Arrival, Telemetry, Dyadic Mapping, and Longitudinal Review.',
     ],
     quickActions: [
-      { labelHe: 'כאן ועכשיו + תרגול מותאם', labelEn: 'Here & Now + Smart Score', target: 'progress', accentColor: '#0F766E' },
+      { labelHe: 'הדרכה ראשונית (5 חלקים)', labelEn: '5-Part Onboarding Guide', target: 'onboarding_guide', accentColor: '#0F766E' },
+      { labelHe: 'כאן ועכשיו + תרגול מותאם', labelEn: 'Here & Now + Smart Score', target: 'progress', accentColor: '#2A82C5' },
       { labelHe: 'פתח +תעוד מהיר (3 דק׳)', labelEn: 'Open Quick +Log (3m)', target: 'reflection', reflectionMode: 'quick', accentColor: '#F36523' },
       { labelHe: 'פתח אבחון עומק (150 פרמטרים)', labelEn: 'Open Deep Matrix (150)', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
       { labelHe: 'השוואת אחסון (מקומי / ענן)', labelEn: 'Storage Options', target: 'storage', accentColor: '#047857' },
@@ -1259,57 +1243,57 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     ],
   },
 
-  // LENS 2: 5 Macro-Axes & 150 Parameters Matrix
+  // LENS 2: 4 Macro-Axes & 120 Concepts Hierarchical Matrix
   {
     id: 'AXIS_MECHANICS',
     guideSection: 'axes_matrix',
-    titleHe: 'ציר 1: מכניקה, פיזיקה ומורפולוגיה (30 פרמטרים)',
-    titleEn: 'Axis 1: Mechanics, Physics & Morphology (30 Parameters)',
-    subtitleHe: 'שיתוף משקל, טנסגריטי, נקודה מתגלגלת, Following Through וסגנונות נפילה',
-    subtitleEn: 'Weight sharing, tensegrity, rolling contact point & falling spirals',
+    titleHe: 'המכניקה והפיזיקה (Advanced Mechanics & Physics · 30 מושגים)',
+    titleEn: 'Advanced Mechanics & Physics (30 Concepts)',
+    subtitleHe: 'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן',
+    subtitleEn: 'Physical forces, skeletal biomechanics, and embodied intelligence (Intro 1–3 · Advanced 4–8 · Research 9–30)',
     axisType: 'mechanics',
     explanationHe:
-      'חוקר כיצד המסה פוגשת כבידה ואת גוף הפרטנר. באיזון Flow, עצמות נושאות את העומס בטנסגריטי קפיצי והמשקל זורם בקשת; ב־Under נשמרת החזקה שרירית נמנעת; ב־Over מתרחשת קריסת משקל או האצה ללא קרקוע.',
+      'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). באיזון Flow: משקל רספונסיבי, נקודת מגע מתגלגלת, השתרשות (Earth Body), שחרור משקל (Yielding) ויישור שלדי; ב־Under: החזקה עצמית וניתוק מהקרקע; ב־Over: קריסה והפלת משקל פתאומית.',
     explanationEn:
-      'Examines how mass interacts with gravity and partner structure. In Flow, skeletal tensegrity carries weight smoothly in counterbalance; Under shows defensive bracing; Over shows abrupt dumping or ungrounded speed.',
+      'Examines how mass interacts with gravity and partner structure across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30). In Flow, skeletal alignment and rolling contact carry weight smoothly; Under shows defensive holding; Over shows abrupt dumping or forceful pushing.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'החזקה ונוקשות שרירית', labelEn: 'Muscular Bracing & Holding', descriptionHe: 'הימנעות מהישענות, בלימה בשורשי כף יד ונעילת מפרקים.', descriptionEn: 'Holding own weight tightly, locked knees, and rigid braking.', color: '#D97706' },
-      { range: 'Flow (0)', labelHe: 'זרימת מסה וטנסגריטי', labelEn: 'Skeletal Ease & Counterbalance', descriptionHe: 'נקודת מגע מתגלגלת, קשת משותפת וריבאונד ספירלי לרצפה.', descriptionEn: 'Effortless rolling mass transfer and elastic ground spirals.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'קריסת משקל ואקרובטיקה מאולצת', labelEn: 'Weight Dumping & Reckless Force', descriptionHe: 'זריקת מסה פתאומית על השותף או התרסקות מפרקית.', descriptionEn: 'Dumping sudden unchecked load onto partner neck or back.', color: '#F36523' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: החזקה עצמית וניתוק', labelEn: 'Under-Response: Self-Holding & Bracing', descriptionHe: 'החזקה עצמית, פרטנר "קל" מדי, נקודה סטטית והסתמכות על כוח שרירי מתיש.', descriptionEn: 'Holding own weight tightly, static contact point, and muscular resistance.', color: '#D97706' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'משקל רספונסיבי, נקודת מגע מתגלגלת ונושמת, השתרשות והעברת עומסים דרך העצמות.', descriptionEn: 'Responsive weight sharing, rolling contact point, and skeletal load transfer.', color: '#0F766E' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: קריסה ודחיפה כוחנית', labelEn: 'Over-Response: Collapse & Forceful Push', descriptionHe: 'קריסה והפלת משקל פתאומית, "דבק" המונע גלגול נזיל ודחיפה חודרנית.', descriptionEn: 'Sudden weight dumping, sticky pressure blocking rolling, and forceful pushing.', color: '#F36523' },
     ],
     practicalTipsHe: [
-      'תרגלו שיתוף משקל מגב אל גב והקפידו שהנפילות ייפרסו ספירלית דרך הצלעות.',
+      'התחילו ב-3 מושגי ההיכרות (העברת משקל, נקודת מגע, השתרשות) והעמיקו למתקדם ולחקר.',
     ],
     practicalTipsEn: [
-      'Explore counterbalance back-to-back first and let falls widen spirally along ribs.',
+      'Begin with the 3 Intro concepts (Weight Sharing, Rolling Point, Earth Body) and expand into Research tier.',
     ],
     quickActions: [
       { labelHe: 'פתח טיימר הריקוד הקטן', labelEn: 'Launch Small Dance', target: 'score', scoreId: 'small_dance', accentColor: '#0F766E' },
-      { labelHe: 'פתח 30 פרמטרי מכניקה ב־+תעוד', labelEn: 'Open Mechanics Matrix', target: 'reflection', reflectionMode: 'deep', accentColor: '#F36523' },
+      { labelHe: 'פתח 30 מושגי מכניקה ב־+תעוד', labelEn: 'Open Mechanics Matrix (30)', target: 'reflection', reflectionMode: 'deep', accentColor: '#F36523' },
     ],
   },
   {
     id: 'AXIS_PERCEPTION',
     guideSection: 'axes_matrix',
-    titleHe: 'ציר 2: תפיסה, חישה וקשב עורי (30 פרמטרים)',
-    titleEn: 'Axis 2: Perception & Sensory Listening (30 Parameters)',
-    subtitleHe: 'מסת נוזלים (90% מים), עור כמוח שני, Soft Focus והקרום המשתנה של דימוק',
-    subtitleEn: '90% Fluid Mass, Skin-Brain Alliance, Soft Focus & Dimock Variable Membrane',
+    titleHe: 'המגע, התכווננות ותפיסה (Touch, Attunement & Perception · 30 מושגים)',
+    titleEn: 'Touch, Attunement & Perception (30 Concepts)',
+    subtitleHe: 'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי',
+    subtitleEn: 'Internal techniques, attention networks, and touch as an experiential and cognitive channel',
     axisType: 'perception',
     explanationHe:
-      'ממפה את ערוצי הקלט החושי: ממגבלת מבט אנליטי ממוקד (Under) ועד חשיפה חושית מציפה ומטושטשת (Over). איכות Flow חיה בראייה פנורמית 180°, עור 360° קולט והפיכות חמימה של המגע.',
+      'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל את העור כאיבר חישה, עקיבה והובלה (Pacing & Lead), נוכחות ברגע, קשב טקטילי, כוונון פנימי, הפיכות המגע ואמפתיה קינסטטית.',
     explanationEn:
-      'Maps sensory input bandwidth: from narrow staring and numbing (Under) to sensory flooding and blurred boundaries (Over). Flow unfolds through Soft Focus 180°, 360° skin listening, and calm porosity.',
+      'Maps sensory and perceptual attunement across 30 tiered concepts: Skin Sensing, Pacing & Lead, Presence, Tactile Attention, Tuning In, Reversibility of Touch, and Kinesthetic Empathy.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'ראייה ממוקדת ונסיגה מחישה', labelEn: 'Tunnel Vision & Numbing', descriptionHe: 'הסתמכות בלעדית על מראה והתעלמות ממגע גב ושכמות.', descriptionEn: 'Staring rigidly forward while dorsal skin stays numb.', color: '#D97706' },
-      { range: 'Flow (0)', labelHe: 'עור נושם ו־Soft Focus', labelEn: '360° Skin & Soft Focus', descriptionHe: 'תפיסה היקפית של תנועה, אוויר ושינוי טונוס עדין.', descriptionEn: 'Panoramic intake reading tiny pressure and breath cues.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'הצפה וחוסר סינון', labelEn: 'Sensory Overload & Merging', descriptionHe: 'קליטת יתר רועשת המטשטשת בין גופי לגוף הפרטנר.', descriptionEn: 'Dizziness and losing clarity of your own bodily edge.', color: '#2A82C5' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: מעטפת אטומה ופסיביות', labelEn: 'Under-Response: Closed Barrier & Passivity', descriptionHe: 'העור כמעטפת אטומה, פסיביות ללא הצעת כיוון וקשב מפוזר או נודד.', descriptionEn: 'Skin as closed barrier, passive waiting without direction, and scattered focus.', color: '#D97706' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'עור רגיש הקורא את הפרטנר והרצפה, חילופין נזילים של הובלה ועקיבה ועיגון ב"כאן ועכשיו".', descriptionEn: 'Sensitive skin reading partner and floor, fluid pacing & leading, and somatic presence.', color: '#0F766E' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: הובלה רודנית והצפה', labelEn: 'Over-Response: Rigid Leading & Flooding', descriptionHe: 'הובלה רודנית ונוקשה, קשב חודרני ומציף ("סינוור") וטשטוש גבולות רגשי.', descriptionEn: 'Domineering rigid lead, intrusive attention, and emotional enmeshment.', color: '#2A82C5' },
     ],
     practicalTipsHe: [
-      'בצעו 4 דקות של Sensory Tuning לפני מפגש כדי לעבור לתודעת 90% מים.',
+      'בצעו 4 דקות של כוונון סנסורי (Pre-Flight Checklist) לפני כניסה לריקוד.',
     ],
     practicalTipsEn: [
-      'Run 4-min Sensory Tuning pre-jam to shift smoothly into fluid awareness.',
+      'Run the 4-minute Sensory Tuning checklist before entering the dance.',
     ],
     quickActions: [
       { labelHe: 'הפעל כוונון סנסורי 4 דק׳', labelEn: 'Launch 4-Min Tuning', target: 'score', scoreId: 'sensory_tuning', accentColor: '#2A82C5' },
@@ -1319,85 +1303,57 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
   {
     id: 'AXIS_BEHAVIOR',
     guideSection: 'axes_matrix',
-    titleHe: 'ציר 3: תנועה, ביצוע וזיקות לאבאן (30 פרמטרים)',
-    titleEn: 'Axis 3: Movement Behavior & LMA Dynamics (30 Parameters)',
-    subtitleHe: 'בינה חייתית, הריקוד הקטן, גמישות זרימה ועלייה/שקיעה/פתיחה (Tsachor & Shafir)',
-    subtitleEn: 'Animal Intelligence, Small Dance & LMA Effort/Shape versatility',
+    titleHe: 'הזמן, התפתחות ולמידה (Time, Evolution & Behavioral Learning · 30 מושגים)',
+    titleEn: 'Time, Evolution & Behavioral Learning (30 Concepts)',
+    subtitleHe: 'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים',
+    subtitleEn: 'Pedagogical structure, autonomous learning (Heutagogy), and lifecycle evolution',
     axisType: 'behavior',
     explanationHe:
-      'מבטא את אופן הפקת הפעולה והמקצב בגוף. תת-ויסות מתבטא בזרימה כבולה (Bound) והססנות קטועה; ויסות-יתר בתזזית פרועה וללא מרווחי נשימה; Flow מאזן בין קפיציות, עצירה ופיסוק תנועתי יצירתי.',
+      'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל גישוש והזמנה, אמנות ההמתנה, פרידה וסגירה (Decelerando), שאלת מחקר גופנית, זמן גוף מול שעון, "טבעות בעץ" ודיאגנוזה אישית.',
     explanationEn:
-      'Captures active phrasing and adaptive momentum. Under reads as bound hesitant repetition; Over reads as relentless chaotic pacing; Flow weaves bound precision, free spirals, and calm transitions.',
+      'Examines pedagogical flow and behavioral learning across 30 tiered concepts: Invitation, The Art of Waiting, Decelerando, Physical Inquiry, Body Time, Heutagogy, and Lifecycle Rings in the Tree.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'זרימה כבולה וקיפאון הרגלי', labelEn: 'Bound Flow & Hesitation', descriptionHe: 'בלימת תנופה חפוזה ומעברים קטועים.', descriptionEn: 'Chopping movement phrases short out of caution.', color: '#D97706' },
-      { range: 'Flow (0)', labelHe: 'זיקות לאבאן גמישות', labelEn: 'Adaptive LMA Phrasing', descriptionHe: 'השמטת תנופה רכה, מעברי גובה חלקים והומור בחיפוש.', descriptionEn: 'Seamless level changes and spontaneous animal reflexes.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'תזזית פרועה והפגנת ראווה', labelEn: 'Runaway Momentum & Spectacle', descriptionHe: 'רצף תנועה אינסופי בלי נשימה והרמות למען רושם.', descriptionEn: 'Non-stop unpaced energy chasing flashy aerial tricks.', color: '#4F46E5' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: פסיביות ושחזור הרגלים', labelEn: 'Under-Response: Passivity & Habitual Autopilot', descriptionHe: 'המתנה פסיבית ללא סימון כוונה, ניתוק פתאומי ושחזור אוטומטי של הרגלים ישנים.', descriptionEn: 'Passive waiting without signaling intention, abrupt exits, and repeating old habits.', color: '#D97706' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'הצעות תנועה עדינות המאפשרות בחירה, ערנות מלאה בתוך השקט, שאלת מחקר ואינטגרציה.', descriptionEn: 'Gentle invitations allowing choice, alert stillness, focused physical inquiry, and integration.', color: '#0F766E' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: דחיפות וניתוח-יתר', labelEn: 'Over-Response: Urgency & Over-Analysis', descriptionHe: 'פלישה כוחנית, פחד מרגעי שקט, קושי להיפרד וניתוח-יתר המשתק ספונטניות.', descriptionEn: 'Forceful intrusion, fear of stillness, difficulty parting, and paralyzing over-analysis.', color: '#4F46E5' },
     ],
     practicalTipsHe: [
-      'בדקו ב־LMA Resiliency איך עלייה, שקיעה או פתיחה צדדית מרחיבות את קשת התגובות שלכם.',
+      'נהלו את המפגש במודל התלת-שלבי: כוונה וגבולות (5 דק׳), חקירה גופנית (10 דק׳), ורפלקציה ואינטגרציה (5 דק׳).',
     ],
     practicalTipsEn: [
-      'Use the LMA Resiliency score matched to your current mood to diversify phrasing.',
+      'Structure practice with the 3-Phase Model: Intention & Boundaries (5m), Embodied Inquiry (10m), Integration (5m).',
     ],
     quickActions: [
-      { labelHe: 'הפעל רצף לאבאן (LMA)', labelEn: 'Launch LMA Resiliency', target: 'score', scoreId: 'lma_resiliency', accentColor: '#4F46E5' },
-      { labelHe: 'פתח 30 פרמטרי תנועה', labelEn: 'Open Behavior Matrix', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
-    ],
-  },
-  {
-    id: 'AXIS_EMOTION',
-    guideSection: 'axes_matrix',
-    titleHe: 'ציר 4: ויסות רגשי ודינמיקה בינאישית (30 פרמטרים)',
-    titleEn: 'Axis 4: Emotional Regulation & Relating (30 Parameters)',
-    subtitleHe: 'אמפתיה קינסטטית (Gallese / Damasio), שבירה ותיקון, קילוף התפוז (Zohar R.)',
-    subtitleEn: 'Kinesthetic empathy golden mean, Rupture/Repair & Keluf (Zohar R.)',
-    axisType: 'emotion',
-    explanationHe:
-      'מלווה את עולם הרגש במגע: הימנעות מבושה וניתוק קר בקוטב Under, מול מיזוג והצפה רגשית בקוטב Over. תרגול קילוף התפוז ("רגע / סליחה / שלום") שומר על חום וקרבה נטולי אשמה.',
-    explanationEn:
-      'Tracks relational resilience: cold detachment or silent appeasement on the Under pole vs. emotional spillover and enmeshment on Over. Keluf (Rega / Slicha / Shalom) fosters calm repair.',
-    ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'ניתוק שריוני או קפיאה מבושה', labelEn: 'Armoring or Shame-Freeze', descriptionHe: 'הימנעות מקירבה והסתרת אי-נחת מאחורי שקט מרוחק.', descriptionEn: 'Shutting down warmth or hiding awkwardness silently.', color: '#D97706' },
-      { range: 'Flow (0)', labelHe: 'טווח הזהב — הדהוד ונפרדות', labelEn: 'Golden Mean Empathy & Repair', descriptionHe: 'אמפתיה חמה שמחזיקה שני עצמיים שלמים ותיקון זריז.', descriptionEn: 'Warm kinesthetic resonance anchored in distinct personal ground.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'מיזוג מציף והאשמה', labelEn: 'Enmeshment & Spillover', descriptionHe: 'ספיגת מצוקת השותף או התפרצות מבוהלת בחוסר סנכרון.', descriptionEn: 'Taking on partner stress as your own or sharp blaming.', color: '#7C3AED' },
-    ],
-    practicalTipsHe: [
-      'העזו לומר "רגע" או "סליחה" באמצע דואט כדי לאפשר למערכת העצבים לנחות.',
-    ],
-    practicalTipsEn: [
-      'Offer a friendly "Rega" pause mid-duet whenever intensity swells.',
-    ],
-    quickActions: [
-      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#F36523' },
-      { labelHe: 'תעד ב־+תעוד', labelEn: 'Log Emotion Balance', target: 'reflection', reflectionMode: 'quick', accentColor: '#7C3AED' },
+      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#4F46E5' },
+      { labelHe: 'פתח 30 מושגי זמן ולמידה', labelEn: 'Open Time & Learning Matrix (30)', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
     ],
   },
   {
     id: 'AXIS_ETHICS',
     guideSection: 'axes_matrix',
-    titleHe: 'ציר 5: אתיקה, הסכמה ומרקם קהילתי (30 פרמטרים)',
-    titleEn: 'Axis 5: Ethics, Consent & Community (30 Parameters)',
-    subtitleHe: 'שני הנהרות (Keogh), ידית הדלת, פערי כוח, דמוקרטיה בג׳אם ו״טבעות בעץ״',
-    subtitleEn: 'Two Rivers (Keogh), Door Handle, Power-With (Arendt) & "Rings in a Tree"',
+    titleHe: 'האתיקה, גבולות, רגש ומבני כוח (Ethics, Boundaries, Emotion & Power · 30 מושגים)',
+    titleEn: 'Ethics, Boundaries, Emotion & Power Dynamics (30 Concepts)',
+    subtitleHe: 'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים',
+    subtitleEn: 'Trust building, harm prevention, power dynamics, emotion, and community ethics',
     axisType: 'ethics',
     explanationHe:
-      'מביא את האתיקה לתוך הגוף: תת-הסכמה מתבטאת בהיגררות של "לא נעים לומר לא"; עודף מתבטא בפטרונות או בהערות הוראה לא מבוקשות. איכות Flow מצמיחה קהילה שוויונית וחומלת.',
+      'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל אחריות עצמית (החוק הראשון), היכולת לומר "לא" ו"כן" שלם, הסכמה מפורשת ומתחדשת, תיקון וסליחה ("רגע, סליחה, שלום"), מטאפורת הדלת ונטרול פערי כוח.',
     explanationEn:
-      'Brings community ethics into motion: Under appears as mute compliance or hierarchy deference; Over appears as patronizing unsolicited teaching or anxious policing. Flow cultivates Power-With and open door agency.',
+      'Brings ethics, boundaries, emotion, and power dynamics into somatic practice across 30 tiered concepts: First Rule of CI, The Power of No, Wholehearted Yes, Explicit & Continuous Consent, Rupture & Repair (Rega, Slicha, Shalom), The Internal Latch, and Acting in Concert.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'הסכמה שבשתיקה וויתור עצמי', labelEn: 'Silent Compliance & Deference', descriptionHe: 'התמדה בתנוחה כואבת מתוך חוסר נוחות לסמן עצירה.', descriptionEn: 'Enduring unwanted lifts to avoid upsetting a veteran dancer.', color: '#D97706' },
-      { range: 'Flow (0)', labelHe: '״לא״ בהיר ודמוקרטיה במרחב', labelEn: 'Clear "No" & Jam Democracy', descriptionHe: 'ידית דלת זמינה, איזון פערי כוח ואחריות שמורה לכולם.', descriptionEn: 'Unobstructed door handle and shared floor safety across ages.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'משטור, הטפה והדרה סמויה', labelEn: 'Unsolicited Teaching & Gatekeeping', descriptionHe: 'שימוש בוותק לשליטה בדואט או שיפוטיות כלפי קצב איטי.', descriptionEn: 'Fixing partner posture unasked or pushing intense pace.', color: '#DC2626' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: ויתור על גבול וריצוי', labelEn: 'Under-Response: Boundary Surrender & Appeasement', descriptionHe: 'ויתור על הגבול האישי, קושי לומר "לא", "כן" מזויף מתוך ריצוי או עטיית שריון הגנתי.', descriptionEn: 'Giving up personal boundaries, fear of saying "No", appeasement, or defensive armoring.', color: '#D97706' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'אחריות עצמית מלאה, אמירת "לא" שקטה ובוטחת המזינה "כן" שלם, הסכמה מתחדשת וחמלה.', descriptionEn: 'Full self-responsibility, calm "No" nurturing wholehearted "Yes", continuous consent, and repair.', color: '#0F766E' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: נוקשות, משטור ופטרונות', labelEn: 'Over-Response: Policing, Rigidity & Paternalism', descriptionHe: 'שימוש ב"לא" ככלי תוקפני, אפוטרופסות פטרונית, אווירת פיקוח או פרימת גבולות מציפה.', descriptionEn: 'Aggressive boundary weaponization, paternalistic control, or overwhelming boundary dissolution.', color: '#DC2626' },
     ],
     practicalTipsHe: [
-      'זכרו: הג׳אם הוא "מלטשת סלעים" שוויונית — הימנעו מהעברת שיעורים לא מבוקשים באמצע ריקוד.',
+      'זכרו את מטאפורת הדלת: הידית ממוקמת תמיד בצד הפנימי של הגוף, ותרגול "רגע, סליחה, שלום" מחזיר ביטחון.',
     ],
     practicalTipsEn: [
-      'Remember: keep jams free of unsolicited lecturing and full of free choice.',
+      'Remember the Internal Latch: the door handle is always on the inside, and "Rega, Slicha, Shalom" restores safety.',
     ],
     quickActions: [
       { labelHe: 'סימולטור שני הנהרות', labelEn: 'Two Rivers Simulator', target: 'score', scoreId: 'two_rivers', accentColor: '#D97706' },
-      { labelHe: 'חקירת פרדוקס ההסכמה', labelEn: 'Consent Inquiry', target: 'inquiries', accentColor: '#6D28D9' },
+      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#F36523' },
     ],
   },
 
@@ -1546,6 +1502,7 @@ const LEGACY_TOPIC_ALIAS: Record<string, SomaticGuideTopicId> = {
   AXIS_ATTUNEMENT: 'AXIS_PERCEPTION',
   AXIS_TACTILE_ATTENTION: 'AXIS_PERCEPTION',
   AXIS_GROUNDING: 'AXIS_BEHAVIOR',
+  AXIS_EMOTION: 'AXIS_ETHICS',
   AXIS_BOUNDARIES: 'AXIS_ETHICS',
 };
 
@@ -1557,24 +1514,24 @@ export function getGuideTopicById(id: SomaticGuideTopicId): SomaticGuideTopic {
 export const DEFAULT_SITE_CONFIG: SiteContentConfig = {
   id: 'main',
   brandName: 'EYE-on-CI',
-  brandTaglineHe: 'מצפן סומטי לקונטקט אימפרוביזציה',
-  brandTaglineEn: 'Somatic Compass for Contact Improvisation',
+  brandTaglineHe: 'מצפן סומטי לקונטקט אימפרוביזציה (4 צירים · 120 מושגים)',
+  brandTaglineEn: 'Somatic Compass for Contact Improvisation (4 Axes · 120 Concepts)',
   homeKickerHe: 'כאן ועכשיו ב־EYE-on-CI',
   homeKickerEn: 'EYE-on-CI · Here & Now',
   homeTitleHe: 'מרחב רך להקשבה, תנועה ואימפרוביזציה במגע',
   homeTitleEn: 'A Soft Space for Listening, Movement & Contact',
   homeSubtitleHe:
-    'רפלקציה תלת-קוטבית (Under ↔ Flow ↔ Over) על פני 5 צירים ו־150 פרמטרים, 6 תרגולי Scores מודרכים ונוכחות עדינה.',
+    'רפלקציה תלת-קוטבית (Under ↔ Flow ↔ Over) על פני 4 צירים ו־120 מושגים במיפוי היררכי מדורג, 6 תרגולי Scores מודרכים ונוכחות עדינה.',
   homeSubtitleEn:
-    'Tri-polar reflection (Under ↔ Flow ↔ Over) across 5 somatic axes & 150 parameters, 6 guided Scores, and mindful presence.',
+    'Tri-polar reflection (Under ↔ Flow ↔ Over) across 4 somatic axes & 120 tiered concepts, 6 guided Scores, and mindful presence.',
   practiceSectionTitleHe: 'כרטיסיות תרגול ו־6 ה־Scores המודרכים',
   practiceSectionTitleEn: 'Practice Cards & 6 Interactive Scores',
   aboutTitleHe: 'אודות EYE-on-CI',
   aboutTitleEn: 'About EYE-on-CI',
   aboutDescriptionHe:
-    'EYE-on-CI היא סביבת מחקר, תרגול ורפלקציה לרקדני אימפרוביזציה במגע. המערכת מחברת את מסורת פקסטון, לפקוף, BMC/ג׳והאן, דימוק, דמאסיו/גאלזה, קיו, בליי וארנדט אל מצפן תלת-קוטבי מכיל (Under ↔ Flow ↔ Over), תרגול קילוף התפוז (Zohar R.) ומחקר עומק של 150 פרמטרים.',
+    'EYE-on-CI היא סביבת מחקר, תרגול ורפלקציה לרקדני אימפרוביזציה במגע. המערכת מבוססת על מיפוי היררכי מדורג של 4 צירים ו־120 מושגים (30 לכל ציר: היכרות, מתקדם וחקר) שיצר זוהר רבינוביץ׳, ומחוברת באופן קבוע לקובץ המאסטר במאגר הידע.',
   aboutDescriptionEn:
-    'EYE-on-CI is a somatic reflection lab for Contact Improvisation dancers. It weaves Paxton, Lepkoff, BMC/Juhan, Dimock, Damasio/Gallese, Keogh, Bly, and Arendt into a humane tri-polar compass (Under ↔ Flow ↔ Over), Keluf practice (Zohar R.), and 150 study parameters.',
+    'EYE-on-CI is a somatic reflection lab for Contact Improvisation dancers built on Zohar Rabinovitch’s 4-Axis Hierarchical Matrix (120 concepts across Intro, Advanced, and Research) permanently linked to the Master File.',
   aboutPhilosophyHe:
     'ללא דירוגי הישגיות וללא מבחן: שיא הבשלות היא איכות Flow מאוזנת וקשובה בין תת-תגובה לעודף, עם זכות תמידית להאט ולפגוש "ידית דלת" פתוחה.',
   aboutPhilosophyEn:
@@ -1583,6 +1540,6 @@ export const DEFAULT_SITE_CONFIG: SiteContentConfig = {
   developerRoleHe: 'יוזם, עיצוב סומטי ופיתוח אפליקציה',
   developerRoleEn: 'Creator, Somatic Design & App Engineering',
   developerEmail: 'zoharrb@gmail.com',
-  developerWebsite: 'https://contactways.app',
+  developerWebsite: 'https://zoharrb-ci.github.io/An-EYE-on-Contact-Improvisation-/',
   authorEmail: 'zoharrb@gmail.com',
 };

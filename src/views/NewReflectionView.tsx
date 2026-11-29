@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Home,
-  Info,
   Play,
-  Plus,
   RotateCcw,
   Save,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import { useContactWays } from '../context/ContactWaysContext';
 import {
   DEFAULT_AXIS_BALANCES,
   SOMATIC_AXES,
+  getAxisShortLabel,
   getAxisTitle,
   getSoftBalanceLabel,
 } from '../data/seedData';
@@ -29,28 +31,57 @@ import {
   AxisBalances,
   AxisRegulationState,
   FlaggedParameter,
+  MatrixConceptTier,
+  MatrixParameter,
   ReflectionAxisId,
 } from '../types/contactWays';
 import { SomaticRadarChart } from '../components/SomaticRadarChart';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { MiniAxesMapLogo } from '../components/BrandLogo';
+import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
 type ReflectionSectionKey = ReflectionAxisId | 'session_insights';
+
+interface TierQuotas {
+  intro: number; // default 3 -> +3 (סה״כ 3)
+  expansion: number; // default 5 -> +5 (סה״כ 8)
+  research: number; // default 22 -> +22 (סה״כ 30)
+}
+
+const DEFAULT_TIER_QUOTAS: TierQuotas = {
+  intro: 3,
+  expansion: 5,
+  research: 22,
+};
+
+const TIER_QUOTAS_STORAGE_KEY = 'cw_v2_axis_tier_quotas';
+
+function loadSavedTierQuotas(): TierQuotas {
+  try {
+    const raw = localStorage.getItem(TIER_QUOTAS_STORAGE_KEY);
+    if (!raw) return DEFAULT_TIER_QUOTAS;
+    const parsed = JSON.parse(raw);
+    const intro = Math.max(1, Math.min(15, Number(parsed.intro) || 3));
+    const expansion = Math.max(1, Math.min(28 - intro, Number(parsed.expansion) || 5));
+    const research = Math.max(1, 30 - intro - expansion);
+    return { intro, expansion, research };
+  } catch {
+    return DEFAULT_TIER_QUOTAS;
+  }
+}
 
 const AXIS_ORDER: ReflectionAxisId[] = [
   'mechanics',
   'perception',
   'behavior',
-  'emotion',
   'ethics',
 ];
 
 const PILLAR_OPTIONS = [
-  { he: '1. מכניקה, פיזיקה ומורפולוגיה', en: '1. Mechanics, Physics & Morphology' },
-  { he: '2. תפיסה, חישה וקשב עורי', en: '2. Perception & Sensory Listening' },
-  { he: '3. תנועה, ביצוע וזיקות לאבאן', en: '3. Movement Behavior & LMA Flow' },
-  { he: '4. ויסות רגשי ודינמיקה בינאישית', en: '4. Emotional Regulation & Relating' },
-  { he: '5. אתיקה, הסכמה ומרקם קהילתי', en: '5. Ethics, Consent & Community' },
+  { he: 'ציר המכניקה והפיזיקה', en: 'Advanced Mechanics & Physics' },
+  { he: 'ציר המגע, התכווננות ותפיסה', en: 'Touch, Attunement & Perception' },
+  { he: 'ציר הזמן, התפתחות ולמידה', en: 'Time, Evolution & Behavioral Learning' },
+  { he: 'ציר האתיקה, גבולות, רגש ומבני כוח', en: 'Ethics, Boundaries, Emotion & Power Dynamics' },
 ];
 
 const CONTACT_POINT_OPTIONS = [
@@ -65,6 +96,12 @@ const CONTACT_POINT_OPTIONS = [
   { he: 'משטח הרצפה', en: 'Floor Surface' },
   { he: 'כפות רגליים', en: 'Soles of Feet' },
 ];
+
+function sliderValueToState(val: number): AxisRegulationState {
+  if (val <= -1) return 'under';
+  if (val >= 1) return 'over';
+  return 'flow';
+}
 
 export const NewReflectionView: React.FC = () => {
   const {
@@ -92,36 +129,39 @@ export const NewReflectionView: React.FC = () => {
     setReflectionModePreset(nextMode);
   };
 
-  // Start collapsed to zero clutter (Title + Info icon only)
-  const [openSection, setOpenSection] = useState<ReflectionSectionKey | null>(null);
-  // Button with small logo of the axes map toggles the 5-Axis Presence Map
+  // Display ONE axis at a time in Reflection view
+  const [activeAxisId, setActiveAxisId] = useState<ReflectionAxisId>('mechanics');
+  const [openSection, setOpenSection] = useState<ReflectionSectionKey | null>('mechanics');
+  // Button with small logo of the axes map toggles the 4-Axis Presence Map
   const [isAxesMapOpen, setIsAxesMapOpen] = useState(false);
 
   const [touchedAxes, setTouchedAxes] = useState<Record<ReflectionAxisId, boolean>>({
     mechanics: false,
     perception: false,
     behavior: false,
-    emotion: false,
     ethics: false,
   });
 
-  // 3 primary parameters shown per axis, +3 per "More" click
-  const [visibleCountByAxis, setVisibleCountByAxis] = useState<Record<ReflectionAxisId, number>>({
-    mechanics: 3,
-    perception: 3,
-    behavior: 3,
-    emotion: 3,
-    ethics: 3,
+  // Editable quotas for the 3 levels per axis: היכרות +3 (סה״כ 3), הרחבה +5 (סה״כ 8), חקר +22 (סה״כ 30)
+  const [tierQuotas, setTierQuotas] = useState<TierQuotas>(() => loadSavedTierQuotas());
+  const [isEditingQuotas, setIsEditingQuotas] = useState(false);
+
+  // Each of the 3 detail levels per axis opens on request ("פתח לפי בקשה")
+  const [openTiersByAxis, setOpenTiersByAxis] = useState<
+    Record<ReflectionAxisId, Record<MatrixConceptTier, boolean>>
+  >({
+    mechanics: { intro: false, expansion: false, research: false },
+    perception: { intro: false, expansion: false, research: false },
+    behavior: { intro: false, expansion: false, research: false },
+    ethics: { intro: false, expansion: false, research: false },
   });
 
-  // Only one parameter expanded at a time inside an axis
+  // Parameter-level extended details open on request
   const [expandedParamId, setExpandedParamId] = useState<string | null>(null);
-  const [paramInfoOpenId, setParamInfoOpenId] = useState<string | null>(null);
   const [axisSearchByAxis, setAxisSearchByAxis] = useState<Record<ReflectionAxisId, string>>({
     mechanics: '',
     perception: '',
     behavior: '',
-    emotion: '',
     ethics: '',
   });
   const [showAxisSearch, setShowAxisSearch] = useState(false);
@@ -140,16 +180,53 @@ export const NewReflectionView: React.FC = () => {
 
   const [axisBalances, setAxisBalances] = useState<AxisBalances>({ ...DEFAULT_AXIS_BALANCES });
   const [flaggedMap, setFlaggedMap] = useState<Record<string, AxisRegulationState>>({});
+  // Individual slider value (-5..+5) for EVERY parameter
+  const [paramSliderValues, setParamSliderValues] = useState<Record<string, number>>({});
 
   const [reflectionNotes, setReflectionNotes] = useState('');
   const [keyTakeaway, setKeyTakeaway] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
+  const updateTierQuotas = (nextIntro: number, nextExpansion: number) => {
+    const safeIntro = Math.max(1, Math.min(15, Math.round(nextIntro)));
+    const safeExpansion = Math.max(1, Math.min(28 - safeIntro, Math.round(nextExpansion)));
+    const safeResearch = Math.max(1, 30 - safeIntro - safeExpansion);
+    const updated: TierQuotas = {
+      intro: safeIntro,
+      expansion: safeExpansion,
+      research: safeResearch,
+    };
+    setTierQuotas(updated);
+    try {
+      localStorage.setItem(TIER_QUOTAS_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const resetTierQuotas = () => {
+    setTierQuotas(DEFAULT_TIER_QUOTAS);
+    try {
+      localStorage.removeItem(TIER_QUOTAS_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleTierOpen = (axisId: ReflectionAxisId, tier: MatrixConceptTier) => {
+    setOpenTiersByAxis((prev) => ({
+      ...prev,
+      [axisId]: {
+        ...prev[axisId],
+        [tier]: !prev[axisId]?.[tier],
+      },
+    }));
+  };
+
   const toggleSection = (key: ReflectionSectionKey) => {
     setOpenSection((prev) => (prev === key ? null : key));
     setExpandedParamId(null);
-    setParamInfoOpenId(null);
     setShowAxisSearch(false);
   };
 
@@ -167,21 +244,64 @@ export const NewReflectionView: React.FC = () => {
     );
   };
 
+  const updateParameterSlider = (
+    paramId: string,
+    axisId: ReflectionAxisId,
+    rawVal: number,
+  ) => {
+    const clamped = Math.max(-5, Math.min(5, rawVal));
+    const derivedState = sliderValueToState(clamped);
+
+    setParamSliderValues((prev) => {
+      const nextValues = { ...prev, [paramId]: clamped };
+      // Sync axis balance gently to the average of touched parameters in this axis
+      const axisParams = getMatrixParametersByAxis(axisId);
+      const touchedInAxis = axisParams
+        .map((p) => nextValues[p.id])
+        .filter((v): v is number => typeof v === 'number');
+      if (touchedInAxis.length > 0) {
+        const avg =
+          touchedInAxis.reduce((acc, item) => acc + item, 0) / touchedInAxis.length;
+        const roundedAvg = Math.round(avg * 2) / 2;
+        setAxisBalances((prevBal) => ({
+          ...prevBal,
+          [axisId]: Math.max(-5, Math.min(5, roundedAvg)),
+        }));
+      }
+      return nextValues;
+    });
+
+    setFlaggedMap((prev) => ({
+      ...prev,
+      [paramId]: derivedState,
+    }));
+    setTouchedAxes((prev) => ({ ...prev, [axisId]: true }));
+  };
+
+  const resetParameterSlider = (paramId: string) => {
+    setParamSliderValues((prev) => {
+      const next = { ...prev };
+      delete next[paramId];
+      return next;
+    });
+    setFlaggedMap((prev) => {
+      const next = { ...prev };
+      delete next[paramId];
+      return next;
+    });
+  };
+
   const toggleFlagParameter = (
     paramId: string,
     axisId: ReflectionAxisId,
     state: AxisRegulationState,
   ) => {
-    setFlaggedMap((prev) => {
-      const next = { ...prev };
-      if (next[paramId] === state) {
-        delete next[paramId];
-      } else {
-        next[paramId] = state;
-      }
-      return next;
-    });
-    setTouchedAxes((prev) => ({ ...prev, [axisId]: true }));
+    const targetSliderVal = state === 'under' ? -3 : state === 'over' ? 3 : 0;
+    if (flaggedMap[paramId] === state) {
+      resetParameterSlider(paramId);
+    } else {
+      updateParameterSlider(paramId, axisId, targetSliderVal);
+    }
   };
 
   const flaggedList: FlaggedParameter[] = useMemo(
@@ -189,31 +309,43 @@ export const NewReflectionView: React.FC = () => {
       Object.entries(flaggedMap).map(([paramId, state]) => ({
         paramId,
         state,
+        value: paramSliderValues[paramId],
       })),
-    [flaggedMap],
+    [flaggedMap, paramSliderValues],
   );
 
-  const handleRevealMoreParams = (axisId: ReflectionAxisId, totalCount: number) => {
-    setVisibleCountByAxis((prev) => ({
-      ...prev,
-      [axisId]: Math.min(totalCount, (prev[axisId] || 3) + 3),
-    }));
+  const selectAxis = (axisId: ReflectionAxisId) => {
+    if (activeAxisId === axisId && openSection === axisId) {
+      setOpenSection(null);
+    } else {
+      setActiveAxisId(axisId);
+      setOpenSection(axisId);
+    }
+    setExpandedParamId(null);
+    setShowAxisSearch(false);
   };
 
   const getNextAxisId = (current?: ReflectionSectionKey | null): ReflectionAxisId => {
-    if (!current || !AXIS_ORDER.includes(current as ReflectionAxisId)) {
-      return AXIS_ORDER[0];
-    }
-    const idx = AXIS_ORDER.indexOf(current as ReflectionAxisId);
+    const baseAxis =
+      current && AXIS_ORDER.includes(current as ReflectionAxisId)
+        ? (current as ReflectionAxisId)
+        : activeAxisId;
+    const idx = AXIS_ORDER.indexOf(baseAxis);
     return AXIS_ORDER[(idx + 1) % AXIS_ORDER.length];
   };
 
+  const getPrevAxisId = (): ReflectionAxisId => {
+    const idx = AXIS_ORDER.indexOf(activeAxisId);
+    return AXIS_ORDER[(idx - 1 + AXIS_ORDER.length) % AXIS_ORDER.length];
+  };
+
   const handleContinueToAnotherAxis = () => {
-    const nextAxis = getNextAxisId(openSection);
-    setOpenSection(nextAxis);
-    setExpandedParamId(null);
-    setParamInfoOpenId(null);
-    setShowAxisSearch(false);
+    const nextAxis = getNextAxisId(activeAxisId);
+    selectAxis(nextAxis);
+  };
+
+  const handleGoToPrevAxis = () => {
+    selectAxis(getPrevAxisId());
   };
 
   const handleSave = async (navigateToRecords: boolean) => {
@@ -243,6 +375,7 @@ export const NewReflectionView: React.FC = () => {
         setReflectionNotes('');
         setKeyTakeaway('');
         setFlaggedMap({});
+        setParamSliderValues({});
         setOpenSection(null);
       }
     } finally {
@@ -250,22 +383,42 @@ export const NewReflectionView: React.FC = () => {
     }
   };
 
+  const introTotal = tierQuotas.intro;
+  const expansionTotal = tierQuotas.intro + tierQuotas.expansion;
+  const researchTotal = 30;
+  const isAxisOpen = AXIS_ORDER.includes(openSection as ReflectionAxisId);
+  const isSessionInsightsOpen = openSection === 'session_insights';
+  const isAnySectionOpen = openSection !== null;
+  const activeAxisMeta =
+    SOMATIC_AXES.find((a) => a.type === activeAxisId) || SOMATIC_AXES[0];
+  const dimmedBlurClass = isAnySectionOpen
+    ? 'ci-bg-dim-blur'
+    : 'transition-all duration-300';
+
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
       {/* Compact Header (Title + Info icon + Axes Map Mini-Logo Button + Quick/Deep switch) */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8F5] bg-white px-4 py-3.5 sm:px-5">
+      <section
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${dimmedBlurClass}`}
+      >
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#3730A3] sm:text-xl">
-            {tr('תיעוד וחקירת 5 הצירים', '5-Axis Session Reflection')}
+          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
+            {tr('תיעוד וחקירת 4 הצירים (120 מושגים)', '4-Axis Session Reflection (120 Concepts)')}
           </h1>
-          <button
-            type="button"
-            onClick={() => openGuideTopic('GUIDE_TRACKING_TYPES')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-            aria-label={tr('מדריך תיעוד', 'Tracking guide')}
-          >
-            <Info className="h-4 w-4" />
-          </button>
+          <InfoBubbleButton
+            size="md"
+            align="start"
+            title={tr('תיעוד וחקירת 4 הצירים (120 מושגים)', '4-Axis Session Reflection')}
+            description={tr(
+              'דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים הסומטיים (מכניקה ופיזיקה · מגע, התכווננות ותפיסה · זמן, התפתחות ולמידה · אתיקה, גבולות, רגש ומבני כוח) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, מתקדם וחקר, עם סליידר אישי בכל פרמטר.',
+              'Reflect on your session across the 4 somatic axes (Under ↔ Flow ↔ Over). Each axis organizes its 30 concepts into Intro, Advanced, and Research, with a slider inside every parameter.',
+            )}
+            prompt={tr(
+              'אין צורך למלא את כל הצירים — פתח רק את מה שנגע בך במפגש.',
+              'No need to fill every axis — open only what resonated today.',
+            )}
+            onOpenFullGuide={() => openGuideTopic('GUIDE_TRACKING_TYPES')}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -275,22 +428,22 @@ export const NewReflectionView: React.FC = () => {
             onClick={() => setIsAxesMapOpen((prev) => !prev)}
             className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               isAxesMapOpen
-                ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                : 'border-[#0F766E]/35 bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]/60'
+                ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                : 'border-[#14B8A6] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]/60'
             }`}
           >
             <MiniAxesMapLogo className="h-4 w-4 shrink-0" />
-            <span>{tr('מפת הצירים', 'Axes Map')}</span>
+            <span>{tr('מפת 4 הצירים', '4-Axes Map')}</span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-1">
             <button
               type="button"
               onClick={() => handleModeSwitch('quick')}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 mode === 'quick'
-                  ? 'bg-[#F36523] text-white'
-                  : 'text-[#475569] hover:bg-white hover:text-[#1E293B]'
+                  ? 'bg-[#0D9488] text-white'
+                  : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
               }`}
             >
               {tr('מהיר', 'Quick')}
@@ -300,11 +453,11 @@ export const NewReflectionView: React.FC = () => {
               onClick={() => handleModeSwitch('deep')}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 mode === 'deep'
-                  ? 'bg-[#4F46E5] text-white'
-                  : 'text-[#475569] hover:bg-white hover:text-[#1E293B]'
+                  ? 'bg-[#042F2E] text-white'
+                  : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
               }`}
             >
-              {tr('עומק (150)', 'Deep (150)')}
+              {tr('עומק (120)', 'Deep (120)')}
             </button>
           </div>
 
@@ -312,7 +465,7 @@ export const NewReflectionView: React.FC = () => {
             <button
               type="button"
               onClick={() => openScoreTimer('clinic_1on1', personalJourney.hereAndNowTone)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#5B21B6] whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#042F2E] whitespace-nowrap"
             >
               <Clock className="h-3.5 w-3.5" />
               <span>{tr('טיימר 20 דק׳', '20m Clinic')}</span>
@@ -338,23 +491,27 @@ export const NewReflectionView: React.FC = () => {
         </div>
       )}
 
-      {/* Collapsible Live 5-Axis Presence Map (toggled by the Axes Map button) */}
+      {/* Collapsible Live 4-Axis Presence Map (toggled by the Axes Map button) */}
       {isAxesMapOpen && (
-        <section className="rounded-2xl border border-[#0F766E]/30 bg-white p-4 shadow-xs space-y-3">
+        <section
+          className={`rounded-2xl border border-[#0F766E]/30 bg-white p-4 shadow-xs space-y-3 ${dimmedBlurClass}`}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <MiniAxesMapLogo className="h-5 w-5 text-[#0F766E]" />
               <h2 className="font-display text-sm font-bold text-[#0F766E]">
-                {tr('מפת 5 הצירים (Under ↔ Flow ↔ Over)', '5-Axis Presence Map (Under ↔ Flow ↔ Over)')}
+                {tr('מפת 4 הצירים (Under ↔ Flow ↔ Over)', '4-Axis Presence Map (Under ↔ Flow ↔ Over)')}
               </h2>
-              <button
-                type="button"
-                onClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-                aria-label={tr('מידע על מפת הצירים', 'Axes map info')}
-              >
-                <Info className="h-3.5 w-3.5" />
-              </button>
+              <InfoBubbleButton
+                size="sm"
+                align="start"
+                title={tr('מפת 4 הצירים (Under ↔ Flow ↔ Over)', '4-Axis Presence Map')}
+                description={tr(
+                  'המפה מציגה בזמן אמת את האיזון בין 4 הצירים בסשן הנוכחי. הטבעת האמצעית המודגשת מייצגת זרימת Flow מווסתת, הטבעת הפנימית מייצגת Under (הימנעות/קריסה), והחיצונית Over (עודף מאמץ/החזקה).',
+                  'Shows real-time balance across the 4 axes. The middle ring represents regulated Flow, inner ring Under, and outer ring Over.',
+                )}
+                onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
+              />
             </div>
             <button
               type="button"
@@ -369,44 +526,205 @@ export const NewReflectionView: React.FC = () => {
         </section>
       )}
 
-      {/* PART 1: Numbered 5 Somatic Axes (1 to 5) */}
-      <section className="space-y-2.5">
-        {SOMATIC_AXES.map((axis, idx) => {
-          const axisNumber = idx + 1;
+      {/* PART 1: Single Active Somatic Axis Selector (Matrix-colored, no numbering/letters) */}
+      <section className={`space-y-4 ${isSessionInsightsOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'}`}>
+        <div className="rounded-2xl border border-[#E7E5E4] bg-white p-3.5 space-y-3">
+          <div
+            className={`flex items-center justify-between gap-2 transition-all duration-300 ${
+              isAxisOpen ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : ''
+            }`}
+          >
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#57534E]">
+              <span
+                className="h-2.5 w-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: activeAxisMeta.badgeColor }}
+              />
+              <span>{tr('בחירת ציר למיקוד', 'Select Axis to Focus')}</span>
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleGoToPrevAxis}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#0C0A09]"
+              >
+                <ArrowLeft className="h-3 w-3 rtl:rotate-180" />
+                <span>{tr('ציר קודם', 'Prev Axis')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleContinueToAnotherAxis}
+                style={{
+                  borderColor: activeAxisMeta.borderColor,
+                  backgroundColor: activeAxisMeta.bgColor,
+                  color: activeAxisMeta.accentColor,
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+              >
+                <span>{tr('ציר הבא', 'Next Axis')}</span>
+                <ArrowRight className="h-3 w-3 rtl:rotate-180" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {SOMATIC_AXES.map((ax) => {
+              const isSelected = activeAxisId === ax.type;
+              const isThisOpen = openSection === ax.type;
+              const axParams = getMatrixParametersByAxis(ax.type);
+              const axTouched =
+                touchedAxes[ax.type] ||
+                axisBalances[ax.type] !== 0 ||
+                axParams.some((p) => Boolean(flaggedMap[p.id]));
+
+              return (
+                <button
+                  key={ax.type}
+                  type="button"
+                  onClick={() => selectAxis(ax.type)}
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: ax.badgeColor,
+                          borderColor: ax.accentColor,
+                          color: '#FFFFFF',
+                          boxShadow: `0 6px 16px -4px ${ax.badgeColor}66`,
+                        }
+                      : {
+                          backgroundColor: ax.bgColor,
+                          borderColor: ax.borderColor,
+                          color: ax.accentColor,
+                        }
+                  }
+                  className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2.5 text-start text-xs font-bold transition-all duration-300 ${
+                    isAxisOpen && !isThisOpen
+                      ? 'ci-bg-dim-blur scale-[0.98] hover:scale-100'
+                      : 'opacity-100 blur-none'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 truncate">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: isSelected ? '#FFFFFF' : ax.badgeColor,
+                      }}
+                    />
+                    <span className="truncate">{getAxisShortLabel(ax.type, language)}</span>
+                  </span>
+                  {axTouched && (
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        isSelected ? 'bg-white ring-1 ring-white/60' : 'bg-[#0D9488]'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {SOMATIC_AXES.filter((a) => a.type === activeAxisId).map((axis) => {
           const isOpen = openSection === axis.type;
           const val = axisBalances[axis.type];
           const pole = getAxisPoleFeedback(axis.type, val, language);
           const allParams = getMatrixParametersByAxis(axis.type);
           const query = (axisSearchByAxis[axis.type] || '').trim().toLowerCase();
-          const filteredParams = query
-            ? allParams.filter((p) =>
-                `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.flowDesc.he} ${p.overDesc.he}`
-                  .toLowerCase()
-                  .includes(query),
-              )
-            : allParams;
-          const visibleCount = visibleCountByAxis[axis.type] || 3;
-          const shownParams = filteredParams.slice(0, visibleCount);
-          const hasMore = shownParams.length < filteredParams.length;
+
+          const filterFn = (p: MatrixParameter) =>
+            !query ||
+            `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.flowDesc.he} ${p.overDesc.he} ${p.sourceReference || ''}`
+              .toLowerCase()
+              .includes(query);
+
+          // Slice axis parameters according to the 3 detail level quotas:
+          // היכרות: +3 (סה״כ 3), הרחבה: +5 (סה״כ 8), חקר: +22 (סה״כ 30)
+          const introParams = allParams.slice(0, introTotal).filter(filterFn);
+          const expansionParams = allParams.slice(introTotal, expansionTotal).filter(filterFn);
+          const researchParams = allParams.slice(expansionTotal, researchTotal).filter(filterFn);
+
+          const tierConfigs: Array<{
+            id: MatrixConceptTier;
+            titleHe: string;
+            titleEn: string;
+            quotaTextHe: string;
+            quotaTextEn: string;
+            descHe: string;
+            descEn: string;
+            params: MatrixParameter[];
+            badgeBg: string;
+            accentBorder: string;
+          }> = [
+            {
+              id: 'intro',
+              titleHe: 'היכרות',
+              titleEn: 'Intro',
+              quotaTextHe: `+${tierQuotas.intro} (סה״כ ${introTotal})`,
+              quotaTextEn: `+${tierQuotas.intro} (Total ${introTotal})`,
+              descHe: `היכרות (מושגים 1–${introTotal}): מושגי הליבה המיידיים בציר זה לכניסה מהירה ובהירה.`,
+              descEn: `Intro (Concepts 1–${introTotal}): Core primary concepts in this axis.`,
+              params: introParams,
+              badgeBg: 'bg-[#F0FDFA] text-[#0F766E] border-[#14B8A6]/45',
+              accentBorder: 'border-[#14B8A6]',
+            },
+            {
+              id: 'expansion',
+              titleHe: 'מתקדם',
+              titleEn: 'Advanced',
+              quotaTextHe: `+${tierQuotas.expansion} (סה״כ ${expansionTotal})`,
+              quotaTextEn: `+${tierQuotas.expansion} (Total ${expansionTotal})`,
+              descHe: `מתקדם (מושגים ${introTotal + 1}–${expansionTotal}): הרחבת המנעד התנועתי, הקשב והדיאלוג הדיאדי.`,
+              descEn: `Advanced (Concepts ${introTotal + 1}–${expansionTotal}): Expanding range and dyadic listening.`,
+              params: expansionParams,
+              badgeBg: 'bg-[#F0F9FF] text-[#0369A1] border-[#0EA5E9]/45',
+              accentBorder: 'border-[#0EA5E9]',
+            },
+            {
+              id: 'research',
+              titleHe: 'חקר',
+              titleEn: 'Research',
+              quotaTextHe: `+${tierQuotas.research} (סה״כ ${researchTotal})`,
+              quotaTextEn: `+${tierQuotas.research} (Total ${researchTotal})`,
+              descHe: `חקר (מושגים ${expansionTotal + 1}–${researchTotal}): מושגי עומק, מיקרו-מכניקה ואינטגרציה מחקרית.`,
+              descEn: `Research (Concepts ${expansionTotal + 1}–${researchTotal}): Advanced micro-mechanics and research concepts.`,
+              params: researchParams,
+              badgeBg: 'bg-[#FFFBEB] text-[#B45309] border-[#F59E0B]/45',
+              accentBorder: 'border-[#F59E0B]',
+            },
+          ];
+
           const axisTaggedCount = allParams.filter((p) => Boolean(flaggedMap[p.id])).length;
           const isDone = touchedAxes[axis.type] || axisTaggedCount > 0 || val !== 0;
 
           return (
             <MinimalDisclosureBox
               key={axis.type}
-              title={`${axisNumber}. ${getAxisTitle(axis.type, language)}`}
+              title={getAxisTitle(axis.type, language)}
               isOpen={isOpen}
               onToggle={() => toggleSection(axis.type)}
+              infoTitle={getAxisTitle(axis.type, language)}
+              infoText={
+                isHe
+                  ? `${axis.subtitleHe} • מצב Under: ${axis.underLabelHe} | מצב Flow: ${axis.flowLabelHe} | מצב Over: ${axis.overLabelHe}.`
+                  : `${axis.subtitleEn} • Under: ${axis.underLabelEn} | Flow: ${axis.flowLabelEn} | Over: ${axis.overLabelEn}.`
+              }
+              infoPrompt={pole.description}
               onInfoClick={() => openGuideTopic(axis.guideTopicId)}
               infoAriaLabel={tr(`מידע על ${axis.titleHe}`, `Info about ${axis.titleEn}`)}
               accentColor={axis.accentColor}
+              accentBgColor={axis.bgColor}
+              accentBorderColor={axis.borderColor}
               isDone={isDone}
               footerActions={
                 <>
                   <button
                     type="button"
                     onClick={handleContinueToAnotherAxis}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F46E5]/30 bg-[#F0F7FF] px-3.5 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#DCE8F5]/70 whitespace-nowrap"
+                    style={{
+                      borderColor: axis.borderColor,
+                      backgroundColor: axis.bgColor,
+                      color: axis.accentColor,
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold hover:opacity-85 whitespace-nowrap"
                   >
                     <span>{tr('המשך לציר הבא', 'Continue to Next Axis')}</span>
                     <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -415,7 +733,7 @@ export const NewReflectionView: React.FC = () => {
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 whitespace-nowrap"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>{tr('סיים ושמור', 'Finish & Save')}</span>
@@ -423,11 +741,11 @@ export const NewReflectionView: React.FC = () => {
                 </>
               }
             >
-              {/* Tri-Polar Balance Slider (zero numeric ratings) */}
-              <div className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-4 space-y-2.5">
+              {/* Axis-Level Tri-Polar Summary Balance Slider */}
+              <div className="rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className="text-xs font-semibold"
+                    className="text-xs font-bold"
                     style={{ color: pole.state === 'flow' ? '#0F766E' : axis.accentColor }}
                   >
                     {getSoftBalanceLabel(val, language)}
@@ -436,7 +754,7 @@ export const NewReflectionView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateBalance(axis.type, 0)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] hover:text-[#0F766E]"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E] hover:text-[#0F766E]"
                     >
                       <RotateCcw className="h-3 w-3" />
                       <span>{tr('אפס למרכז Flow', 'Center Flow')}</span>
@@ -451,37 +769,134 @@ export const NewReflectionView: React.FC = () => {
                   step={0.5}
                   value={val}
                   onChange={(e) => updateBalance(axis.type, Number(e.target.value))}
-                  className="h-2 w-full cursor-pointer accent-[#0F766E]"
+                  className="h-2 w-full cursor-pointer accent-[#0D9488]"
                 />
 
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#57534E]">
                   <span className="truncate">{isHe ? axis.underLabelHe : axis.underLabelEn}</span>
                   <span className="shrink-0 font-semibold text-[#0F766E]">Flow</span>
                   <span className="truncate text-end">{isHe ? axis.overLabelHe : axis.overLabelEn}</span>
                 </div>
 
-                <p className="text-xs text-[#334155]">{pole.description}</p>
+                <p className="text-xs text-[#1C1917] leading-relaxed">{pole.description}</p>
               </div>
 
-              {/* 3 Primary Parameters per Axis + "More (+3)" Progressive Reveal */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-[#475569]">
-                    {tr(
-                      `פרמטרים בציר (${shownParams.length} מתוך ${filteredParams.length})`,
-                      `Axis Parameters (${shownParams.length} of ${filteredParams.length})`,
+              {/* Tiers Block: היכרות / מתקדם / חקר */}
+              <div className="rounded-xl border border-[#E7E5E4] bg-white p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E7E5E4]">
+                  <InfoBubbleButton
+                    size="sm"
+                    align="start"
+                    title={tr('היכרות · מתקדם · חקר', 'Intro · Advanced · Research')}
+                    description={tr(
+                      `30 הפרמטרים בכל ציר מחולקים ל:\n• היכרות: +${tierQuotas.intro} (סה״כ ${introTotal})\n• מתקדם: +${tierQuotas.expansion} (סה״כ ${expansionTotal})\n• חקר: +${tierQuotas.research} (סה״כ ${researchTotal})\nלחץ על החץ לפתיחה, או על "ערוך מכסות" להתאמת כמות הפרמטרים. בכל פרמטר ממוקם סליידר אישי (Under ↔ Flow ↔ Over).`,
+                      `The 30 parameters in each axis are grouped into Intro (+${tierQuotas.intro}, total ${introTotal}), Advanced (+${tierQuotas.expansion}, total ${expansionTotal}), and Research (+${tierQuotas.research}, total ${researchTotal}). Click the arrow to expand, or Edit Quotas to customize.`,
                     )}
+                  />
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingQuotas((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                        isEditingQuotas
+                          ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                          : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#0F766E] hover:bg-[#F0FDFA]'
+                      }`}
+                    >
+                      <SlidersHorizontal className="h-3 w-3" />
+                      <span>{tr('ערוך מכסות', 'Edit Quotas')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAxisSearch((s) => !s)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-medium text-[#0369A1] hover:bg-[#F0F9FF]"
+                    >
+                      <Search className="h-3 w-3" />
+                      <span>{tr('חיפוש', 'Search')}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAxisSearch((s) => !s)}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#2A82C5] hover:bg-[#F0F7FF]"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                    <span>{tr('חיפוש', 'Search')}</span>
-                  </button>
                 </div>
 
+                {/* Inline Quota Editor (toggled by "ערוך מכסות") */}
+                {isEditingQuotas && (
+                  <div className="rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-[#0F766E]">
+                        {tr('עריכת מכסות: היכרות · מתקדם · חקר (סה״כ 30)', 'Edit Quotas: Intro · Advanced · Research (Total 30)')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={resetTierQuotas}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] hover:underline"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>{tr('אפס לברירת מחדל (+3 / +5 / +22)', 'Reset Default (+3 / +5 / +22)')}</span>
+                      </button>
+                    </div>
+
+                    <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
+                      <div className="rounded-lg border border-[#E7E5E4] bg-white p-2.5">
+                        <label className="block font-semibold text-[#0F766E]">
+                          {tr('היכרות (תוספת)', 'Intro (+Count)')}
+                        </label>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <input
+                            type="number"
+                            min={1}
+                            max={15}
+                            value={tierQuotas.intro}
+                            onChange={(e) =>
+                              updateTierQuotas(Number(e.target.value) || 3, tierQuotas.expansion)
+                            }
+                            className="font-mono-tabular w-16 rounded-lg border border-[#E7E5E4] px-2 py-1 text-xs font-bold text-[#0C0A09]"
+                          />
+                          <span className="text-[11px] text-[#57534E]">
+                            +{tierQuotas.intro} ({tr(`סה״כ ${introTotal}`, `Total ${introTotal}`)})
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg border border-[#E7E5E4] bg-white p-2.5">
+                        <label className="block font-semibold text-[#0369A1]">
+                          {tr('מתקדם (תוספת)', 'Advanced (+Count)')}
+                        </label>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <input
+                            type="number"
+                            min={1}
+                            max={28 - tierQuotas.intro}
+                            value={tierQuotas.expansion}
+                            onChange={(e) =>
+                              updateTierQuotas(tierQuotas.intro, Number(e.target.value) || 5)
+                            }
+                            className="font-mono-tabular w-16 rounded-lg border border-[#DCE8F5] px-2 py-1 text-xs font-bold text-[#1E293B]"
+                          />
+                          <span className="text-[11px] text-[#475569]">
+                            +{tierQuotas.expansion} ({tr(`סה״כ ${expansionTotal}`, `Total ${expansionTotal}`)})
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg border border-[#DCE8F5] bg-white p-2.5">
+                        <label className="block font-semibold text-[#D97706]">
+                          {tr('חקר (השלמה ל-30)', 'Research (Remaining to 30)')}
+                        </label>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="font-mono-tabular rounded-lg bg-[#FFF7ED] px-2.5 py-1 text-xs font-bold text-[#D97706]">
+                            +{tierQuotas.research}
+                          </span>
+                          <span className="text-[11px] text-[#475569]">
+                            +{tierQuotas.research} ({tr(`סה״כ ${researchTotal}`, `Total ${researchTotal}`)})
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Optional Search Bar */}
                 {showAxisSearch && (
                   <div className="relative">
                     <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]" />
@@ -491,7 +906,7 @@ export const NewReflectionView: React.FC = () => {
                       onChange={(e) =>
                         setAxisSearchByAxis((prev) => ({ ...prev, [axis.type]: e.target.value }))
                       }
-                      placeholder={tr('סנן פרמטרים בציר זה...', 'Filter parameters in this axis...')}
+                      placeholder={tr('סנן מושגים או מקורות בציר זה...', 'Filter concepts in this axis...')}
                       className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-2 ps-8 pe-8 text-xs text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
                     />
                     {axisSearchByAxis[axis.type] && (
@@ -508,127 +923,386 @@ export const NewReflectionView: React.FC = () => {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  {shownParams.map((p) => {
-                    const isParamOpen = expandedParamId === p.id;
-                    const isParamInfoOpen = paramInfoOpenId === p.id;
-                    const currentTag = flaggedMap[p.id];
-                    const note = curatedParamNotes[p.id];
+                {/* 3 On-Demand Collapsible Tier Sections (פתח לפי בקשה) with generous spacing & 2px horizontal dividers */}
+                <div className="pt-2">
+                  {tierConfigs.map((tConf, tierIdx) => {
+                    const isTierOpen =
+                      Boolean(query && tConf.params.length > 0) ||
+                      Boolean(openTiersByAxis[axis.type]?.[tConf.id]);
+                    const anyTierOpenInAxis = tierConfigs.some(
+                      (tc) =>
+                        Boolean(query && tc.params.length > 0) ||
+                        Boolean(openTiersByAxis[axis.type]?.[tc.id]),
+                    );
+                    const touchedInTier = tConf.params.filter((p) => Boolean(flaggedMap[p.id])).length;
 
                     return (
-                      <MinimalDisclosureBox
-                        key={p.id}
-                        title={`${isHe ? p.title.he : p.title.en}${note?.highlighted ? ' ★' : ''}`}
-                        isOpen={isParamOpen}
-                        onToggle={() => {
-                          setExpandedParamId(isParamOpen ? null : p.id);
-                          setParamInfoOpenId(null);
-                        }}
-                        onInfoClick={() =>
-                          setParamInfoOpenId((prev) => (prev === p.id ? null : p.id))
-                        }
-                        infoAriaLabel={tr('הסבר ושאלת התבוננות לפרמטר', 'Parameter info')}
-                        accentColor={axis.accentColor}
-                        isDone={Boolean(currentTag)}
-                        className="rounded-xl"
-                      >
-                        {isParamInfoOpen && (
-                          <div className="rounded-lg border border-[#DCE8F5] bg-[#F0F7FF]/70 p-3 text-xs text-[#1E293B] space-y-1">
-                            <div className="font-semibold text-[#1D4ED8]">
-                              {tr('שאלת התבוננות:', 'Reflection prompt:')}
-                            </div>
-                            <p className="italic">
-                              “{isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en}”
-                            </p>
+                      <React.Fragment key={tConf.id}>
+                        {tierIdx > 0 && (
+                          <div className="flex items-center gap-4 py-5 sm:py-6" aria-hidden="true">
+                            <div
+                              className="h-[2px] flex-1 rounded-full"
+                              style={{ backgroundColor: `${axis.borderColor}66` }}
+                            />
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: axis.badgeColor }}
+                            />
+                            <div
+                              className="h-[2px] flex-1 rounded-full"
+                              style={{ backgroundColor: `${axis.borderColor}66` }}
+                            />
                           </div>
                         )}
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {(['under', 'flow', 'over'] as AxisRegulationState[]).map((st) => {
-                            const active = currentTag === st;
-                            return (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() => toggleFlagParameter(p.id, axis.type, st)}
-                                className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                                  active
-                                    ? st === 'flow'
-                                      ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                                      : st === 'under'
-                                        ? 'border-[#2A82C5] bg-[#2A82C5] text-white'
-                                        : 'border-[#D97706] bg-[#D97706] text-white'
-                                    : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
-                                }`}
-                              >
-                                {st === 'under' ? 'Under' : st === 'flow' ? 'Flow' : 'Over'}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="grid gap-1.5 text-xs text-[#475569] sm:grid-cols-3">
-                          <div className="rounded-lg bg-[#FBFDFF] p-2">
-                            <strong className="text-[#2A82C5]">Under:</strong>{' '}
-                            {isHe ? p.underDesc.he : p.underDesc.en}
-                          </div>
-                          <div className="rounded-lg bg-[#FBFDFF] p-2">
-                            <strong className="text-[#0F766E]">Flow:</strong>{' '}
-                            {isHe ? p.flowDesc.he : p.flowDesc.en}
-                          </div>
-                          <div className="rounded-lg bg-[#FBFDFF] p-2">
-                            <strong className="text-[#D97706]">Over:</strong>{' '}
-                            {isHe ? p.overDesc.he : p.overDesc.en}
-                          </div>
-                        </div>
-
-                        {note && (isHe ? note.noteHe : note.noteEn) && (
-                          <p className="text-xs italic text-[#92400E]">
-                            {isHe ? note.noteHe : note.noteEn}
-                          </p>
-                        )}
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <span className="text-xs italic text-[#312E81]">
-                            “{isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en}”
-                          </span>
-                          {p.suggestedScoreId && (
+                        <div
+                          className={`rounded-2xl border transition-all duration-300 ${
+                            isTierOpen
+                              ? `${tConf.accentBorder} bg-[#F7FAF9] shadow-sm relative z-10`
+                              : anyTierOpenInAxis
+                                ? 'border-[#E7E5E4] bg-white ci-bg-dim-blur'
+                                : 'border-[#E7E5E4] bg-white hover:border-[#D6D3D1]'
+                          }`}
+                        >
+                        {/* Tier Accordion Header — only היכרות / מתקדם / חקר + arrow */}
+                        <div className="flex items-center justify-between gap-2 px-4 py-3">
+                          <div className="flex items-center gap-2 min-w-0">
                             <button
                               type="button"
-                              onClick={() =>
-                                openScoreTimer(p.suggestedScoreId!, personalJourney.hereAndNowTone)
-                              }
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0D9488] whitespace-nowrap"
+                              onClick={() => toggleTierOpen(axis.type, tConf.id)}
+                              className="flex items-center gap-2 text-start min-w-0"
                             >
-                              <Play className="h-3 w-3" />
-                              <span>
-                                {isHe
-                                  ? GUIDED_SCORES[p.suggestedScoreId].titleHe
-                                  : GUIDED_SCORES[p.suggestedScoreId].titleEn}
+                              <span className="font-display text-sm font-bold text-[#0C0A09]">
+                                {isHe ? tConf.titleHe : tConf.titleEn}
                               </span>
                             </button>
-                          )}
+
+                            <InfoBubbleButton
+                              size="sm"
+                              align="start"
+                              title={`${isHe ? tConf.titleHe : tConf.titleEn} (${
+                                isHe ? tConf.quotaTextHe : tConf.quotaTextEn
+                              })`}
+                              description={isHe ? tConf.descHe : tConf.descEn}
+                            />
+
+                            {touchedInTier > 0 && (
+                              <span className="font-mono-tabular rounded-full bg-[#0D9488] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                {touchedInTier}
+                              </span>
+                            )}
+                          </div>
+
+                          {(() => {
+                            const shouldHighlightIntroArrow =
+                              !anyTierOpenInAxis && tConf.id === 'intro';
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => toggleTierOpen(axis.type, tConf.id)}
+                                aria-expanded={isTierOpen}
+                                aria-label={isHe ? tConf.titleHe : tConf.titleEn}
+                                style={
+                                  shouldHighlightIntroArrow
+                                    ? ({
+                                        backgroundColor: axis.badgeColor,
+                                        borderColor: axis.accentColor,
+                                        color: '#FFFFFF',
+                                        '--ci-pulse-color': `${axis.badgeColor}99`,
+                                      } as React.CSSProperties)
+                                    : undefined
+                                }
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                                  shouldHighlightIntroArrow
+                                    ? 'ci-intro-arrow-blink shadow-sm'
+                                    : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E]'
+                                }`}
+                              >
+                                <ChevronDown
+                                  className={`h-4 w-4 transition-transform ${
+                                    isTierOpen ? 'rotate-180' : ''
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })()}
                         </div>
-                      </MinimalDisclosureBox>
+
+                        {/* Tier Parameters List (Opened on Request) — With a Slider in Every Parameter */}
+                        {isTierOpen && (
+                          <div className="space-y-3 border-t-2 border-[#D6D3D1] p-3.5">
+                            {tConf.params.map((p) => {
+                              const isParamOpen = expandedParamId === p.id;
+                              const isAnyParamOpenInTier = tConf.params.some(
+                                (item) => item.id === expandedParamId,
+                              );
+                              const hasSliderTouch = typeof paramSliderValues[p.id] === 'number';
+                              const paramVal = hasSliderTouch ? paramSliderValues[p.id] : 0;
+                              const currentTag = flaggedMap[p.id];
+                              const note = curatedParamNotes[p.id];
+                              const activePoleState = hasSliderTouch
+                                ? sliderValueToState(paramVal)
+                                : currentTag || 'flow';
+                              const activePoleDesc =
+                                activePoleState === 'under'
+                                  ? isHe
+                                    ? p.underDesc.he
+                                    : p.underDesc.en
+                                  : activePoleState === 'over'
+                                    ? isHe
+                                      ? p.overDesc.he
+                                      : p.overDesc.en
+                                    : isHe
+                                      ? p.flowDesc.he
+                                      : p.flowDesc.en;
+
+                              return (
+                                <div
+                                  key={p.id}
+                                  className={`rounded-xl border bg-white p-3.5 transition-all duration-300 space-y-2.5 ${
+                                    isParamOpen
+                                      ? 'border-[#0D9488] shadow-md relative z-10'
+                                      : isAnyParamOpenInTier
+                                        ? 'border-[#E7E5E4] ci-bg-dim-blur'
+                                        : hasSliderTouch || currentTag
+                                          ? 'border-[#14B8A6] shadow-2xs'
+                                          : 'border-[#E7E5E4]'
+                                  }`}
+                                >
+                                  {/* Parameter Header: Title + i Info Bubble + State Badge + Details Toggle */}
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedParamId(isParamOpen ? null : p.id)
+                                        }
+                                        className="font-display truncate text-start text-xs font-bold text-[#1E293B] hover:text-[#3730A3] sm:text-sm"
+                                      >
+                                        {isHe ? p.title.he : p.title.en}
+                                        {note?.highlighted ? ' ★' : ''}
+                                      </button>
+
+                                      <InfoBubbleButton
+                                        size="sm"
+                                        align="start"
+                                        title={`${isHe ? p.title.he : p.title.en} (${
+                                          isHe ? tConf.titleHe : tConf.titleEn
+                                        })`}
+                                        description={
+                                          isHe
+                                            ? `Under: ${p.underDesc.he}\nFlow: ${p.flowDesc.he}\nOver: ${p.overDesc.he}`
+                                            : `Under: ${p.underDesc.en}\nFlow: ${p.flowDesc.en}\nOver: ${p.overDesc.en}`
+                                        }
+                                        prompt={
+                                          p.sourceReference ||
+                                          (isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en)
+                                        }
+                                      />
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5">
+                                      {(hasSliderTouch || currentTag) && (
+                                        <button
+                                          type="button"
+                                          onClick={() => resetParameterSlider(p.id)}
+                                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F766E]"
+                                          title={tr('אפס סליידר פרמטר', 'Reset parameter slider')}
+                                        >
+                                          <RotateCcw className="h-3 w-3" />
+                                          <span>{tr('אפס', 'Reset')}</span>
+                                        </button>
+                                      )}
+
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedParamId(isParamOpen ? null : p.id)
+                                        }
+                                        aria-expanded={isParamOpen}
+                                        aria-label={isHe ? p.title.he : p.title.en}
+                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E] transition-colors"
+                                      >
+                                        <ChevronDown
+                                          className={`h-3.5 w-3.5 transition-transform ${
+                                            isParamOpen ? 'rotate-180' : ''
+                                          }`}
+                                        />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {/* Parameter Tri-Polar Slider (מקם סליידר בכל פרמטר) */}
+                                  <div className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2.5 space-y-2">
+                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                      <span
+                                        className="font-semibold"
+                                        style={{
+                                          color:
+                                            activePoleState === 'flow'
+                                              ? '#0F766E'
+                                              : activePoleState === 'under'
+                                                ? '#2A82C5'
+                                                : '#D97706',
+                                        }}
+                                      >
+                                        {hasSliderTouch || currentTag
+                                          ? getSoftBalanceLabel(paramVal, language)
+                                          : tr(
+                                              'הזז סליידר למיקום הפרמטר (Under ↔ Flow ↔ Over)',
+                                              'Slide to set parameter balance (Under ↔ Flow ↔ Over)',
+                                            )}
+                                      </span>
+                                      <span className="font-mono-tabular text-[11px] font-bold text-[#475569]">
+                                        {activePoleState === 'under'
+                                          ? 'Under'
+                                          : activePoleState === 'over'
+                                            ? 'Over'
+                                            : 'Flow'}
+                                      </span>
+                                    </div>
+
+                                    <input
+                                      type="range"
+                                      min={-5}
+                                      max={5}
+                                      step={0.5}
+                                      value={paramVal}
+                                      onChange={(e) =>
+                                        updateParameterSlider(
+                                          p.id,
+                                          axis.type,
+                                          Number(e.target.value),
+                                        )
+                                      }
+                                      aria-label={isHe ? p.title.he : p.title.en}
+                                      className="h-2 w-full cursor-pointer accent-[#0F766E]"
+                                    />
+
+                                    <div className="flex items-center justify-between gap-1 text-[10px]">
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleFlagParameter(p.id, axis.type, 'under')}
+                                        className={`rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                                          currentTag === 'under'
+                                            ? 'bg-[#2A82C5] text-white'
+                                            : 'text-[#2A82C5] hover:bg-[#E0F2FE]'
+                                        }`}
+                                      >
+                                        Under (-5..-1)
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleFlagParameter(p.id, axis.type, 'flow')}
+                                        className={`rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                                          currentTag === 'flow'
+                                            ? 'bg-[#0F766E] text-white'
+                                            : 'text-[#0F766E] hover:bg-[#CCFBF1]'
+                                        }`}
+                                      >
+                                        Flow (0)
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleFlagParameter(p.id, axis.type, 'over')}
+                                        className={`rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                                          currentTag === 'over'
+                                            ? 'bg-[#D97706] text-white'
+                                            : 'text-[#D97706] hover:bg-[#FEF3C7]'
+                                        }`}
+                                      >
+                                        Over (+1..+5)
+                                      </button>
+                                    </div>
+
+                                    {/* Live Pole Description for Current Slider Position */}
+                                    <p className="text-xs leading-relaxed text-[#334155]">
+                                      <strong
+                                        className={
+                                          activePoleState === 'under'
+                                            ? 'text-[#2A82C5]'
+                                            : activePoleState === 'over'
+                                              ? 'text-[#D97706]'
+                                              : 'text-[#0F766E]'
+                                        }
+                                      >
+                                        {activePoleState === 'under'
+                                          ? 'Under:'
+                                          : activePoleState === 'over'
+                                            ? 'Over:'
+                                            : 'Flow:'}
+                                      </strong>{' '}
+                                      {activePoleDesc}
+                                    </p>
+                                  </div>
+
+                                  {/* Extended Full Parameter Details (Opened on Request) */}
+                                  {isParamOpen && (
+                                    <div className="space-y-3 border-t-2 border-[#D6D3D1] pt-3">
+                                      <div className="grid gap-2 text-xs sm:grid-cols-3">
+                                        <div className="rounded-xl bg-[#F0F9FF] p-2.5 border border-[#BAE6FD] text-[#082F49]">
+                                          <strong className="font-bold text-[#0369A1]">Under:</strong>{' '}
+                                          {isHe ? p.underDesc.he : p.underDesc.en}
+                                        </div>
+                                        <div className="rounded-xl bg-[#ECFDF5] p-2.5 border border-[#A7F3D0] text-[#022C22]">
+                                          <strong className="font-bold text-[#0F766E]">Flow:</strong>{' '}
+                                          {isHe ? p.flowDesc.he : p.flowDesc.en}
+                                        </div>
+                                        <div className="rounded-xl bg-[#FFFBEB] p-2.5 border border-[#FDE68A] text-[#451A03]">
+                                          <strong className="font-bold text-[#B45309]">Over:</strong>{' '}
+                                          {isHe ? p.overDesc.he : p.overDesc.en}
+                                        </div>
+                                      </div>
+
+                                      {note && (isHe ? note.noteHe : note.noteEn) && (
+                                        <p className="text-xs italic text-[#92400E]">
+                                          {isHe ? note.noteHe : note.noteEn}
+                                        </p>
+                                      )}
+
+                                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                        <div className="space-y-0.5">
+                                          <span
+                                            className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold me-2 ${tConf.badgeBg}`}
+                                          >
+                                            {isHe ? tConf.titleHe : tConf.titleEn}
+                                          </span>
+                                          <span className="text-xs italic text-[#312E81]">
+                                            {p.sourceReference ||
+                                              (isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en)}
+                                          </span>
+                                        </div>
+                                        {p.suggestedScoreId && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              openScoreTimer(
+                                                p.suggestedScoreId!,
+                                                personalJourney.hereAndNowTone,
+                                              )
+                                            }
+                                            className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0D9488] whitespace-nowrap"
+                                          >
+                                            <Play className="h-3 w-3" />
+                                            <span>
+                                              {isHe
+                                                ? GUIDED_SCORES[p.suggestedScoreId].titleHe
+                                                : GUIDED_SCORES[p.suggestedScoreId].titleEn}
+                                            </span>
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        </div>
+                      </React.Fragment>
                     );
                   })}
                 </div>
-
-                {hasMore && (
-                  <button
-                    type="button"
-                    onClick={() => handleRevealMoreParams(axis.type, filteredParams.length)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#2A82C5]/50 bg-[#F0F7FF]/50 py-2.5 text-xs font-semibold text-[#1D4ED8] hover:bg-[#F0F7FF]"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>
-                      {tr(
-                        `עוד (+3) · מוצגים ${shownParams.length} מתוך ${filteredParams.length}`,
-                        `More (+3) · Showing ${shownParams.length} of ${filteredParams.length}`,
-                      )}
-                    </span>
-                  </button>
-                )}
               </div>
             </MinimalDisclosureBox>
           );
@@ -636,15 +1310,30 @@ export const NewReflectionView: React.FC = () => {
       </section>
 
       {/* GRAPHICAL SEPARATION: Unified Session Details & Insights Questionnaire */}
-      <div className="border-t-2 border-dashed border-[#CBD5E1] pt-5">
-        <div className="rounded-2xl border-2 border-[#CBD5E1] bg-[#F1F5F9]/80 p-3 sm:p-4">
+      <div
+        className={`border-t-2 border-[#D6D3D1] pt-6 ${
+          isAxisOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
+        <div className="rounded-2xl border-2 border-[#D6D3D1] bg-[#F7FAF9] p-3.5 sm:p-4">
           <MinimalDisclosureBox
             title={tr('פרטי מפגש ותובנות', 'Session Details & Insights')}
             isOpen={openSection === 'session_insights'}
             onToggle={() => toggleSection('session_insights')}
+            infoTitle={tr('פרטי מפגש ותובנות', 'Session Details & Insights')}
+            infoText={tr(
+              'כאן ניתן לתעד את הקשר המפגש (כותרת, שם הפרטנר או תרגול סולו, שם הג׳אם/מעבדה, משך ונקודות מגע עיקריות) ולנסח במילים חופשיות את התחושות בגוף ותובנת מפתח אחת לקחת הלאה.',
+              'Record session context (title, partner or solo, jam/lab name, duration, contact surfaces) and write your somatic sensations and one key takeaway.',
+            )}
+            infoPrompt={tr(
+              'איזה רגע אחד או תחושה בגוף תרצה לזכור מהמפגש הזה?',
+              'What single moment or bodily sensation would you like to remember from this session?',
+            )}
             onInfoClick={() => openGuideTopic('PARAM_REFLECTION_NOTES')}
             infoAriaLabel={tr('מידע על פרטי מפגש ותובנות', 'Session details and insights info')}
-            accentColor="#1D4ED8"
+            accentColor="#0369A1"
+            accentBgColor="#F0F9FF"
+            accentBorderColor="#0EA5E9"
             isDone={Boolean(
               title.trim() || partner.trim() || reflectionNotes.trim() || keyTakeaway.trim(),
             )}
@@ -792,11 +1481,15 @@ export const NewReflectionView: React.FC = () => {
       </div>
 
       {/* Always-Visible Step Navigation Bar: Continue to Another Axis OR Finish */}
-      <div className="sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE8F5] bg-white/95 p-3 shadow-sm backdrop-blur-xs lg:bottom-4">
+      <div
+        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+          isAnySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={handleContinueToAnotherAxis}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F46E5]/35 bg-[#F0F7FF] px-3.5 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#DCE8F5]/70 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 whitespace-nowrap"
         >
           <span>{tr('המשך לציר אחר', 'Next / Another Axis')}</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -806,7 +1499,7 @@ export const NewReflectionView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE8F5] bg-white px-3 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-3 py-2 text-xs font-medium text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09] whitespace-nowrap"
           >
             <Home className="h-3.5 w-3.5" />
             <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
@@ -816,7 +1509,7 @@ export const NewReflectionView: React.FC = () => {
             type="button"
             disabled={saving}
             onClick={() => handleSave(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3730A3] disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 whitespace-nowrap"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{tr('סיים ושמור ביומן', 'Finish & Save Log')}</span>

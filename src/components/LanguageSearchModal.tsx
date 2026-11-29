@@ -25,26 +25,26 @@ export const LanguageSearchModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={tr('חלון חיפוש ובחירת שפה', 'Language Search & Selection')}
       onClick={() => setLanguageSearchOpen(false)}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-[#DCE8F5] bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-2xl border-2 border-[#D6D3D1] bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0F7FF] text-[#2A82C5]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#F0FDFA] text-[#0F766E]">
               <Globe className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-[#1E293B]">
+              <h2 className="font-display text-lg font-bold text-[#0C0A09]">
                 {tr('חיפוש ובחירת שפה', 'Language Search Window')}
               </h2>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[#57534E]">
                 {locality.isIsraelDeviceLocality
                   ? tr(
                       'זוהתה מקומיות בישראל (IL) — עברית מוצעת אוטומטית',
@@ -60,7 +60,7 @@ export const LanguageSearchModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setLanguageSearchOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#475569] transition-colors hover:bg-[#F0F7FF] hover:text-[#1E293B]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E5E4] text-[#57534E] transition-colors hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />

@@ -8,6 +8,7 @@ import {
 import { getAxisPoleFeedback } from '../data/matrixData';
 import { useContactWays } from '../context/ContactWaysContext';
 import { AxisBalances, SomaticProgress } from '../types/contactWays';
+import { InfoBubbleButton } from './InfoBubbleButton';
 
 interface SomaticRadarChartProps {
   progress?: SomaticProgress;
@@ -41,14 +42,14 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
   const ringOver = 1.0;
 
   const getPoint = (index: number, factor: number) => {
-    const angle = -Math.PI / 2 + (index * (2 * Math.PI)) / 5;
+    const angle = -Math.PI / 2 + (index * (2 * Math.PI)) / SOMATIC_AXES.length;
     return {
       x: cx + Math.cos(angle) * radius * factor,
       y: cy + Math.sin(angle) * radius * factor,
     };
   };
 
-  const makePentagon = (factor: number) =>
+  const makeRingPolygon = (factor: number) =>
     SOMATIC_AXES.map((_, i) => {
       const p = getPoint(i, factor);
       return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
@@ -67,8 +68,8 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
         <div>
           <h3 className="text-base font-semibold text-[#1E293B]">
             {liveAxisBalances
-              ? tr('מצפן הוויסות בסשן זה (5 צירים)', 'Session Regulation Compass (5 Axes)')
-              : tr('מפת הנוכחות כאן ועכשיו (Under ↔ Flow ↔ Over)', 'Here & Now Presence Map')}
+              ? tr('מצפן הוויסות בסשן זה (4 צירים)', 'Session Regulation Compass (4 Axes)')
+              : tr('מפת הנוכחות כאן ועכשיו (4 צירים: Under ↔ Flow ↔ Over)', 'Here & Now 4-Axis Presence Map')}
           </h3>
           <p className="text-xs text-[#475569]">
             {tr(
@@ -77,16 +78,22 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
             )}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() =>
+        <InfoBubbleButton
+          size="sm"
+          align="end"
+          title={
+            liveAxisBalances
+              ? tr('מצפן הוויסות בסשן זה (4 צירים)', 'Session Regulation Compass (4 Axes)')
+              : tr('מפת הנוכחות כאן ועכשיו (4 צירים: Under ↔ Flow ↔ Over)', 'Here & Now 4-Axis Presence Map')
+          }
+          description={tr(
+            'מפת המצפן מציגה את 4 הצירים הסומטיים (מכניקה ופיזיקה · מגע, התכווננות ותפיסה · זמן, התפתחות ולמידה · אתיקה, גבולות, רגש ומבני כוח) באופן תלת-קוטבי ללא ציונים מספריים: הטבעת האמצעית המודגשת מייצגת זרימת Flow מווסתת, הפנימית מייצגת Under (תת-ויסות/קריסה), והחיצונית Over (יתר-ויסות/מאמץ).',
+            'The 4-axis compass displays the 4 somatic axes on a tri-polar scale without numeric scores: the middle ring is regulated Flow, inner is Under, and outer is Over.',
+          )}
+          onOpenFullGuide={() =>
             openGuideTopic(liveAxisBalances ? 'GUIDE_TRACKING_TYPES' : 'GUIDE_APP_OVERVIEW')
           }
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DCE8F5] bg-[#F0F7FF] px-2.5 py-1 text-xs font-medium text-[#2A82C5] hover:bg-[#DCE8F5]/50 whitespace-nowrap"
-        >
-          <Info className="h-3.5 w-3.5" />
-          {tr('הסבר', 'Guide')}
-        </button>
+        />
       </div>
 
       <div className="mt-3 flex justify-center">
@@ -101,7 +108,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
 
           {/* Outer Over Ring */}
           <polygon
-            points={makePentagon(ringOver)}
+            points={makeRingPolygon(ringOver)}
             fill="none"
             stroke="#CBD5E1"
             strokeWidth="1"
@@ -110,7 +117,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
 
           {/* Middle Highlighted Flow Golden Ring */}
           <polygon
-            points={makePentagon(ringFlow)}
+            points={makeRingPolygon(ringFlow)}
             fill="#0F766E"
             fillOpacity="0.04"
             stroke="#0F766E"
@@ -120,14 +127,14 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
 
           {/* Inner Under Ring */}
           <polygon
-            points={makePentagon(ringUnder)}
+            points={makeRingPolygon(ringUnder)}
             fill="none"
             stroke="#CBD5E1"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
 
-          {/* 5 Axis Spokes */}
+          {/* 4 Axis Spokes */}
           {SOMATIC_AXES.map((axis, i) => {
             const outer = getPoint(i, 1);
             return (
@@ -194,20 +201,30 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
               key={axis.type}
               className="flex flex-col gap-0.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2"
             >
-              <button
-                type="button"
-                onClick={() => openGuideTopic(axis.guideTopicId)}
-                className="flex items-center justify-between gap-1 text-start text-xs font-semibold text-[#1E293B] hover:text-[#2A82C5]"
-              >
-                <span className="flex items-center gap-1.5 truncate">
+              <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  onClick={() => openGuideTopic(axis.guideTopicId)}
+                  className="flex items-center gap-1.5 truncate text-start text-xs font-semibold text-[#1E293B] hover:text-[#2A82C5]"
+                >
                   <span
                     className="inline-block h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: axis.accentColor }}
                   />
                   <span className="truncate">{getAxisShortLabel(axis.type, language)}</span>
-                </span>
-                <Info className="h-3 w-3 shrink-0 text-[#94A3B8]" />
-              </button>
+                </button>
+                <InfoBubbleButton
+                  size="sm"
+                  align="end"
+                  title={getAxisShortLabel(axis.type, language)}
+                  description={
+                    language === 'he'
+                      ? `${axis.subtitleHe} • מצב נוכחי: ${pole.label} — ${pole.description}`
+                      : `${axis.subtitleEn} • Current state: ${pole.label} — ${pole.description}`
+                  }
+                  onOpenFullGuide={() => openGuideTopic(axis.guideTopicId)}
+                />
+              </div>
               <span className="text-[11px] font-medium text-[#0F766E]">{pole.label}</span>
               <span className="line-clamp-1 text-[11px] text-[#475569]">{pole.description}</span>
             </div>

@@ -72,22 +72,22 @@ export const StorageExplainerModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={tr('בחירה והסבר: אחסון מקומי מול אחסון ענן', 'Local vs. Cloud Storage Guide')}
       onClick={() => setStorageExplainerOpen(false)}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DCE8F5] bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-[#D6D3D1] bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] pb-4">
           <div>
-            <h2 className="text-xl font-semibold text-[#1E293B]">
+            <h2 className="font-display text-xl font-bold text-[#0C0A09]">
               {tr('איך תרצה לשמור את יומן התנועה שלך?', 'How Would You Like to Store Your Reflections?')}
             </h2>
-            <p className="mt-1 text-sm text-[#475569]">
+            <p className="mt-1 text-sm text-[#57534E]">
               {tr(
                 'בחר בין שמירה פרטית במכשיר זה בלבד לבין סנכרון בענן על חשבון Google שלך.',
                 'Choose between private device-only storage or encrypted Cloud Account sync across devices.',
@@ -97,7 +97,7 @@ export const StorageExplainerModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setStorageExplainerOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#475569] hover:bg-[#F0F7FF]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />

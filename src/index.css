@@ -1,25 +1,77 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #FBFDFF;
-  --bg-tint: #F0F7FF;
-  --surface: #FFFFFF;
-  --border-subtle: #DCE8F5;
-  --text-primary: #1E293B;
-  --text-secondary: #475569;
-  --text-tertiary: #94A3B8;
-  --accent-indigo: #4F46E5;
-  --accent-teal: #4EB8A6;
-  --accent-blue: #2A82C5;
-  --accent-orange: #F36523;
-  --accent-amber: #D97706;
-  --accent-violet: #7C3AED;
+  /* Typography */
+  --ci-font-display: 'Rubik', sans-serif;
+  --ci-font-sans: 'Heebo', sans-serif;
+  --ci-font-mono: 'IBM Plex Mono', monospace;
+
+  /* 60-30-10 Surfaces & Text */
+  --ci-bg-body: #FAF9F6;
+  --ci-bg-canvas: #F7FAF9;
+  --ci-bg-surface: #FFFFFF;
+  --ci-text-heading: #0C0A09;
+  --ci-text-primary: #1C1917;
+  --ci-text-secondary: #57534E;
+  --ci-border-subtle: #E7E5E4;
+  --ci-border-divider: #D6D3D1; /* 2px vertical & horizontal dividers */
+
+  /* Brand & Action Accent */
+  --ci-brand-primary: #0D9488;
+  --ci-brand-hover: #0F766E;
+  --ci-brand-dark: #042F2E;
+
+  /* 4 Axes Color Tokens */
+  --ci-axis-mechanics-accent: #0F766E;
+  --ci-axis-mechanics-border: #14B8A6;
+  --ci-axis-mechanics-bg: #F0FDFA;
+  --ci-axis-mechanics-badge: #0D9488;
+
+  --ci-axis-touch-accent: #0369A1;
+  --ci-axis-touch-border: #0EA5E9;
+  --ci-axis-touch-bg: #F0F9FF;
+  --ci-axis-touch-badge: #0284C7;
+
+  --ci-axis-time-accent: #B45309;
+  --ci-axis-time-border: #F59E0B;
+  --ci-axis-time-bg: #FFFBEB;
+  --ci-axis-time-badge: #D97706;
+
+  --ci-axis-ethics-accent: #BE123C;
+  --ci-axis-ethics-border: #F43F5E;
+  --ci-axis-ethics-bg: #FFF1F2;
+  --ci-axis-ethics-badge: #E11D48;
+
+  /* 3 Diagnostic Degrees (Under / Flow / Over) */
+  --ci-under-bg: #F0F9FF;
+  --ci-under-border: #BAE6FD;
+  --ci-under-text: #082F49;
+
+  --ci-flow-bg: #ECFDF5;
+  --ci-flow-border: #A7F3D0;
+  --ci-flow-text: #022C22;
+
+  --ci-over-bg: #FFFBEB;
+  --ci-over-border: #FDE68A;
+  --ci-over-text: #451A03;
+
+  /* Elevation & Floating Portal Layer */
+  --ci-z-portal-bubble: 9999;
+
+  /* Legacy alias mappings */
+  --bg-canvas: var(--ci-bg-body);
+  --bg-tint: var(--ci-bg-canvas);
+  --surface: var(--ci-bg-surface);
+  --border-subtle: var(--ci-border-subtle);
+  --text-primary: var(--ci-text-primary);
+  --text-secondary: var(--ci-text-secondary);
+  --text-tertiary: #78716C;
 }
 
 html, body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: "Assistant", system-ui, -apple-system, sans-serif;
+  background-color: var(--ci-bg-body);
+  color: var(--ci-text-primary);
+  font-family: var(--ci-font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   margin: 0;
   padding: 0;
@@ -29,17 +81,58 @@ html, body {
 h1,
 h2,
 h3 {
-  font-family: "Rubik", "Assistant", system-ui, -apple-system, sans-serif;
+  font-family: var(--ci-font-display), system-ui, -apple-system, sans-serif;
   letter-spacing: -0.015em;
 }
 
 .font-mono-tabular {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--ci-font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Global Focus-Blur Utility when any detail drawer/section is expanded */
+.ci-bg-dim-blur {
+  opacity: 0.38;
+  filter: blur(1.6px);
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ci-bg-dim-blur:hover,
+.ci-bg-dim-blur:focus-within {
+  opacity: 1;
+  filter: blur(0px);
+}
+
+/* 2-second blink & highlight pulse for Intro tier opening arrow when all tiers are closed */
+@keyframes ciIntroArrowBlink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(13, 148, 136, 0.65));
+  }
+  20% {
+    opacity: 0.25;
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(13, 148, 136, 0.65));
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 9px transparent;
+  }
+  65%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.ci-intro-arrow-blink {
+  animation: ciIntroArrowBlink 2s ease-in-out infinite;
 }
 
 /* Official Google Sign-In Material Button Styling */

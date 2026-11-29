@@ -24,6 +24,7 @@ import { GuidedScoreId, SomaticGuideTopicId } from '../types/contactWays';
 import { SomaticRadarChart } from '../components/SomaticRadarChart';
 import { WeeklyActivityChart } from '../components/WeeklyActivityChart';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
+import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
 type ProgressSectionId =
   | 'tone'
@@ -210,33 +211,41 @@ export const ProgressView: React.FC = () => {
     </>
   );
 
+  const anySectionOpen = openSection !== null;
+
   return (
     <div className="mx-auto max-w-3xl space-y-3 pb-24">
       {/* Compact Header */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8F5] bg-white px-4 py-3.5 sm:px-5">
+      <section
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
+          anySectionOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
         <div className="flex items-center gap-2 min-w-0">
           <div className="min-w-0">
-            <h1 className="font-display truncate text-lg font-bold text-[#0F766E] sm:text-xl">
+            <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
               {tr('כאן ועכשיו · תרגול וסקרנות', 'Here & Now · Practice & Curiosity')}
             </h1>
             <p className="text-xs font-semibold" style={{ color: activeTone.color }}>
               {isHe ? activeTone.labelHe : activeTone.labelEn}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => openGuideTopic('GUIDE_PROGRESS_RADAR')}
-            aria-label={tr('מדריך כאן ועכשיו', 'Here & Now guide')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-          >
-            <Info className="h-4 w-4" />
-          </button>
+          <InfoBubbleButton
+            size="md"
+            align="start"
+            title={tr('כאן ועכשיו · תרגול וסקרנות', 'Here & Now · Practice & Curiosity')}
+            description={tr(
+              'דף זה מתאים תרגולים מונחים (Scores) וכרטיסיות סקרנות לתדר הנוכחות שלך כרגע, ללא ציונים או שיפוטיות. לחץ על סמל ה-i ליד כל סעיף או תרגול לבועת הסבר.',
+              'Matches guided practice Scores and curiosity cards to your present-moment tone without numeric ratings. Click the i icon next to any section for an explanation bubble.',
+            )}
+            onOpenFullGuide={() => openGuideTopic('GUIDE_PROGRESS_RADAR')}
+          />
         </div>
 
         <button
           type="button"
           onClick={() => openScoreTimer(toneSuggestion.scoreId, personalJourney.hereAndNowTone)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
         >
           <Play className="h-3.5 w-3.5" />
           <span>{tr('תרגול מותאם עכשיו', 'Matched Score')}</span>
@@ -244,7 +253,7 @@ export const ProgressView: React.FC = () => {
       </section>
 
       {savedFeedback && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-xs font-medium text-[#022C22]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{savedFeedback}</span>
         </div>
@@ -255,8 +264,17 @@ export const ProgressView: React.FC = () => {
         title={tr('איך הגוף והתחושה פוגשים את הרגע הזה?', 'Here & Now Presence Tone')}
         isOpen={openSection === 'tone'}
         onToggle={() => toggleSection('tone')}
+        infoTitle={tr('איך הגוף והתחושה פוגשים את הרגע הזה?', 'Here & Now Presence Tone')}
+        infoText={tr(
+          'בחירת הטון העכשווי של הגוף (למשל: קרקוע ושקט, סקרנות לתנופה, או צורך בבהירות גבולות) מתאימה עבורך מיד הצעת תרגול מונחה (Score) שתומכת בוויסות שלך ברגע זה.',
+          'Selecting your current bodily tone immediately tailors a guided practice Score to support your regulation right now.',
+        )}
+        infoPrompt={isHe ? toneSuggestion.reasonHe : toneSuggestion.reasonEn}
         onInfoClick={() => openGuideTopic('GUIDE_PROGRESS_RADAR')}
         accentColor="#0F766E"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'tone'}
         footerActions={renderSectionFooter()}
       >
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -327,11 +345,19 @@ export const ProgressView: React.FC = () => {
         title={tr('הצעות תרגול מונחות (Scores)', 'Guided Practice Scores')}
         isOpen={openSection === 'scores'}
         onToggle={() => toggleSection('scores')}
+        infoTitle={tr('הצעות תרגול מונחות (Scores)', 'Guided Practice Scores')}
+        infoText={tr(
+          'ספריית 6 תרגולי ה-Scores של EYE-on-CI (הריקוד הקטן, כיול חושי 360°, שני הנהרות, קילוף התפוז, גמישות לאבאן וקליניקה 1-על-1) עם טיימר שלבים מובנה.',
+          'Library of 6 guided Contact Improvisation Scores with a built-in step timer.',
+        )}
         onInfoClick={() => openGuideTopic('SCORE_SMALL_DANCE')}
-        accentColor="#3730A3"
+        accentColor="#0369A1"
+        accentBgColor="#F0F9FF"
+        accentBorderColor="#0EA5E9"
+        dimmed={anySectionOpen && openSection !== 'scores'}
         footerActions={renderSectionFooter()}
       >
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {QUICK_SCORE_IDS.slice(0, scoresVisible).map((sid) => {
             const sc = GUIDED_SCORES[sid];
             const scoreGuideId = `SCORE_${sid.toUpperCase()}` as SomaticGuideTopicId;
@@ -341,8 +367,11 @@ export const ProgressView: React.FC = () => {
                 title={isHe ? sc.titleHe : sc.titleEn}
                 isOpen={expandedScoreId === sid}
                 onToggle={() => setExpandedScoreId((prev) => (prev === sid ? null : sid))}
+                infoTitle={isHe ? sc.titleHe : sc.titleEn}
+                infoText={isHe ? sc.subtitleHe : sc.subtitleEn}
                 onInfoClick={() => openGuideTopic(scoreGuideId)}
                 accentColor={sc.accentColor}
+                dimmed={expandedScoreId !== null && expandedScoreId !== sid}
                 className="rounded-xl"
               >
                 <p className="text-xs leading-relaxed text-[#475569]">
@@ -379,12 +408,20 @@ export const ProgressView: React.FC = () => {
         title={tr('כרטיסיות סקרנות — מה מזמין אותי?', 'Curiosity Cards')}
         isOpen={openSection === 'curiosity'}
         onToggle={() => toggleSection('curiosity')}
+        infoTitle={tr('כרטיסיות סקרנות — מה מזמין אותי?', 'Curiosity Cards')}
+        infoText={tr(
+          'כרטיסיות סקרנות מזמינות אותך לבחור שאלות מחקר גופניות שמעניינות אותך בתקופה זו ולאמץ אותן ככוונה רכה למפגש הקרוב.',
+          'Curiosity cards invite you to choose somatic research questions that interest you and adopt them as a gentle intention for your next session.',
+        )}
         onInfoClick={() => openGuideTopic('AXIS_MECHANICS')}
-        accentColor="#1D4ED8"
+        accentColor="#B45309"
+        accentBgColor="#FFFBEB"
+        accentBorderColor="#F59E0B"
         isDone={personalJourney.curiosityIds.length > 0}
+        dimmed={anySectionOpen && openSection !== 'curiosity'}
         footerActions={renderSectionFooter()}
       >
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {CURIOSITY_CARDS.slice(0, curiosityVisible).map((card) => {
             const isSelected = personalJourney.curiosityIds.includes(card.id);
             const seed = isHe ? card.sampleIntentionHe : card.sampleIntentionEn;
@@ -397,9 +434,13 @@ export const ProgressView: React.FC = () => {
                 onToggle={() =>
                   setExpandedCuriosityId((prev) => (prev === card.id ? null : card.id))
                 }
+                infoTitle={isHe ? card.titleHe : card.titleEn}
+                infoText={isHe ? card.inviteHe : card.inviteEn}
+                infoPrompt={seed}
                 onInfoClick={() => openGuideTopic(axisGuide)}
                 accentColor={card.accentColor}
                 isDone={isSelected}
+                dimmed={expandedCuriosityId !== null && expandedCuriosityId !== card.id}
                 className="rounded-xl"
               >
                 <p className="text-xs leading-relaxed text-[#475569]">
@@ -448,9 +489,17 @@ export const ProgressView: React.FC = () => {
         title={tr('הכוונה הקרובה ותמיכה מותאמת', 'Near-Term Intention & Matched Practices')}
         isOpen={openSection === 'intention'}
         onToggle={() => toggleSection('intention')}
+        infoTitle={tr('הכוונה הקרובה ותמיכה מותאמת', 'Near-Term Intention & Matched Practices')}
+        infoText={tr(
+          'כאן תוכל לנסח כוונה קרובה לתרגול (למפגש הבא או לשבועות הקרובים), לסמן אילו איכויות תומכות בך במרחב, ולקבל הצעות תרגול מותאמות.',
+          'Formulate a near-term practice intention, mark what supports you in the space, and receive tailored practice suggestions.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
-        accentColor="#4338CA"
+        accentColor="#BE123C"
+        accentBgColor="#FFF1F2"
+        accentBorderColor="#F43F5E"
         isDone={Boolean(personalJourney.statement.trim())}
+        dimmed={anySectionOpen && openSection !== 'intention'}
         footerActions={renderSectionFooter()}
       >
         <div className="space-y-4">
@@ -531,14 +580,19 @@ export const ProgressView: React.FC = () => {
                 >
                   {isHe ? rec.shortTitle : rec.shortTitleEn || rec.shortTitle}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedRecommendation(rec)}
-                  aria-label={tr('פרטי ההצעה', 'Details')}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-                >
-                  <Info className="h-4 w-4" />
-                </button>
+                <InfoBubbleButton
+                  size="sm"
+                  align="end"
+                  title={isHe ? rec.shortTitle : rec.shortTitleEn || rec.shortTitle}
+                  description={
+                    isHe
+                      ? rec.fullExplanation
+                      : rec.fullExplanationEn || rec.fullExplanation
+                  }
+                  prompt={isHe ? rec.quoteText : rec.quoteTextEn || rec.quoteText}
+                  onOpenFullGuide={() => setSelectedRecommendation(rec)}
+                  fullGuideLabel={tr('לשלבי התרגול המלאים ←', 'Open Practice Steps →')}
+                />
               </div>
             ))}
             {matchedRecsVisible < supportRecommendations.length && (
@@ -557,13 +611,21 @@ export const ProgressView: React.FC = () => {
         </div>
       </MinimalDisclosureBox>
 
-      {/* 5. Presence Pentagon & Weekly Rhythm */}
+      {/* 5. Presence Compass & Weekly Rhythm */}
       <MinimalDisclosureBox
-        title={tr('מפת הנוכחות (5 צירים) וקצב שבועי', '5-Axis Presence Map & Weekly Rhythm')}
+        title={tr('מפת הנוכחות (4 צירים) וקצב שבועי', '4-Axis Presence Map & Weekly Rhythm')}
         isOpen={openSection === 'map'}
         onToggle={() => toggleSection('map')}
+        infoTitle={tr('מפת הנוכחות (4 צירים) וקצב שבועי', '4-Axis Presence Map & Weekly Rhythm')}
+        infoText={tr(
+          'מציג את מצפן 4 הצירים המצטבר שלך (Under ↔ Flow ↔ Over) לצד התפלגות מפגשי התרגול השבועיים.',
+          'Displays your cumulative 4-axis presence compass (Under ↔ Flow ↔ Over) alongside your weekly session rhythm.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_PROGRESS_WEEKLY')}
-        accentColor="#2A82C5"
+        accentColor="#0369A1"
+        accentBgColor="#F0F9FF"
+        accentBorderColor="#0EA5E9"
+        dimmed={anySectionOpen && openSection !== 'map'}
         footerActions={renderSectionFooter()}
       >
         <div className="space-y-4">
@@ -577,8 +639,16 @@ export const ProgressView: React.FC = () => {
         title={tr('רגעים שתמכו בי בדרך', 'Supportive Moments')}
         isOpen={openSection === 'moments'}
         onToggle={() => toggleSection('moments')}
+        infoTitle={tr('רגעים שתמכו בי בדרך', 'Supportive Moments')}
+        infoText={tr(
+          'רשימה אישית של רגעים קטנים, מחוות או תובנות שתמכו בך בסטודיו ובג׳אמים — כדי לזכור מה מזין את הבטחון והסקרנות שלך בתנועה.',
+          'A personal collection of small moments, gestures, or insights that supported you in jams and classes.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
         accentColor="#0F766E"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'moments'}
         footerActions={renderSectionFooter()}
       >
         <form onSubmit={handleAddSupportMoment} className="flex flex-col gap-2 sm:flex-row">
@@ -639,11 +709,15 @@ export const ProgressView: React.FC = () => {
       </MinimalDisclosureBox>
 
       {/* Always-Visible Step Navigation Bar */}
-      <div className="sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE8F5] bg-white/95 p-3 shadow-sm backdrop-blur-xs lg:bottom-4">
+      <div
+        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+          anySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={handleNextSection}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F46E5]/35 bg-[#F0F7FF] px-3.5 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#DCE8F5]/70 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 whitespace-nowrap"
         >
           <span>{tr('המשך לנושא הבא', 'Continue to Next')}</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -652,7 +726,7 @@ export const ProgressView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

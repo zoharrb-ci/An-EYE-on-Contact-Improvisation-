@@ -30,14 +30,23 @@ export interface DeviceLocalityInfo {
   source: 'browser' | 'server_header' | 'override';
 }
 
+export const MASTER_MATRIX_APP_URL =
+  'https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107';
+export const MASTER_MATRIX_FULLSCREEN_URL =
+  'https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107?fullscreenApplet=true';
+export const SOMATIC_MATRIX_FULLSCREEN_URL =
+  'https://ai.studio/apps/d04bb6c7-f4ea-4625-acaf-4175b48f78bd?fullscreenApplet=true';
+export const MASTER_MATRIX_LOCAL_ASSET_PATH =
+  'assets/aistudio/contact-matrix-tier-3-2026-11-28_fac9952b.md';
+
 export type ReflectionAxisId =
   | 'mechanics'
   | 'perception'
   | 'behavior'
-  | 'emotion'
   | 'ethics';
 
 export type LegacySomaticAxisType =
+  | 'emotion'
   | 'ATTUNEMENT'
   | 'WEIGHT_SHARING'
   | 'BOUNDARIES'
@@ -51,9 +60,12 @@ export type AxisRegulationState = 'under' | 'flow' | 'over';
 
 export type AxisBalances = Record<ReflectionAxisId, number>; // -5 .. +5 (0 = Flow)
 
+export type MatrixConceptTier = 'intro' | 'expansion' | 'research';
+
 export interface FlaggedParameter {
   paramId: string;
   state: AxisRegulationState;
+  value?: number; // -5 .. +5 parameter slider value
 }
 
 export interface LocalizedText {
@@ -99,11 +111,13 @@ export interface MatrixParameter {
   id: string;
   axisId: ReflectionAxisId;
   index: number; // 1..30
+  tier?: MatrixConceptTier;
   title: LocalizedText;
   underDesc: LocalizedText;
   flowDesc: LocalizedText;
   overDesc: LocalizedText;
   reflectionPrompt: LocalizedText;
+  sourceReference?: string;
   suggestedScoreId?: GuidedScoreId;
 }
 
@@ -353,6 +367,7 @@ export type GuideQuickActionTarget =
   | 'score'
   | 'small_dance'
   | 'open_practice'
+  | 'onboarding_guide'
   | 'storage'
   | 'feedback'
   | 'about';

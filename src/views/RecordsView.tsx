@@ -21,6 +21,7 @@ import {
   normalizeRecordAxes,
 } from '../data/seedData';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
+import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
 export const RecordsView: React.FC = () => {
   const {
@@ -77,29 +78,36 @@ export const RecordsView: React.FC = () => {
 
   const recurringTrends = somaticProgress.topRecurringParameters || [];
   const visibleRecords = filteredRecords.slice(0, visibleCount);
+  const anyDetailOpen = filtersOpen || trendsOpen || expandedRecordId !== null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 pb-24">
       {/* Compact Header */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8F5] bg-white px-4 py-3.5 sm:px-5">
+      <section
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
+          anyDetailOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#1D4ED8] sm:text-xl">
+          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
             {tr('יומן התנועה', 'Movement Journal')}
           </h1>
-          <button
-            type="button"
-            onClick={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-            aria-label={tr('מדריך היומן', 'Journal guide')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-          >
-            <Info className="h-4 w-4" />
-          </button>
+          <InfoBubbleButton
+            size="md"
+            align="start"
+            title={tr('יומן התנועה', 'Movement Journal')}
+            description={tr(
+              'כאן נשמרים כל מפגשי התרגול והרפלקציות שלך. לחץ על סמל ה-i ליד כל רשומה כדי לפתוח בועת הסבר מהירה עם תקציר המפגש ותובנת המפתח, או לחץ על שורת הרשומה לפתיחתה.',
+              'All your movement logs and reflections are stored here. Click the i icon next to any record for a quick summary bubble, or click the row to expand.',
+            )}
+            onOpenFullGuide={() => openGuideTopic('GUIDE_RECORDS_MODES')}
+          />
         </div>
 
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3730A3] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           <span>{tr('תיעוד חדש', 'New Log')}</span>
@@ -111,8 +119,16 @@ export const RecordsView: React.FC = () => {
         title={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
         isOpen={filtersOpen}
         onToggle={() => setFiltersOpen((o) => !o)}
+        infoTitle={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
+        infoText={tr(
+          'אפשרות לחפש רשומות לפי מילת מפתח, שם פרטנר או מסגרת ג׳אם, לסנן לפי הציר המרכזי, ולהחליף בין 4 מצבי תצוגה (כרטיסיות, ציר זמן, לפי ציר או טבלה).',
+          'Search records by keyword, partner, or jam, filter by primary axis, and switch between 4 view modes.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-        accentColor="#1D4ED8"
+        accentColor="#0369A1"
+        accentBgColor="#F0F9FF"
+        accentBorderColor="#0EA5E9"
+        dimmed={anyDetailOpen && !filtersOpen}
       >
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
@@ -180,8 +196,16 @@ export const RecordsView: React.FC = () => {
           title={tr('3 מגמות חוזרות ב־30 הימים האחרונים', 'Top 3 Recurring Trends (30 Days)')}
           isOpen={trendsOpen}
           onToggle={() => setTrendsOpen((o) => !o)}
+          infoTitle={tr('3 מגמות חוזרות ב־30 הימים האחרונים', 'Top 3 Recurring Trends (30 Days)')}
+          infoText={tr(
+            'מציג את שלושת הפרמטרים הסומטיים שסימנת בתדירות הגבוהה ביותר ב-30 הימים האחרונים, יחד עם כפתור להפעלת תרגול Score מאזן לכל מגמה.',
+            'Shows the top 3 somatic parameters you flagged most frequently over the past 30 days, with a balancing Score button for each.',
+          )}
           onInfoClick={() => openGuideTopic('GUIDE_TRACKING_TYPES')}
-          accentColor="#3730A3"
+          accentColor="#0F766E"
+          accentBgColor="#F0FDFA"
+          accentBorderColor="#14B8A6"
+          dimmed={anyDetailOpen && !trendsOpen}
         >
           <div className="space-y-2">
             {recurringTrends.map((trend) => {
@@ -255,24 +279,29 @@ export const RecordsView: React.FC = () => {
                 title={rec.title}
                 isOpen={isOpen}
                 onToggle={() => setExpandedRecordId(isOpen ? null : rec.id)}
+                infoTitle={`${rec.title} (${rec.dateStr})`}
+                infoText={`${rec.partner} · ${rec.pillarCategory} · ${getSoftPresenceSummary(rec)} — ${rec.reflectionNotes}`}
+                infoPrompt={rec.keyTakeaway}
+                fullGuideLabel={tr('פתח מפה ופרטים מלאים ←', 'Open Full Details →')}
                 onInfoClick={() => setSelectedRecord(rec)}
-                infoAriaLabel={tr('פתח פרטים מלאים', 'Open full record')}
+                infoAriaLabel={tr('בועת הסבר לרשומה', 'Record summary bubble')}
                 accentColor={getPillarColor(rec.pillarCategory)}
+                dimmed={anyDetailOpen && !isOpen}
               >
-                <div className="text-xs text-[#475569]">
+                <div className="text-xs text-[#57534E]">
                   {rec.dateStr} · {rec.partner} · {getSoftPresenceSummary(rec)}
                 </div>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#1E293B]">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#1C1917]">
                   {rec.reflectionNotes}
                 </p>
                 {rec.keyTakeaway && (
-                  <p className="text-xs italic text-[#3730A3]">“{rec.keyTakeaway}”</p>
+                  <p className="text-xs italic text-[#0F766E]">“{rec.keyTakeaway}”</p>
                 )}
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => setSelectedRecord(rec)}
-                    className="rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1E40AF] whitespace-nowrap"
+                    className="rounded-xl bg-[#0D9488] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
                   >
                     {tr('פתח מפה מלאה', 'Open Full Details')}
                   </button>
@@ -287,7 +316,9 @@ export const RecordsView: React.FC = () => {
         <button
           type="button"
           onClick={() => setVisibleCount((c) => Math.min(filteredRecords.length, c + 3))}
-          className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#1D4ED8]/45 bg-white py-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#F0F7FF]"
+          className={`flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#0D9488]/45 bg-white py-3 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA] ${
+            anyDetailOpen ? 'ci-bg-dim-blur' : ''
+          }`}
         >
           <Plus className="h-4 w-4" />
           <span>{tr('עוד רשומות (+3)', 'More Records (+3)')}</span>
@@ -295,11 +326,15 @@ export const RecordsView: React.FC = () => {
       )}
 
       {/* Always-Visible Action Bar */}
-      <div className="sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE8F5] bg-white/95 p-3 shadow-sm backdrop-blur-xs lg:bottom-4">
+      <div
+        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+          anyDetailOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3730A3] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           <span>{tr('הוסף תיעוד', 'New Log')}</span>
@@ -308,7 +343,7 @@ export const RecordsView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE8F5] bg-white px-4 py-2 text-xs font-medium text-[#1E293B] hover:bg-[#F0F7FF] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F7FAF9] whitespace-nowrap"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

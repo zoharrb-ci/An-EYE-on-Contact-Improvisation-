@@ -17,6 +17,7 @@ import { ConversationViewMode, RecordViewMode } from '../types/contactWays';
 import { getLanguageMeta } from '../i18n/languages';
 import { GoogleSignInButton } from '../components/StorageExplainerModal';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
+import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
 type ProfileSectionId = 'identity' | 'storage' | 'language' | 'preferences' | 'about';
 
@@ -92,21 +93,29 @@ export const ProfileView: React.FC = () => {
     }
   };
 
+  const anySectionOpen = openSection !== null;
+
   return (
     <div className="mx-auto max-w-3xl space-y-3 pb-24">
-      <section className="flex items-center justify-between gap-3 rounded-2xl border border-[#DCE8F5] bg-white px-4 py-3.5 sm:px-5">
+      <section
+        className={`flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
+          anySectionOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#047857] sm:text-xl">
+          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
             {tr('פרופיל והגדרות', 'Profile & Settings')}
           </h1>
-          <button
-            type="button"
-            onClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
-            aria-label={tr('מדריך פרופיל', 'Profile guide')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-          >
-            <Info className="h-4 w-4" />
-          </button>
+          <InfoBubbleButton
+            size="md"
+            align="start"
+            title={tr('פרופיל והגדרות', 'Profile & Settings')}
+            description={tr(
+              'ניהול פרופיל הרקדן האישי שלך, העדפות תקשורת וגבולות, סנכרון ענן מול אחסון מקומי, שפת הממשק ופרטי פיתוח.',
+              'Manage your personal dancer profile, boundary preferences, cloud vs. local storage, interface language, and developer info.',
+            )}
+            onOpenFullGuide={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
+          />
         </div>
       </section>
 
@@ -114,8 +123,16 @@ export const ProfileView: React.FC = () => {
         title={tr('פרטי רקדן וכוונות תנועה', 'Dancer Identity & Intentions')}
         isOpen={openSection === 'identity'}
         onToggle={() => setOpenSection((prev) => (prev === 'identity' ? null : 'identity'))}
+        infoTitle={tr('פרטי רקדן וכוונות תנועה', 'Dancer Identity & Intentions')}
+        infoText={tr(
+          'כאן תוכל לעדכן את שמך, תפקידך במרחב, העדפות המגע ותקשורת הגבולות שלך, והרקע האישי שלך בתרגול קונטקט אימפרוביזציה.',
+          'Update your display name, role in the space, touch and boundary communication preferences, and personal CI bio.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
-        accentColor="#047857"
+        accentColor="#0F766E"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'identity'}
       >
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -191,8 +208,17 @@ export const ProfileView: React.FC = () => {
         title={tr('אחסון נתונים: מקומי מול ענן', 'Storage: Local vs. Cloud')}
         isOpen={openSection === 'storage'}
         onToggle={() => setOpenSection((prev) => (prev === 'storage' ? null : 'storage'))}
+        infoTitle={tr('אחסון נתונים: מקומי מול ענן', 'Storage: Local vs. Cloud')}
+        infoText={tr(
+          'באפשרותך לשמור את היומן שלך באופן פרטי בדפדפן בלבד (מקומי) או להתחבר עם חשבון Google כדי לגבות ולסנכרן את הרשומות שלך בענן (Firebase) בין מכשירים.',
+          'Store your journal privately in your browser (Local) or sign in with Google to back up and sync your records in the cloud across devices.',
+        )}
+        fullGuideLabel={tr('להשוואה מלאה בין מקומי לענן ←', 'Compare Local & Cloud →')}
         onInfoClick={() => setStorageExplainerOpen(true)}
-        accentColor="#1D4ED8"
+        accentColor="#0369A1"
+        accentBgColor="#F0F9FF"
+        accentBorderColor="#0EA5E9"
+        dimmed={anySectionOpen && openSection !== 'storage'}
       >
         <div className="space-y-3">
           {authUser ? (
@@ -270,16 +296,25 @@ export const ProfileView: React.FC = () => {
         title={tr('שפה ומקומיות', 'Language & Locality')}
         isOpen={openSection === 'language'}
         onToggle={() => setOpenSection((prev) => (prev === 'language' ? null : 'language'))}
+        infoTitle={tr('שפה ומקומיות', 'Language & Locality')}
+        infoText={tr(
+          'בחירת שפת הממשק וכיוון התצוגה (עברית RTL או אנגלית LTR). השינוי חל מיד על כל המסכים והמדריכים.',
+          'Select interface language and layout direction (Hebrew RTL or English LTR).',
+        )}
+        fullGuideLabel={tr('פתח בורר שפות ←', 'Open Language Selector →')}
         onInfoClick={() => setLanguageSearchOpen(true)}
-        accentColor="#2A82C5"
+        accentColor="#0369A1"
+        accentBgColor="#F0F9FF"
+        accentBorderColor="#0EA5E9"
+        dimmed={anySectionOpen && openSection !== 'language'}
       >
-        <p className="text-xs text-[#475569]">
+        <p className="text-xs text-[#57534E]">
           {langMeta.displayLabel} · {locality.countryCode}
         </p>
         <button
           type="button"
           onClick={() => setLanguageSearchOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#DCE8F5] bg-[#F0F7FF] px-4 py-2 text-xs font-semibold text-[#2A82C5] whitespace-nowrap"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#0EA5E9] bg-[#F0F9FF] px-4 py-2 text-xs font-semibold text-[#0369A1] whitespace-nowrap"
         >
           <Globe className="h-4 w-4" />
           <span>{tr('בחר שפה', 'Change Language')}</span>
@@ -290,8 +325,16 @@ export const ProfileView: React.FC = () => {
         title={tr('העדפות תצוגה ואיפוס נתונים', 'Display Preferences & Reset')}
         isOpen={openSection === 'preferences'}
         onToggle={() => setOpenSection((prev) => (prev === 'preferences' ? null : 'preferences'))}
+        infoTitle={tr('העדפות תצוגה ואיפוס נתונים', 'Display Preferences & Reset')}
+        infoText={tr(
+          'קביעת תצוגת ברירת המחדל עבור יומן התנועה ועבור מסך החקר, ואפשרות לאיפוס נתוני הדוגמה המקומיים.',
+          'Set default view modes for the Movement Journal and Inquiries screen, or reset local sample data.',
+        )}
         onInfoClick={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-        accentColor="#4338CA"
+        accentColor="#B45309"
+        accentBgColor="#FFFBEB"
+        accentBorderColor="#F59E0B"
+        dimmed={anySectionOpen && openSection !== 'preferences'}
       >
         <div className="space-y-3">
           <div>
@@ -366,25 +409,34 @@ export const ProfileView: React.FC = () => {
         title={tr('אודות, משוב ופיתוח', 'About, Feedback & Contact')}
         isOpen={openSection === 'about'}
         onToggle={() => setOpenSection((prev) => (prev === 'about' ? null : 'about'))}
+        infoTitle={tr('אודות, משוב ופיתוח', 'About, Feedback & Contact')}
+        infoText={tr(
+          'מידע על החזון והפילוסופיה של EYE-on-CI, יצירת קשר עם המפתח (Zohar R.), ושליחת משוב או הצעות לשיפור.',
+          'Learn about the philosophy of EYE-on-CI, contact developer Zohar R., or submit user feedback.',
+        )}
+        fullGuideLabel={tr('פתח חלון אודות ←', 'Open About Modal →')}
         onInfoClick={() => setAboutOpen(true)}
         accentColor="#0F766E"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'about'}
       >
-        <p className="text-xs text-[#475569]">
+        <p className="text-xs text-[#57534E]">
           {siteConfig.developerName} · {siteConfig.developerEmail}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setAboutOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-xs font-semibold text-[#1E293B]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] px-3.5 py-2 text-xs font-semibold text-[#1C1917]"
           >
-            <Mail className="h-3.5 w-3.5 text-[#0F766E]" />
+            <Mail className="h-3.5 w-3.5 text-[#0D9488]" />
             <span>{tr('אודות', 'About')}</span>
           </button>
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F36523] px-3.5 py-2 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E]"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
             <span>{tr('משוב משתמש', 'Feedback')}</span>
@@ -392,11 +444,15 @@ export const ProfileView: React.FC = () => {
         </div>
       </MinimalDisclosureBox>
 
-      <div className="sticky bottom-16 z-20 flex justify-end rounded-2xl border border-[#DCE8F5] bg-white/95 p-3 shadow-sm backdrop-blur-xs lg:bottom-4">
+      <div
+        className={`sticky bottom-16 z-20 flex justify-end rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+          anySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2 text-xs font-semibold text-white hover:bg-[#065F46] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

@@ -128,6 +128,10 @@ interface ContactWaysContextValue {
   setFeedbackOpen: (open: boolean) => void;
   isAboutOpen: boolean;
   setAboutOpen: (open: boolean) => void;
+  isOnboardingGuideOpen: boolean;
+  setOnboardingGuideOpen: (open: boolean) => void;
+  isArchiveModalOpen: boolean;
+  setArchiveModalOpen: (open: boolean) => void;
 
   // Localization & Locality
   language: AppLanguageCode;
@@ -204,6 +208,7 @@ interface ContactWaysContextValue {
     intentionCheckIn?: string;
     navigateToRecords?: boolean;
   }) => Promise<MovementRecord>;
+  importArchiveRecords: (incoming: Partial<MovementRecord>[]) => Promise<number>;
   deleteRecord: (id: string) => Promise<void>;
   updateDancerProfile: (input: {
     name: string;
@@ -259,6 +264,8 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isStorageExplainerOpen, setStorageExplainerOpen] = useState(false);
   const [isFeedbackOpen, setFeedbackOpen] = useState(false);
   const [isAboutOpen, setAboutOpen] = useState(false);
+  const [isOnboardingGuideOpen, setOnboardingGuideOpen] = useState(false);
+  const [isArchiveModalOpen, setArchiveModalOpen] = useState(false);
 
   // Storage & Auth
   const [storageMode, setStorageMode] = useState<StorageMode>(() =>
@@ -960,6 +967,130 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [authUser, effectiveStorageMode, selectedRecordId],
   );
 
+  const importArchiveRecords = useCallback(
+    async (incoming: Partial<MovementRecord>[]) => {
+      if (!Array.isArray(incoming) || incoming.length === 0) return 0;
+      const now = Date.now();
+      const defaultDateStr = new Date(now).toLocaleDateString(
+        language === 'he' ? 'he-IL' : 'en-US',
+        { month: 'short', day: 'numeric', year: 'numeric' },
+      );
+
+      const normalized: MovementRecord[] = incoming
+        .filter((item) => item && typeof item === 'object')
+        .map((item, idx) => {
+          const anyItem = item as Record<string, unknown>;
+          const axisBalances =
+            item.axisBalances && typeof item.axisBalances === 'object'
+              ? item.axisBalances
+              : undefined;
+          const legacyDerived = axisBalances
+            ? deriveLegacyLevelsFromBalances(axisBalances)
+            : null;
+          const rawDate =
+            typeof item.dateStr === 'string' && item.dateStr.trim()
+              ? item.dateStr.trim()
+              : typeof anyItem.date === 'string' && anyItem.date.trim()
+                ? anyItem.date.trim()
+                : defaultDateStr;
+          const rawJam =
+            typeof item.jamOrWorkshop === 'string' && item.jamOrWorkshop.trim()
+              ? item.jamOrWorkshop.trim()
+              : typeof anyItem.sessionContext === 'string' && anyItem.sessionContext.trim()
+                ? anyItem.sessionContext.trim()
+                : tr('ארכיון תנועה', 'Movement Archive');
+          const rawPartner =
+            typeof item.partner === 'string' && item.partner.trim()
+              ? item.partner.trim()
+              : typeof anyItem.partnerOrSolo === 'string' && anyItem.partnerOrSolo.trim()
+                ? anyItem.partnerOrSolo.trim()
+                : tr('סולו / שותף', 'Solo / Partner');
+
+          return {
+            id:
+              typeof item.id === 'string' && item.id.trim()
+                ? item.id.trim()
+                : `rec-arch-${now}-${idx}`,
+            title:
+              typeof item.title === 'string' && item.title.trim()
+                ? item.title.trim()
+                : tr('רשומה מיובאת מארכיון', 'Imported Archive Record'),
+            dateStr: rawDate,
+            jamOrWorkshop: rawJam,
+            partner: rawPartner,
+            durationMinutes:
+              typeof item.durationMinutes === 'number' && item.durationMinutes > 0
+                ? item.durationMinutes
+                : 60,
+            pillarCategory:
+              typeof item.pillarCategory === 'string' && item.pillarCategory.trim()
+                ? item.pillarCategory.trim()
+                : 'כבידה וקרקוע',
+            contactPoints:
+              Array.isArray(item.contactPoints) && item.contactPoints.length > 0
+                ? item.contactPoints
+                : ['אגן ומרכז', 'גב אל גב'],
+            weightSharingLevel:
+              item.weightSharingLevel ?? legacyDerived?.weightSharingLevel ?? 8.5,
+            attunementLevel:
+              item.attunementLevel ?? legacyDerived?.attunementLevel ?? 8.5,
+            boundaryClarityLevel:
+              item.boundaryClarityLevel ?? legacyDerived?.boundaryClarityLevel ?? 8.5,
+            fallingMomentumLevel:
+              item.fallingMomentumLevel ?? legacyDerived?.fallingMomentumLevel ?? 8.5,
+            groundingLevel:
+              item.groundingLevel ?? legacyDerived?.groundingLevel ?? 8.5,
+            tactileAttentionLevel:
+              item.tactileAttentionLevel ?? legacyDerived?.tactileAttentionLevel ?? 8.5,
+            reflectionMode: item.reflectionMode || 'quick',
+            axisBalances,
+            flaggedParameters: Array.isArray(item.flaggedParameters)
+              ? item.flaggedParameters
+              : undefined,
+            twoRiversState:
+              typeof item.twoRiversState === 'string' && item.twoRiversState.trim()
+                ? item.twoRiversState.trim()
+                : 'נהר החושים ונהר התנועה באיזון',
+            kelufState: item.kelufState,
+            reflectionNotes:
+              typeof item.reflectionNotes === 'string' && item.reflectionNotes.trim()
+                ? item.reflectionNotes.trim()
+                : tr('סונכרן מאפליקציית הארכיון.', 'Synced from the Archive Application.'),
+            keyTakeaway:
+              typeof item.keyTakeaway === 'string' && item.keyTakeaway.trim()
+                ? item.keyTakeaway.trim()
+                : tr('רשומה מסונכרנת מארכיון.', 'Record synced from Archive.'),
+            somaticSensations:
+              Array.isArray(item.somaticSensations) && item.somaticSensations.length > 0
+                ? item.somaticSensations
+                : ['התמסרות לכוח המשיכה'],
+            intentionCheckIn: item.intentionCheckIn,
+            timestampMs:
+              typeof item.timestampMs === 'number' ? item.timestampMs : now - idx,
+          };
+        });
+
+      if (normalized.length === 0) return 0;
+
+      if (effectiveStorageMode === 'cloud' && authUser) {
+        for (const rec of normalized) {
+          await saveMovementRecordCloud(authUser.uid, rec);
+        }
+      } else {
+        setLocalRecords((prev) => {
+          const existingMap = new Map(prev.map((r) => [r.id, r]));
+          normalized.forEach((r) => existingMap.set(r.id, r));
+          return Array.from(existingMap.values()).sort(
+            (a, b) => (b.timestampMs || 0) - (a.timestampMs || 0),
+          );
+        });
+      }
+
+      return normalized.length;
+    },
+    [authUser, effectiveStorageMode, language, tr],
+  );
+
   const updateDancerProfile = useCallback(
     async (input: {
       name: string;
@@ -1122,6 +1253,9 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
         case 'about':
           setAboutOpen(true);
           break;
+        case 'onboarding_guide':
+          setOnboardingGuideOpen(true);
+          break;
         case 'reflection':
           if (action.reflectionMode) {
             setReflectionModePreset(action.reflectionMode);
@@ -1171,6 +1305,10 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setFeedbackOpen,
     isAboutOpen,
     setAboutOpen,
+    isOnboardingGuideOpen,
+    setOnboardingGuideOpen,
+    isArchiveModalOpen,
+    setArchiveModalOpen,
     language,
     dir,
     setLanguage,
@@ -1216,6 +1354,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     sendingInquiryId,
     saveNewRecord,
     deleteRecord,
+    importArchiveRecords,
     updateDancerProfile,
     updatePersonalJourney,
     sendInquiryMessage,

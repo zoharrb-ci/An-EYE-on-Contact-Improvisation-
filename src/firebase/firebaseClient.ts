@@ -328,12 +328,17 @@ export async function saveMovementRecordCloud(uid: string, record: MovementRecor
       payload.reflectionMode = record.reflectionMode;
     }
     if (record.axisBalances) {
+      const anyBal = record.axisBalances as unknown as Record<string, unknown>;
+      const ethicsVal = Math.max(-5, Math.min(5, Number(record.axisBalances.ethics) || 0));
       payload.axisBalances = {
         mechanics: Math.max(-5, Math.min(5, Number(record.axisBalances.mechanics) || 0)),
         perception: Math.max(-5, Math.min(5, Number(record.axisBalances.perception) || 0)),
         behavior: Math.max(-5, Math.min(5, Number(record.axisBalances.behavior) || 0)),
-        emotion: Math.max(-5, Math.min(5, Number(record.axisBalances.emotion) || 0)),
-        ethics: Math.max(-5, Math.min(5, Number(record.axisBalances.ethics) || 0)),
+        emotion:
+          typeof anyBal.emotion === 'number'
+            ? Math.max(-5, Math.min(5, Number(anyBal.emotion) || 0))
+            : ethicsVal,
+        ethics: ethicsVal,
       };
     }
     if (Array.isArray(record.flaggedParameters)) {

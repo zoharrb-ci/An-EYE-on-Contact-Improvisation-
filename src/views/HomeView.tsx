@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Info, PlusCircle } from 'lucide-react';
+import { Compass, PlusCircle } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { PWAInstallShortcut } from '../components/PWAInstallShortcut';
+import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
 interface HereAndNowQuote {
   titleHe: string;
@@ -67,6 +68,7 @@ export const HomeView: React.FC = () => {
     setActiveTab,
     setReflectionModePreset,
     openGuideTopic,
+    setOnboardingGuideOpen,
     siteConfig,
     language,
     tr,
@@ -96,46 +98,59 @@ export const HomeView: React.FC = () => {
           alt={siteConfig.brandName || 'EYE-on-CI'}
           className="h-28 w-28 object-contain sm:h-36 sm:w-36"
         />
-        <span className="font-display text-sm font-semibold tracking-wide text-[#475569]/80">
+        <span className="font-display text-sm font-semibold tracking-wide text-[#57534E]">
           {siteConfig.brandName}
         </span>
       </div>
 
       {/* Rotating Every-Minute "Here & Now" Topic + Soft Quote */}
       <div className="my-12 max-w-xl space-y-4 sm:my-16">
-        <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#0F766E]">
+        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0F766E]">
           <span>{tr('כאן ועכשיו', 'Here & Now')}</span>
-          <button
-            type="button"
-            onClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-            aria-label={tr('מידע והסבר', 'Guide info')}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#64748B] transition-colors hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-          >
-            <Info className="h-3.5 w-3.5" />
-          </button>
+          <InfoBubbleButton
+            size="sm"
+            align="center"
+            title={tr('כאן ועכשיו — השראה סומטית', 'Here & Now — Somatic Inspiration')}
+            description={tr(
+              'בכל דקה מתחלפת כאן תזכורת סומטית רכה מתוך עקרונות הקונטקט אימפרוביזציה (כבידה, הריקוד הקטן, חישת עור 360°, שני הנהרות וקילוף התפוז) כדי לתמוך בנוכחות קשובה לפני או אחרי תנועה.',
+              'Every minute, a gentle somatic reminder rotates here to support mindful presence before or after movement.',
+            )}
+            prompt={isHe ? currentQuote.quoteHe : currentQuote.quoteEn}
+            onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
+            fullGuideLabel={tr('למדריך המלא ←', 'Open Full Guide →')}
+          />
         </div>
 
-        <h1 className="font-display text-lg font-medium text-[#0F766E] sm:text-xl">
+        <h1 className="font-display text-lg font-bold text-[#0C0A09] sm:text-xl">
           {isHe ? currentQuote.titleHe : currentQuote.titleEn}
         </h1>
 
-        <blockquote className="text-xl font-light italic leading-relaxed text-[#334155] sm:text-2xl">
+        <blockquote className="text-xl font-normal italic leading-relaxed text-[#1C1917] sm:text-2xl">
           “{isHe ? currentQuote.quoteHe : currentQuote.quoteEn}”
         </blockquote>
       </div>
 
-      {/* Calm Invitation to Add a Log + Install Shortcut Button */}
-      <div className="flex flex-col items-center gap-3">
+      {/* Calm Invitation to Add a Log + Onboarding Guide + Install Shortcut Button */}
+      <div className="flex flex-col items-center gap-3 w-full max-w-xs">
         <button
           type="button"
           onClick={() => {
             setReflectionModePreset('quick');
             setActiveTab('reflection');
           }}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[#F36523] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#D95316] whitespace-nowrap"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0D9488] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F766E] whitespace-nowrap"
         >
           <PlusCircle className="h-4 w-4" />
           <span>{tr('הזמנה להוספת תיעוד', 'Add Movement Reflection')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOnboardingGuideOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-4 py-2.5 text-xs font-semibold text-[#0F766E] shadow-2xs transition-colors hover:bg-[#CCFBF1]/60 whitespace-nowrap"
+        >
+          <Compass className="h-4 w-4 shrink-0" />
+          <span>{tr('הדרכה ראשונית על האפליקציה (5 חלקים)', 'App Onboarding Guide (5 Parts)')}</span>
         </button>
 
         <PWAInstallShortcut />

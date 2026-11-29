@@ -4,6 +4,7 @@ import { useContactWays } from '../context/ContactWaysContext';
 import { getAxisMeta, mapLegacyAxisToV2 } from '../data/seedData';
 import { GuidedScoreId, SomaticGuideTopicId } from '../types/contactWays';
 import { MinimalDisclosureBox } from './MinimalDisclosureBox';
+import { InfoBubbleButton } from './InfoBubbleButton';
 
 export const RecommendationDetailModal: React.FC = () => {
   const {
@@ -45,11 +46,11 @@ export const RecommendationDetailModal: React.FC = () => {
 
   const resolveScoreId = (): GuidedScoreId => {
     if (selectedRecommendation.scoreId) return selectedRecommendation.scoreId;
+    if (selectedRecommendation.axisType === 'emotion') return 'keluf';
     const axis = mapLegacyAxisToV2(selectedRecommendation.axisType);
     if (axis === 'mechanics') return 'small_dance';
     if (axis === 'perception') return 'sensory_tuning';
     if (axis === 'behavior') return 'lma_resiliency';
-    if (axis === 'emotion') return 'keluf';
     return 'two_rivers';
   };
 
@@ -59,39 +60,48 @@ export const RecommendationDetailModal: React.FC = () => {
     openScoreTimer(scoreId, personalJourney.hereAndNowTone);
   };
 
+  const anyInnerOpen = stepsOpen || quoteOpen;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => setSelectedRecommendation(null)}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE8F5] bg-white shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Minimal Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#DCE8F5] bg-[#FBFDFF] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-4">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="font-display truncate text-base font-bold sm:text-lg" style={{ color: meta.accentColor }}>
               {isHe
                 ? selectedRecommendation.shortTitle
                 : selectedRecommendation.shortTitleEn || selectedRecommendation.shortTitle}
             </h3>
-            <button
-              type="button"
-              onClick={() => openGuideTopic(axisGuideId)}
-              aria-label={tr('מדריך הציר', 'Axis guide')}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F0F7FF] hover:text-[#2A82C5]"
-            >
-              <Info className="h-4 w-4" />
-            </button>
+            <InfoBubbleButton
+              size="md"
+              align="start"
+              title={
+                isHe
+                  ? selectedRecommendation.shortTitle
+                  : selectedRecommendation.shortTitleEn || selectedRecommendation.shortTitle
+              }
+              description={
+                isHe
+                  ? `${meta.titleHe}: ${meta.subtitleHe}`
+                  : `${meta.titleEn}: ${meta.subtitleEn}`
+              }
+              onOpenFullGuide={() => openGuideTopic(axisGuideId)}
+            />
           </div>
 
           <button
             type="button"
             onClick={() => setSelectedRecommendation(null)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -99,7 +109,7 @@ export const RecommendationDetailModal: React.FC = () => {
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
-          <p className="text-sm leading-relaxed text-[#1E293B]">
+          <p className={`text-sm leading-relaxed text-[#1C1917] transition-all duration-300 ${anyInnerOpen ? 'ci-bg-dim-blur' : ''}`}>
             {isHe
               ? selectedRecommendation.fullExplanation
               : selectedRecommendation.fullExplanationEn || selectedRecommendation.fullExplanation}
@@ -109,15 +119,23 @@ export const RecommendationDetailModal: React.FC = () => {
             <MinimalDisclosureBox
               title={tr('שלבי תרגול מעשיים', 'Practice Steps')}
               isOpen={stepsOpen}
+              dimmed={anyInnerOpen && !stepsOpen}
               onToggle={() => setStepsOpen((o) => !o)}
+              infoTitle={tr('שלבי תרגול מעשיים', 'Practice Steps')}
+              infoText={tr(
+                'הנחיות הדרגתיות לתרגול עצמי או עם פרטנר בסטודיו. מומלץ לקרוא שלב אחד בכל פעם ולתרגל בקצב הנשימה.',
+                'Step-by-step instructions for solo or partner studio practice.',
+              )}
               onInfoClick={() => openGuideTopic(axisGuideId)}
-              accentColor="#1D4ED8"
+              accentColor={meta.accentColor}
+              accentBorderColor={meta.borderColor}
+              accentBgColor={meta.bgColor}
               className="rounded-xl"
             >
-              <ol className="space-y-2 text-xs sm:text-sm text-[#1E293B]">
+              <ol className="space-y-2 text-xs sm:text-sm text-[#1C1917]">
                 {steps.slice(0, stepsVisible).map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="font-mono-tabular font-semibold text-[#4F46E5]">{idx + 1}.</span>
+                    <span className="font-mono-tabular font-semibold" style={{ color: meta.accentColor }}>{idx + 1}.</span>
                     <span className="leading-relaxed">{step}</span>
                   </li>
                 ))}
@@ -126,7 +144,7 @@ export const RecommendationDetailModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStepsVisible((c) => Math.min(steps.length, c + 3))}
-                  className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#4F46E5]/45 py-1.5 text-xs font-semibold text-[#4F46E5]"
+                  className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#0D9488]/50 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>{tr('עוד (+3)', 'More (+3)')}</span>
@@ -139,13 +157,18 @@ export const RecommendationDetailModal: React.FC = () => {
             <MinimalDisclosureBox
               title={tr('מקור והשראה', 'Quote & Inspiration')}
               isOpen={quoteOpen}
+              dimmed={anyInnerOpen && !quoteOpen}
               onToggle={() => setQuoteOpen((o) => !o)}
-              accentColor="#4F46E5"
+              infoTitle={tr('מקור והשראה', 'Quote & Inspiration')}
+              infoText={`“${quote}”`}
+              accentColor={meta.accentColor}
+              accentBorderColor={meta.borderColor}
+              accentBgColor={meta.bgColor}
               className="rounded-xl"
             >
-              <p className="text-xs sm:text-sm font-medium italic text-[#1E293B]">“{quote}”</p>
+              <p className="text-xs sm:text-sm font-medium italic text-[#1C1917]">“{quote}”</p>
               {(selectedRecommendation.quoteAuthor || selectedRecommendation.quoteAuthorEn) && (
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-[#57534E]">
                   —{' '}
                   {isHe
                     ? selectedRecommendation.quoteAuthor
@@ -156,12 +179,12 @@ export const RecommendationDetailModal: React.FC = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE8F5] bg-[#FBFDFF] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-3.5">
           {(selectedRecommendation.hasInteractivePractice || selectedRecommendation.scoreId) && (
             <button
               type="button"
               onClick={launchScore}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D9488] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
             >
               <Play className="h-3.5 w-3.5" />
               <span>{tr('הפעל תרגול', 'Launch Score')}</span>
@@ -171,7 +194,7 @@ export const RecommendationDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedRecommendation(null)}
-            className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3730A3] whitespace-nowrap"
+            className="rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#042F2E] whitespace-nowrap"
           >
             {tr('סיים', 'Done')}
           </button>

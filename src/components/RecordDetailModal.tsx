@@ -35,18 +35,18 @@ export const RecordDetailModal: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DCE8F5] bg-white shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#DCE8F5] bg-[#FBFDFF] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
               <span
                 className="font-semibold"
                 style={{ color: getPillarColor(record.pillarCategory) }}
@@ -66,7 +66,7 @@ export const RecordDetailModal: React.FC<{
               {record.reflectionMode && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[#4F46E5]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#0F766E]">
                     <Layers className="h-3.5 w-3.5" />
                     {record.reflectionMode === 'deep'
                       ? tr('אבחון עומק / מרפאה', 'Deep Matrix')
@@ -75,8 +75,8 @@ export const RecordDetailModal: React.FC<{
                 </>
               )}
             </div>
-            <h2 className="mt-1 text-lg font-semibold text-[#1E293B]">{record.title}</h2>
-            <p className="mt-0.5 text-xs text-[#475569]">
+            <h2 className="font-display mt-1 text-lg font-bold text-[#0C0A09]">{record.title}</h2>
+            <p className="mt-0.5 text-xs text-[#57534E]">
               {record.jamOrWorkshop} · {tr('שותף/ה:', 'Partner:')} {record.partner}
             </p>
           </div>
@@ -84,7 +84,7 @@ export const RecordDetailModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#475569] hover:bg-[#F0F7FF]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -92,11 +92,11 @@ export const RecordDetailModal: React.FC<{
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
-          {/* 5 Tri-Polar Regulation Axes (Under <-> Flow <-> Over) */}
+          {/* 4 Tri-Polar Regulation Axes (Under <-> Flow <-> Over) */}
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold text-[#475569]">
-                {tr('מפת הוויסות ב־5 צירים (Under ↔ Flow ↔ Over)', '5-Axis Regulation Map (Under ↔ Flow ↔ Over)')}
+                {tr('מפת הוויסות ב־4 צירים (Under ↔ Flow ↔ Over)', '4-Axis Regulation Map (Under ↔ Flow ↔ Over)')}
               </h3>
               <span className="text-[11px] text-[#0F766E]">
                 {tr('נקודת אמצע = זרימת Flow', 'Center = Flow')}
@@ -173,23 +173,50 @@ export const RecordDetailModal: React.FC<{
                     fp.state === 'flow'
                       ? '#0F766E'
                       : fp.state === 'under'
-                        ? '#2A82C5'
-                        : '#D97706';
+                        ? '#0369A1'
+                        : '#B45309';
+                  const stateSurface =
+                    fp.state === 'flow'
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+                      : fp.state === 'under'
+                        ? 'bg-[#F0F9FF] border-[#BAE6FD]'
+                        : 'bg-[#FFFBEB] border-[#FDE68A]';
+                  const sliderVal =
+                    typeof fp.value === 'number'
+                      ? fp.value
+                      : fp.state === 'under'
+                        ? -3
+                        : fp.state === 'over'
+                          ? 3
+                          : 0;
+                  const pct = ((sliderVal + 5) / 10) * 100;
 
                   return (
                     <div
                       key={fp.paramId}
-                      className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5"
+                      className={`rounded-xl border px-3.5 py-2.5 space-y-1.5 ${stateSurface}`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#1E293B]">
+                        <span className="font-semibold text-[#0C0A09]">
                           {isHe ? param.title.he : param.title.en}
                         </span>
                         <span className="font-semibold" style={{ color: stateColor }}>
                           {stateLabel}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#475569]">
+
+                      <div className="relative h-1.5 w-full rounded-full bg-[#E2ECF7]">
+                        <div className="absolute inset-y-0 start-1/2 w-0.5 -translate-x-1/2 bg-[#0F766E]/45" />
+                        <div
+                          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-xs"
+                          style={{
+                            left: `${Math.max(4, Math.min(96, pct))}%`,
+                            backgroundColor: stateColor,
+                          }}
+                        />
+                      </div>
+
+                      <p className="text-xs text-[#475569]">
                         {isHe ? stateDesc.he : stateDesc.en}
                       </p>
                     </div>
@@ -260,33 +287,33 @@ export const RecordDetailModal: React.FC<{
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#DCE8F5] bg-[#FBFDFF] px-6 py-3.5">
+        <div className="flex items-center justify-between border-t-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-3.5">
           {!confirmDelete ? (
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#BE123C] hover:bg-[#FFF1F2]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {tr('מחק רשומה', 'Delete Record')}
             </button>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-red-700">
+              <span className="text-xs font-medium text-[#BE123C]">
                 {tr('למחוק לצמיתות?', 'Delete permanently?')}
               </span>
               <button
                 type="button"
                 disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700"
+                className="rounded-lg bg-[#E11D48] px-3 py-1 text-xs font-semibold text-white hover:bg-[#BE123C]"
               >
                 {tr('אשר מחיקה', 'Confirm')}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="rounded-lg border border-[#DCE8F5] bg-white px-3 py-1 text-xs font-medium text-[#475569]"
+                className="rounded-lg border border-[#E7E5E4] bg-white px-3 py-1 text-xs font-medium text-[#57534E]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -296,7 +323,7 @@ export const RecordDetailModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-[#4F46E5] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#3730A3]"
+            className="rounded-lg bg-[#0D9488] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E]"
           >
             {tr('סגור', 'Close')}
           </button>

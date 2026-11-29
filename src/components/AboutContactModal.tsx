@@ -51,25 +51,25 @@ export const AboutContactModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => setAboutOpen(false)}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE8F5] bg-white shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#DCE8F5] bg-[#FBFDFF] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-4">
           <div className="flex items-center gap-3">
             <BrandLogo
               alt={siteConfig.brandName}
               className="h-9 w-9 shrink-0 object-contain"
             />
             <div>
-              <h2 className="font-display text-lg font-bold text-[#3730A3]">{aboutTitle}</h2>
-              <p className="text-xs text-[#475569]">
+              <h2 className="font-display text-lg font-bold text-[#0C0A09]">{aboutTitle}</h2>
+              <p className="text-xs text-[#57534E]">
                 {isHe ? siteConfig.brandTaglineHe : siteConfig.brandTaglineEn || siteConfig.brandTaglineHe}
               </p>
             </div>
@@ -78,7 +78,7 @@ export const AboutContactModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setAboutOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#475569] hover:bg-[#F0F7FF]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -161,19 +161,29 @@ export const AboutContactModal: React.FC = () => {
                   <span>{tr('אתר / פרטים נוספים', 'Website')}</span>
                 </a>
               )}
+
+              <a
+                href="https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#3730A3]/30 bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#E0E7FF] whitespace-nowrap"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>{tr('קובץ מאסטר — מאגר ידע (4 צירים / 120 מושגים)', 'Master File — Knowledge Base (4 Axes / 120 Concepts)')}</span>
+              </a>
             </div>
           </section>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE8F5] bg-[#FBFDFF] px-6 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-3.5">
           <button
             type="button"
             onClick={() => {
               setAboutOpen(false);
               setFeedbackOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F36523] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D95316] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
             <span>{tr('שלח משוב לפיתוח', 'Send Feedback')}</span>
@@ -182,7 +192,7 @@ export const AboutContactModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setAboutOpen(false)}
-            className="rounded-xl border border-[#DCE8F5] bg-white px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+            className="rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-xs font-semibold text-[#57534E] hover:text-[#0C0A09] whitespace-nowrap"
           >
             {tr('סגור', 'Close')}
           </button>

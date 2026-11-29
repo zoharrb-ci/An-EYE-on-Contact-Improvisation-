@@ -103,26 +103,26 @@ export const UserFeedbackModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => setFeedbackOpen(false)}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE8F5] bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#DCE8F5] bg-[#FBFDFF] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCE8F5] bg-[#F0F7FF] text-[#4F46E5]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#0F766E]">
               <MessageSquarePlus className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-[#3730A3]">
+              <h2 className="font-display text-lg font-bold text-[#0C0A09]">
                 {tr('משוב משתמש והצעות לפיתוח', 'User Feedback & Suggestions')}
               </h2>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[#57534E]">
                 {siteConfig.brandName} · {tr('מסך נוכחי:', 'Screen:')} {activeTab}
               </p>
             </div>
@@ -130,7 +130,7 @@ export const UserFeedbackModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedbackOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#475569] hover:bg-[#F0F7FF]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:text-[#0C0A09]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />

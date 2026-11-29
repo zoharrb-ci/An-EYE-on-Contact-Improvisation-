@@ -2315,17 +2315,17 @@ export const ManagerStudioView: React.FC = () => {
       {/* Custom In-Page Confirmation Modals (Never window.confirm) */}
       {confirmRemoveEmail && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
           onClick={() => setConfirmRemoveEmail(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-[#1E293B]">
+            <h3 className="font-display text-base font-bold text-[#0C0A09]">
               {tr('הסרת מנהל מהרשימה', 'Remove Manager')}
             </h3>
-            <p className="mt-2 text-xs text-[#475569]">
+            <p className="mt-2 text-xs text-[#57534E]">
               {tr(
                 `להסיר את ${confirmRemoveEmail} מרשימת המנהלים המורשים?`,
                 `Remove ${confirmRemoveEmail} from the Manager Roster?`,
@@ -2335,7 +2335,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmRemoveEmail(null)}
-                className="rounded-lg border border-[#DCE8F5] px-3 py-1.5 text-xs font-medium text-[#475569]"
+                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -2346,7 +2346,7 @@ export const ManagerStudioView: React.FC = () => {
                   setConfirmRemoveEmail(null);
                   await removeManagerAccount(target);
                 }}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#BE123C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9F1239]"
               >
                 {tr('הסר מנהל', 'Confirm Remove')}
               </button>
@@ -2357,17 +2357,17 @@ export const ManagerStudioView: React.FC = () => {
 
       {confirmDeleteContent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
           onClick={() => setConfirmDeleteContent(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-[#1E293B]">
+            <h3 className="font-display text-base font-bold text-[#0C0A09]">
               {tr('מחיקת תוכן ערוך', 'Delete Curated Item')}
             </h3>
-            <p className="mt-2 text-xs text-[#475569]">
+            <p className="mt-2 text-xs text-[#57534E]">
               {tr(
                 `למחוק לצמיתות את "${confirmDeleteContent.label}" מהקטלוג המשותף?`,
                 `Permanently delete "${confirmDeleteContent.label}" from the live shared catalog?`,
@@ -2377,7 +2377,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmDeleteContent(null)}
-                className="rounded-lg border border-[#DCE8F5] px-3 py-1.5 text-xs font-medium text-[#475569]"
+                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -2392,7 +2392,7 @@ export const ManagerStudioView: React.FC = () => {
                       await deleteCuratedInquiry(target.id);
                     }
                   }}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#BE123C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9F1239]"
                 >
                   {tr('מחק לצמיתות', 'Delete')}
                 </button>
@@ -2403,17 +2403,17 @@ export const ManagerStudioView: React.FC = () => {
 
       {confirmDeleteFeedbackId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
           onClick={() => setConfirmDeleteFeedbackId(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-[#DCE8F5] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-base font-semibold text-[#1E293B]">
+            <h3 className="font-display text-base font-bold text-[#0C0A09]">
               {tr('מחיקת משוב משתמש', 'Delete User Feedback')}
             </h3>
-            <p className="mt-2 text-xs text-[#475569]">
+            <p className="mt-2 text-xs text-[#57534E]">
               {tr(
                 'האם למחוק לצמיתות את פניית המשוב הזו?',
                 'Permanently delete this user feedback submission?',
@@ -2423,7 +2423,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmDeleteFeedbackId(null)}
-                className="rounded-lg border border-[#DCE8F5] px-3 py-1.5 text-xs font-medium text-[#475569]"
+                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -2434,7 +2434,7 @@ export const ManagerStudioView: React.FC = () => {
                   setConfirmDeleteFeedbackId(null);
                   await deleteUserFeedbackCloud(id);
                 }}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#BE123C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9F1239]"
               >
                 {tr('מחק', 'Delete')}
               </button>
