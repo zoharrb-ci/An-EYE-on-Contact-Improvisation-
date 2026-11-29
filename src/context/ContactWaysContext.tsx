@@ -616,14 +616,26 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [isSuperManager, managerAccount]);
 
-  const siteConfig = useMemo<SiteContentConfig>(
-    () => ({
+  const siteConfig = useMemo<SiteContentConfig>(() => {
+    const merged: SiteContentConfig = {
       ...DEFAULT_SITE_CONFIG,
       ...(remoteSiteConfig ?? {}),
       id: 'main',
-    }),
-    [remoteSiteConfig],
-  );
+    };
+    if (
+      !merged.brandTaglineHe ||
+      merged.brandTaglineHe.includes('מצפן סומטי')
+    ) {
+      merged.brandTaglineHe = DEFAULT_SITE_CONFIG.brandTaglineHe;
+    }
+    if (
+      !merged.brandTaglineEn ||
+      merged.brandTaglineEn.includes('Somatic Compass')
+    ) {
+      merged.brandTaglineEn = DEFAULT_SITE_CONFIG.brandTaglineEn;
+    }
+    return merged;
+  }, [remoteSiteConfig]);
 
   // Manager feedback inbox real-time subscription
   useEffect(() => {
@@ -905,7 +917,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
         kelufState: input.kelufState?.trim() || undefined,
         reflectionNotes:
           input.reflectionNotes.trim() ||
-          tr('תיעוד מתוך התבוננות ב־5 צירי הוויסות הסומטיים.', 'Logged across the 5 somatic regulation axes.'),
+          tr('תיעוד מתוך התבוננות ב־4 צירי המטריצה הסומטית.', 'Logged across the 4 somatic Matrix axes.'),
         keyTakeaway:
           input.keyTakeaway.trim() ||
           tr('שמירה על קשב פתוח ומרכז כובד משוחרר.', 'Keeping open attention and a relaxed center.'),

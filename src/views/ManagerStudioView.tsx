@@ -717,7 +717,7 @@ export const ManagerStudioView: React.FC = () => {
                         : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569]'
                     }`}
                   >
-                    {tr('דגשי מטריצה (150)', 'Matrix Highlights')}
+                    {tr('דגשי מטריצה (120)', 'Matrix Highlights (120)')}
                   </button>
                 </>
               )}
@@ -917,7 +917,7 @@ export const ManagerStudioView: React.FC = () => {
                     type="text"
                     value={matrixSearchQuery}
                     onChange={(e) => setMatrixSearchQuery(e.target.value)}
-                    placeholder={tr('חפש מתוך 150 פרמטרים...', 'Search 150 parameters...')}
+                    placeholder={tr('חפש מתוך 120 מושגים...', 'Search 120 concepts...')}
                     className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-1.5 ps-8 pe-7 text-xs"
                   />
                   {matrixSearchQuery && (
@@ -936,7 +936,7 @@ export const ManagerStudioView: React.FC = () => {
                   onChange={(e) => setMatrixFilterAxis(e.target.value as 'all' | ReflectionAxisId)}
                   className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-1.5 text-xs"
                 >
-                  <option value="all">{tr('כל 5 הצירים (150)', 'All 5 Axes (150)')}</option>
+                  <option value="all">{tr('כל 4 הצירים (120)', 'All 4 Axes (120)')}</option>
                   {SOMATIC_AXES.map((a) => (
                     <option key={a.type} value={a.type}>
                       {isHe ? a.titleHe : a.titleEn}

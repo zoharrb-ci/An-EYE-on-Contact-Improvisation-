@@ -1190,56 +1190,55 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
   {
     id: 'GUIDE_APP_OVERVIEW',
     guideSection: 'philosophy',
-    titleHe: 'מדריך EYE-on-CI · תפיסה ומבנה',
-    titleEn: 'EYE-on-CI v2.0 · Philosophy & Architecture',
-    subtitleHe: 'חיבור בין נוכחות רכה כאן ועכשיו לבין מודל ויסות Under ↔ Flow ↔ Over',
-    subtitleEn: 'Uniting non-numeric Here & Now presence with Under ↔ Flow ↔ Over regulation',
-    goalHe: 'להעניק לרקדנים ומדריכים מצפן שפתי ותחושתי רך המבחין בין קושי של תת-ויסות (Under) לקושי של עודף (Over), בלי ציונים הישגיים.',
+    titleHe: 'מדריך EYE-on-CI · מלווה למידה דיגיטלי ומבנה המטריצה',
+    titleEn: 'EYE-on-CI · Digital Learning Companion & Matrix Architecture',
+    subtitleHe: 'מלווה למידה דיגיטלי ל-4 צירים ו-120 מושגים במודל Under ↔ Flow ↔ Over',
+    subtitleEn: 'A digital learning companion across 4 axes and 120 concepts in Under ↔ Flow ↔ Over',
+    goalHe: 'להעניק לרקדנים ומדריכים שפה גופנית רגישה ונטולת שיפוטיות המבחין בין תת-ויסות (Under) לעודף (Over), בלי ציונים הישגיים.',
     goalEn: 'Offer dancers and teachers a compassionate qualitative compass distinguishing Under-response from Over-response without competitive grading.',
-    mechanismHe: 'מערכת תלת-קוטבית: קוטב שמאלי Under (-5) · מרכז שיא Flow (0) · קוטב ימני Over (+5) על פני 5 צירי עומק ו-150 פרמטרים.',
-    mechanismEn: 'Tri-polar regulation model: Under (-5) ↔ integrative Flow (0 center ring) ↔ Over (+5) across 5 macro-axes and 150 diagnostic parameters.',
+    mechanismHe: '4 צירים × 30 מושגים = 120 מושגים בשלוש רמות (היכרות · מתקדם · חקר), עם מחוון Under (-5) ↔ Flow (0) ↔ Over (+5) לכל ציר ולכל פרמטר.',
+    mechanismEn: '4 Axes × 30 Concepts = 120 concepts across 3 tiers (Intro · Advanced · Research), with Under (-5) ↔ Flow (0) ↔ Over (+5) sliders per axis and concept.',
     explanationHe:
-      'במקום לדרוש מרקדן "ציון 1 עד 10", EYE-on-CI מבחינה שכל קושי בתנועה נובע מאחת משתי נטיות קוטביות: תת-תגובה (החזקה, נוקשות, קפיאה, ריצוי שבשתיקה) או תגובת יתר (קריסה, הצפה, פזיזות, משטור נוקשה). שיא האינטגרציה אינו "10" גבוה אלא השקיעה הערנית אל מרכז ה־Flow (0).\n\nתהליך הרפלקציה המודולרי בנוי מ־4 שלבים ברורים:\n1. קרקוע וכוונה לפני מפגש (טונוס, מערכת עצבים ומיקוד זעיר).\n2. טלמטריה סומטית ומבנית לאחר מפגש (משקל ותנופה, כבידה ורצפה, מרכז וקצוות, נשימה ומקצב).\n3. מיפוי יחסים דיאדי (יוזמה מול הקשבה, בהירות גבולות, הישות השלישית, חיכוך ותיקון).\n4. סינתזת מסע ארוכת-טווח כל 4–6 מפגשים (אסטרטגיות הישרדות, ארכיטיפים של פרטנרים ואינטגרציה לחיים).',
+      'במקום לדרג תנועה מ־1 עד 10, EYE-on-CI רואה כל אתגר בקונטקט דרך שתי נטיות קוטביות: תת-תגובה (Under — החזקה, קפיאה, ריצוי, ניתוק) או תגובת יתר (Over — קריסה, הצפה, דחיפה, משטור נוקשה). נקודת האיזון היא מרכז ה־Flow (0) — נוכחות ערה, קשובה וזורמת.\n\nארבעת צירי הליבה של המטריצה החדשה:\n• המכניקה והפיזיקה — העברת משקל, נקודת מגע מתגלגלת, השתרשות, שחרור משקל ויישור שלדי.\n• המגע, התכווננות ותפיסה — העור כאיבר חישה, עקיבה והובלה, נוכחות וקשב טקטילי.\n• הזמן, התפתחות ולמידה — גישוש והזמנה, אמנות ההמתנה, פרידה וסגירה ושאלת מחקר.\n• האתיקה, גבולות, רגש ומבני כוח — אחריות עצמית, היכולת לומר "לא", "כן" שלם והסכמה מתחדשת.\n\nבמסך התיעוד מוצג בכל רגע ציר אחד להתמקדות רגועה, ומתחתיו 3 רמות פירוט שנפתחות לבחירתך: היכרות (3 מושגי יסוד), מתקדם (5 מושגים) וחקר (22 מושגים).',
     explanationEn:
-      'Rather than grading movement 1–10, EYE-on-CI recognizes that imbalance occurs at two poles: Under-regulation (bracing, freeze, silent compliance) or Over-regulation (weight dumping, sensory flood, rigid policing). Mastery lives at the poised central Flow ring (0).\n\nThe modular reflection flow spans 4 phases:\n1. Pre-Session Grounding & Intention (Arrival baseline & micro-focus).\n2. Post-Session Somatic & Structural Telemetry (Weight/Momentum, Gravity/Floor, Center/Periphery, Breath/Rhythm).\n3. Dyadic Relational Mapping (Initiation vs. Listening, Boundary Clarity, Third Entity, Friction & Repair).\n4. Longitudinal Journey Synthesis every 4–6 sessions.',
+      'Rather than grading movement 1–10, EYE-on-CI recognizes two polar tendencies: Under-regulation (bracing, freeze, appeasement) or Over-regulation (weight dumping, flooding, rigid control). Poise lives at the central Flow ring (0).\n\nThe 4 Canonical Matrix Axes:\n• Advanced Mechanics & Physics — Weight Sharing, Rolling Point of Contact, Earth Body, Yielding, Skeletal Alignment.\n• Touch, Attunement & Perception — Skin as a Sensing Organ, Pacing & Leading, Presence, Tactile Attention.\n• Time, Evolution & Behavioral Learning — Invitation, Art of Waiting, Decelerando, Physical Inquiry.\n• Ethics, Boundaries, Emotion & Power Dynamics — First Rule of CI, Power of No, Wholehearted Yes, Continuous Consent.\n\nIn +Log, one axis is shown at a time for calm focus, with 3 progressive tiers opening on demand: Intro (3 concepts), Advanced (5 concepts), and Research (22 concepts).',
     ratingLevels: [],
     practicalTipsHe: [
-      'עבור בין 4 עדשות המדריך למעלה: פילוסופיה ומבנה, 5 הצירים ו-150 הפרמטרים, ספריית התרגולים (Scores), וסטודיו מנהל.',
-      'לחץ על "הדרכה ראשונית (5 חלקים)" כדי לעבור שלב-אחר-שלב במדריך הכניסה למפגש, הטלמטריה הסומטית והמיפוי הדיאדי.',
+      'אין צורך למלא הכל: בחר ציר אחד שנגע בך היום, פתח את רמת "היכרות" (3 מושגים) ורשום תחושה קצרה אחת.',
+      'לחץ על אייקון ה-i ליד כל ציר או פרמטר כדי לקרוא את ההגדרה ושאלת ההתבוננות שלו מתוך המטריצה.',
     ],
     practicalTipsEn: [
-      'Switch between the 4 lenses above: Philosophy, 5 Axes & 150 Matrix, 6 Guided Scores, and Manager CMS.',
-      'Click "5-Part Onboarding Guide" below to walk step by step through Arrival, Telemetry, Dyadic Mapping, and Longitudinal Review.',
+      'No need to log everything: pick one axis that stood out today, open Intro (3 concepts), and note one feeling.',
+      'Tap the info icon next to any axis or concept to read its Matrix definition and reflection prompt.',
     ],
     quickActions: [
-      { labelHe: 'הדרכה ראשונית (5 חלקים)', labelEn: '5-Part Onboarding Guide', target: 'onboarding_guide', accentColor: '#0F766E' },
-      { labelHe: 'כאן ועכשיו + תרגול מותאם', labelEn: 'Here & Now + Smart Score', target: 'progress', accentColor: '#2A82C5' },
-      { labelHe: 'פתח +תעוד מהיר (3 דק׳)', labelEn: 'Open Quick +Log (3m)', target: 'reflection', reflectionMode: 'quick', accentColor: '#F36523' },
-      { labelHe: 'פתח אבחון עומק (150 פרמטרים)', labelEn: 'Open Deep Matrix (150)', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
-      { labelHe: 'השוואת אחסון (מקומי / ענן)', labelEn: 'Storage Options', target: 'storage', accentColor: '#047857' },
+      { labelHe: 'איך מתחילים? הדרכה קצרה', labelEn: 'How to Begin? Quick Guide', target: 'onboarding_guide', accentColor: '#0F766E' },
+      { labelHe: 'התחל תיעוד עכשיו (+תעוד)', labelEn: 'Start Reflection (+Log)', target: 'reflection', reflectionMode: 'quick', accentColor: '#0D9488' },
+      { labelHe: 'כאן ועכשיו + תרגול מותאם', labelEn: 'Here & Now + Smart Score', target: 'progress', accentColor: '#0369A1' },
+      { labelHe: 'אפשרויות שמירה (מקומי / ענן)', labelEn: 'Storage Options', target: 'storage', accentColor: '#B45309' },
     ],
   },
   {
     id: 'GUIDE_STRUCTURE_MAP',
     guideSection: 'philosophy',
-    titleHe: '4 מסלולי השימוש באפליקציה (User Tracks)',
-    titleEn: 'The 4 Guided User Tracks in v2.0',
-    subtitleHe: 'מסלול 1: כאן ועכשיו · מסלול 2: +תעוד דואלי · מסלול 3: יומן ומגמות · מסלול 4: חקירות 6 נושאים',
-    subtitleEn: 'Track 1: Here & Now · Track 2: Dual +Log · Track 3: Journal Trends · Track 4: 6 Literature Inquiries',
+    titleHe: '4 מסלולי השימוש באפליקציה',
+    titleEn: 'The 4 Guided User Tracks',
+    subtitleHe: 'כאן ועכשיו · +תעוד לפי המטריצה · יומן ומגמות · חקר ומאגר ידע',
+    subtitleEn: 'Here & Now · Matrix +Log · Movement Journal · Inquiry & Knowledge Base',
     explanationHe:
-      '• מסלול 1 (כאן ועכשיו): צ׳ק-אין רגשי-תחושתי שמציג מיד כרטיס תרגול מותאם לטון הגוף (Tone-Matched Score).\n• מסלול 2 (+תעוד דואלי): מצב מהיר (5 מחווני Flow מילוליים ב־3 דק׳) או מחקר עומק (סריקת 150 פרמטרים + הצעה לתיקון מידי).\n• מסלול 3 (יומן ו-3 טבעות): מכ״ם 5 טבעות חוזר אוטומטית + חישוב 3 פרמטרים חוזרים ב־30 הימים האחרונים.\n• מסלול 4 (חקירות ו-Flashcards): 6 דיאלוגים מבוססי מחקר (פקסטון, BMC, דימוק, דמאסיו/גאלזה, קיו/בליי/זוהר ר., ארנדט).',
+      '• מסלול 1 (כאן ועכשיו): צ׳ק-אין תחושתי קצר המציע תרגול מודרך (Score) המותאם למצב הגוף ברגע זה.\n• מסלול 2 (+תעוד): התבוננות שקטה בציר אחד בכל פעם מתוך 4 צירי המטריצה ו-120 המושגים (היכרות · מתקדם · חקר), הזזת מחוון עדין לכל פרמטר וכתיבת הערות ותובנת מפתח.\n• מסלול 3 (יומן תנועה): מפת 4 הצירים (Under ↔ Flow ↔ Over), היסטוריית מפגשים וזיהוי פרמטרים חוזרים ב־30 הימים האחרונים.\n• מסלול 4 (חקר): גישה ישירה לחקר המטריצה ולמאגר הידע, לצד כרטיסיות לימוד ודיאלוגים מבוססי מחקר.',
     explanationEn:
-      '• Track 1 (Here & Now): somatic check-in that recommends and launches a Tone-Matched Guided Score directly.\n• Track 2 (Dual +Log): Quick 3-min mode (5 tri-polar qualitative sliders) or Deep Research & 1:1 Clinic (150 searchable parameters).\n• Track 3 (Journal & 3-Ring Radar): Pentagon Flow radar + Top 3 Recurring Parameters from the past 30 days.\n• Track 4 (6 Updated Inquiries): Literature-grounded AI dialogues and flip cards across Paxton, BMC, Dimock, Gallese/Damasio, Keogh/Bly/Zohar R., and Arendt.',
+      '• Track 1 (Here & Now): quick somatic check-in that recommends a Tone-Matched Guided Score.\n• Track 2 (+Log): calm focus on one axis at a time across the 4 Matrix axes & 120 concepts (Intro · Advanced · Research), per-concept sliders, and session notes.\n• Track 3 (Movement Journal): 4-Axis Presence Map, session history, and Top Recurring Parameters over the past 30 days.\n• Track 4 (Inquiries): direct access to the Matrix Explorer and Knowledge Base alongside research-grounded study dialogues.',
     ratingLevels: [],
     practicalTipsHe: [
-      'במחקר עומק, תיוג של פרמטר כ-Under או Over מקפיץ שאלה מנחה וכפתור הפעלה ישיר לתרגול המתאים.',
+      'בשלב "פרטי מפגש ותובנות" בתוך +תעוד תראה את שמות הצירים והפרמטרים שסימנת ותוכל ללחוץ עליהם כדי לשלב אותם מיד בהערות.',
     ],
     practicalTipsEn: [
-      'In Deep Research, tagging any parameter as Under or Over reveals its reflection question and instant corrective Score launcher.',
+      'In Session Details & Insights inside +Log, your touched Matrix axes and concepts appear as clickable chips you can insert directly into your notes.',
     ],
     quickActions: [
-      { labelHe: 'יומן התנועה ומגמות 30 יום', labelEn: 'Journal & 30-Day Trends', target: 'records', accentColor: '#1D4ED8' },
-      { labelHe: 'פתח 6 חקירות עומק', labelEn: 'Open 6 v2.0 Inquiries', target: 'inquiries', accentColor: '#6D28D9' },
+      { labelHe: 'יומן התנועה ומגמות 30 יום', labelEn: 'Journal & 30-Day Trends', target: 'records', accentColor: '#0369A1' },
+      { labelHe: 'פתח מרחב חקר ומאגר ידע', labelEn: 'Open Inquiries & Knowledge Base', target: 'inquiries', accentColor: '#0F766E' },
     ],
   },
 
@@ -1247,75 +1246,75 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
   {
     id: 'AXIS_MECHANICS',
     guideSection: 'axes_matrix',
-    titleHe: 'המכניקה והפיזיקה (Advanced Mechanics & Physics · 30 מושגים)',
+    titleHe: 'המכניקה והפיזיקה (30 מושגים)',
     titleEn: 'Advanced Mechanics & Physics (30 Concepts)',
     subtitleHe: 'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן',
     subtitleEn: 'Physical forces, skeletal biomechanics, and embodied intelligence (Intro 1–3 · Advanced 4–8 · Research 9–30)',
     axisType: 'mechanics',
     explanationHe:
-      'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). באיזון Flow: משקל רספונסיבי, נקודת מגע מתגלגלת, השתרשות (Earth Body), שחרור משקל (Yielding) ויישור שלדי; ב־Under: החזקה עצמית וניתוק מהקרקע; ב־Over: קריסה והפלת משקל פתאומית.',
+      'מנתח את ההיענות לכוחות הפיזיקליים, לביו-מכניקה השלדית ולבינה הגופנית של הרקדן (30 מושגים: היכרות 1–3, מתקדם 4–8, חקר 9–30).\n• היכרות: העברת משקל (Weight Sharing), נקודת מגע מתגלגלת (Rolling Point of Contact), השתרשות (Earth Body).\n• מתקדם: שחרור משקל (Yielding), יישור שלדי, כוחות דחיסה וגזירה, ספירלה ומומנטום, מרכז כובד ורצפה כפרטנר.\n• חקר: 22 מושגי עומק בביו-מכניקה, הריקוד הקטן, גלגול בטוח, משקל נגדי וטנסגריטי.',
     explanationEn:
-      'Examines how mass interacts with gravity and partner structure across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30). In Flow, skeletal alignment and rolling contact carry weight smoothly; Under shows defensive holding; Over shows abrupt dumping or forceful pushing.',
+      'Examines physical forces, skeletal biomechanics, and embodied intelligence across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Weight Sharing, Rolling Point of Contact, Earth Body.\n• Advanced: Yielding, Skeletal Alignment, Compression & Shear, Spiral Momentum, Floor as Partner.\n• Research: 22 deeper biomechanical concepts including Small Dance, Counterbalance, and Tensegrity.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: החזקה עצמית וניתוק', labelEn: 'Under-Response: Self-Holding & Bracing', descriptionHe: 'החזקה עצמית, פרטנר "קל" מדי, נקודה סטטית והסתמכות על כוח שרירי מתיש.', descriptionEn: 'Holding own weight tightly, static contact point, and muscular resistance.', color: '#D97706' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: החזקה עצמית וניתוק', labelEn: 'Under-Response: Self-Holding & Bracing', descriptionHe: 'החזקה עצמית, פרטנר "קל" מדי, נקודה סטטית והסתמכות על כוח שרירי מתיש.', descriptionEn: 'Holding own weight tightly, static contact point, and muscular resistance.', color: '#B45309' },
       { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'משקל רספונסיבי, נקודת מגע מתגלגלת ונושמת, השתרשות והעברת עומסים דרך העצמות.', descriptionEn: 'Responsive weight sharing, rolling contact point, and skeletal load transfer.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: קריסה ודחיפה כוחנית', labelEn: 'Over-Response: Collapse & Forceful Push', descriptionHe: 'קריסה והפלת משקל פתאומית, "דבק" המונע גלגול נזיל ודחיפה חודרנית.', descriptionEn: 'Sudden weight dumping, sticky pressure blocking rolling, and forceful pushing.', color: '#F36523' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: קריסה ודחיפה כוחנית', labelEn: 'Over-Response: Collapse & Forceful Push', descriptionHe: 'קריסה והפלת משקל פתאומית, "דבק" המונע גלגול נזיל ודחיפה חודרנית.', descriptionEn: 'Sudden weight dumping, sticky pressure blocking rolling, and forceful pushing.', color: '#BE123C' },
     ],
     practicalTipsHe: [
-      'התחילו ב-3 מושגי ההיכרות (העברת משקל, נקודת מגע, השתרשות) והעמיקו למתקדם ולחקר.',
+      'התחילו ב-3 מושגי ההיכרות (העברת משקל, נקודת מגע מתגלגלת, השתרשות) והמשיכו למתקדם ולחקר לפי הסקרנות.',
     ],
     practicalTipsEn: [
-      'Begin with the 3 Intro concepts (Weight Sharing, Rolling Point, Earth Body) and expand into Research tier.',
+      'Begin with the 3 Intro concepts (Weight Sharing, Rolling Point, Earth Body) and open Advanced or Research as curiosity grows.',
     ],
     quickActions: [
       { labelHe: 'פתח טיימר הריקוד הקטן', labelEn: 'Launch Small Dance', target: 'score', scoreId: 'small_dance', accentColor: '#0F766E' },
-      { labelHe: 'פתח 30 מושגי מכניקה ב־+תעוד', labelEn: 'Open Mechanics Matrix (30)', target: 'reflection', reflectionMode: 'deep', accentColor: '#F36523' },
+      { labelHe: 'תעד בציר המכניקה והפיזיקה', labelEn: 'Log Mechanics & Physics', target: 'reflection', reflectionMode: 'deep', accentColor: '#0F766E' },
     ],
   },
   {
     id: 'AXIS_PERCEPTION',
     guideSection: 'axes_matrix',
-    titleHe: 'המגע, התכווננות ותפיסה (Touch, Attunement & Perception · 30 מושגים)',
+    titleHe: 'המגע, התכווננות ותפיסה (30 מושגים)',
     titleEn: 'Touch, Attunement & Perception (30 Concepts)',
     subtitleHe: 'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי',
     subtitleEn: 'Internal techniques, attention networks, and touch as an experiential and cognitive channel',
     axisType: 'perception',
     explanationHe:
-      'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל את העור כאיבר חישה, עקיבה והובלה (Pacing & Lead), נוכחות ברגע, קשב טקטילי, כוונון פנימי, הפיכות המגע ואמפתיה קינסטטית.',
+      'עוסק בטכניקות הפנימיות, ברשתות הקשב ובמגע כערוץ חווייתי וקוגניטיבי (30 מושגים: היכרות 1–3, מתקדם 4–8, חקר 9–30).\n• היכרות: העור כאיבר חישה, עקיבה והובלה (Pacing & Lead), נוכחות ברגע (Presence).\n• מתקדם: קשב טקטילי, כוונון פנימי (Tuning In), הפיכות המגע, אמפתיה קינסטטית וראייה היקפית (Soft Focus).\n• חקר: 22 מושגי עומק בתפיסה חישתית, הקשבה נוזלית, טונוס דיאלוגי והישות השלישית.',
     explanationEn:
-      'Maps sensory and perceptual attunement across 30 tiered concepts: Skin Sensing, Pacing & Lead, Presence, Tactile Attention, Tuning In, Reversibility of Touch, and Kinesthetic Empathy.',
+      'Maps internal techniques, attention networks, and touch as an experiential channel across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Skin as a Sensing Organ, Pacing & Leading, Presence.\n• Advanced: Tactile Attention, Tuning In, Reversibility of Touch, Kinesthetic Empathy, Soft Focus.\n• Research: 22 deeper perceptual concepts including fluid listening and the Third Entity.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: מעטפת אטומה ופסיביות', labelEn: 'Under-Response: Closed Barrier & Passivity', descriptionHe: 'העור כמעטפת אטומה, פסיביות ללא הצעת כיוון וקשב מפוזר או נודד.', descriptionEn: 'Skin as closed barrier, passive waiting without direction, and scattered focus.', color: '#D97706' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: מעטפת אטומה ופסיביות', labelEn: 'Under-Response: Closed Barrier & Passivity', descriptionHe: 'העור כמעטפת אטומה, פסיביות ללא הצעת כיוון וקשב מפוזר או נודד.', descriptionEn: 'Skin as closed barrier, passive waiting without direction, and scattered focus.', color: '#B45309' },
       { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'עור רגיש הקורא את הפרטנר והרצפה, חילופין נזילים של הובלה ועקיבה ועיגון ב"כאן ועכשיו".', descriptionEn: 'Sensitive skin reading partner and floor, fluid pacing & leading, and somatic presence.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: הובלה רודנית והצפה', labelEn: 'Over-Response: Rigid Leading & Flooding', descriptionHe: 'הובלה רודנית ונוקשה, קשב חודרני ומציף ("סינוור") וטשטוש גבולות רגשי.', descriptionEn: 'Domineering rigid lead, intrusive attention, and emotional enmeshment.', color: '#2A82C5' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: הובלה רודנית והצפה', labelEn: 'Over-Response: Rigid Leading & Flooding', descriptionHe: 'הובלה רודנית ונוקשה, קשב חודרני ומציף ("סינוור") וטשטוש גבולות רגשי.', descriptionEn: 'Domineering rigid lead, intrusive attention, and emotional enmeshment.', color: '#0369A1' },
     ],
     practicalTipsHe: [
-      'בצעו 4 דקות של כוונון סנסורי (Pre-Flight Checklist) לפני כניסה לריקוד.',
+      'בצעו 4 דקות של כוונון סנסורי לפני כניסה לריקוד כדי להעביר את הקשב אל העור ואל הראייה ההיקפית.',
     ],
     practicalTipsEn: [
-      'Run the 4-minute Sensory Tuning checklist before entering the dance.',
+      'Run the 4-minute Sensory Tuning checklist before entering the dance to shift attention into skin and soft focus.',
     ],
     quickActions: [
-      { labelHe: 'הפעל כוונון סנסורי 4 דק׳', labelEn: 'Launch 4-Min Tuning', target: 'score', scoreId: 'sensory_tuning', accentColor: '#2A82C5' },
-      { labelHe: 'הפעל מרפאת מחקר 1:1 (20 דק׳)', labelEn: 'Launch 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#6D28D9' },
+      { labelHe: 'הפעל כוונון סנסורי 4 דק׳', labelEn: 'Launch 4-Min Tuning', target: 'score', scoreId: 'sensory_tuning', accentColor: '#0369A1' },
+      { labelHe: 'תעד בציר המגע והתפיסה', labelEn: 'Log Touch & Perception', target: 'reflection', reflectionMode: 'deep', accentColor: '#0369A1' },
     ],
   },
   {
     id: 'AXIS_BEHAVIOR',
     guideSection: 'axes_matrix',
-    titleHe: 'הזמן, התפתחות ולמידה (Time, Evolution & Behavioral Learning · 30 מושגים)',
+    titleHe: 'הזמן, התפתחות ולמידה (30 מושגים)',
     titleEn: 'Time, Evolution & Behavioral Learning (30 Concepts)',
     subtitleHe: 'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים',
     subtitleEn: 'Pedagogical structure, autonomous learning (Heutagogy), and lifecycle evolution',
     axisType: 'behavior',
     explanationHe:
-      'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל גישוש והזמנה, אמנות ההמתנה, פרידה וסגירה (Decelerando), שאלת מחקר גופנית, זמן גוף מול שעון, "טבעות בעץ" ודיאגנוזה אישית.',
+      'מנתח את מבנה התהליך הפדגוגי, למידה אוטונומית (Heutagogy) והתפתחות במעגל החיים (30 מושגים: היכרות 1–3, מתקדם 4–8, חקר 9–30).\n• היכרות: גישוש והזמנה (Invitation), אמנות ההמתנה, פרידה וסגירה (Decelerando).\n• מתקדם: שאלת מחקר גופנית, זמן גוף מול זמן שעון, למידה עצמאית, הפסקה כאינטגרציה והשתהות.\n• חקר: 22 מושגי עומק בהתפתחות ארוכת-טווח, "טבעות בעץ", ארכיטיפים של למידה ודיאגנוזה אישית.',
     explanationEn:
-      'Examines pedagogical flow and behavioral learning across 30 tiered concepts: Invitation, The Art of Waiting, Decelerando, Physical Inquiry, Body Time, Heutagogy, and Lifecycle Rings in the Tree.',
+      'Examines pedagogical flow, autonomous learning (Heutagogy), and lifecycle growth across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Invitation, The Art of Waiting, Decelerando.\n• Advanced: Physical Inquiry, Body Time vs. Clock Time, Autonomous Learning, Integration Pauses.\n• Research: 22 longitudinal growth concepts including Rings in the Tree and Personal Diagnosis.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: פסיביות ושחזור הרגלים', labelEn: 'Under-Response: Passivity & Habitual Autopilot', descriptionHe: 'המתנה פסיבית ללא סימון כוונה, ניתוק פתאומי ושחזור אוטומטי של הרגלים ישנים.', descriptionEn: 'Passive waiting without signaling intention, abrupt exits, and repeating old habits.', color: '#D97706' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: פסיביות ושחזור הרגלים', labelEn: 'Under-Response: Passivity & Habitual Autopilot', descriptionHe: 'המתנה פסיבית ללא סימון כוונה, ניתוק פתאומי ושחזור אוטומטי של הרגלים ישנים.', descriptionEn: 'Passive waiting without signaling intention, abrupt exits, and repeating old habits.', color: '#B45309' },
       { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'הצעות תנועה עדינות המאפשרות בחירה, ערנות מלאה בתוך השקט, שאלת מחקר ואינטגרציה.', descriptionEn: 'Gentle invitations allowing choice, alert stillness, focused physical inquiry, and integration.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: דחיפות וניתוח-יתר', labelEn: 'Over-Response: Urgency & Over-Analysis', descriptionHe: 'פלישה כוחנית, פחד מרגעי שקט, קושי להיפרד וניתוח-יתר המשתק ספונטניות.', descriptionEn: 'Forceful intrusion, fear of stillness, difficulty parting, and paralyzing over-analysis.', color: '#4F46E5' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: דחיפות וניתוח-יתר', labelEn: 'Over-Response: Urgency & Over-Analysis', descriptionHe: 'פלישה כוחנית, פחד מרגעי שקט, קושי להיפרד וניתוח-יתר המשתק ספונטניות.', descriptionEn: 'Forceful intrusion, fear of stillness, difficulty parting, and paralyzing over-analysis.', color: '#BE123C' },
     ],
     practicalTipsHe: [
       'נהלו את המפגש במודל התלת-שלבי: כוונה וגבולות (5 דק׳), חקירה גופנית (10 דק׳), ורפלקציה ואינטגרציה (5 דק׳).',
@@ -1324,26 +1323,26 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Structure practice with the 3-Phase Model: Intention & Boundaries (5m), Embodied Inquiry (10m), Integration (5m).',
     ],
     quickActions: [
-      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#4F46E5' },
-      { labelHe: 'פתח 30 מושגי זמן ולמידה', labelEn: 'Open Time & Learning Matrix (30)', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
+      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#B45309' },
+      { labelHe: 'תעד בציר הזמן והלמידה', labelEn: 'Log Time & Learning', target: 'reflection', reflectionMode: 'deep', accentColor: '#B45309' },
     ],
   },
   {
     id: 'AXIS_ETHICS',
     guideSection: 'axes_matrix',
-    titleHe: 'האתיקה, גבולות, רגש ומבני כוח (Ethics, Boundaries, Emotion & Power · 30 מושגים)',
+    titleHe: 'האתיקה, גבולות, רגש ומבני כוח (30 מושגים)',
     titleEn: 'Ethics, Boundaries, Emotion & Power Dynamics (30 Concepts)',
     subtitleHe: 'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים',
     subtitleEn: 'Trust building, harm prevention, power dynamics, emotion, and community ethics',
     axisType: 'ethics',
     explanationHe:
-      'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים (30 מושגים מדורגים: היכרות 1–3, מתקדם 4–8, חקר 9–30). כולל אחריות עצמית (החוק הראשון), היכולת לומר "לא" ו"כן" שלם, הסכמה מפורשת ומתחדשת, תיקון וסליחה ("רגע, סליחה, שלום"), מטאפורת הדלת ונטרול פערי כוח.',
+      'עוסק בבניית אמון, מניעת פגיעה, ניווט פערי סמכות וממדים רגשיים, פוליטיים וקהילתיים (30 מושגים: היכרות 1–3, מתקדם 4–8, חקר 9–30).\n• היכרות: אחריות עצמית (החוק הראשון), היכולת לומר "לא", אמירת "כן" שלם.\n• מתקדם: הסכמה מפורשת ומתחדשת, תיקון וסליחה ("רגע, סליחה, שלום"), מטאפורת הדלת, בהירות גבול והקשבה רגשית.\n• חקר: 22 מושגי עומק בנטרול פערי כוח, אתיקה קהילתית, פגיעות מודעת ופוליטיקה של מגע.',
     explanationEn:
-      'Brings ethics, boundaries, emotion, and power dynamics into somatic practice across 30 tiered concepts: First Rule of CI, The Power of No, Wholehearted Yes, Explicit & Continuous Consent, Rupture & Repair (Rega, Slicha, Shalom), The Internal Latch, and Acting in Concert.',
+      'Brings ethics, boundaries, emotion, and power dynamics into somatic practice across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: First Rule of CI, The Power of No, Wholehearted Yes.\n• Advanced: Explicit & Continuous Consent, Rupture & Repair (Rega, Slicha, Shalom), The Internal Latch, Boundary Clarity.\n• Research: 22 deeper ethical concepts including power asymmetries and community stewardship.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: ויתור על גבול וריצוי', labelEn: 'Under-Response: Boundary Surrender & Appeasement', descriptionHe: 'ויתור על הגבול האישי, קושי לומר "לא", "כן" מזויף מתוך ריצוי או עטיית שריון הגנתי.', descriptionEn: 'Giving up personal boundaries, fear of saying "No", appeasement, or defensive armoring.', color: '#D97706' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: ויתור על גבול וריצוי', labelEn: 'Under-Response: Boundary Surrender & Appeasement', descriptionHe: 'ויתור על הגבול האישי, קושי לומר "לא", "כן" מזויף מתוך ריצוי או עטיית שריון הגנתי.', descriptionEn: 'Giving up personal boundaries, fear of saying "No", appeasement, or defensive armoring.', color: '#B45309' },
       { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'אחריות עצמית מלאה, אמירת "לא" שקטה ובוטחת המזינה "כן" שלם, הסכמה מתחדשת וחמלה.', descriptionEn: 'Full self-responsibility, calm "No" nurturing wholehearted "Yes", continuous consent, and repair.', color: '#0F766E' },
-      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: נוקשות, משטור ופטרונות', labelEn: 'Over-Response: Policing, Rigidity & Paternalism', descriptionHe: 'שימוש ב"לא" ככלי תוקפני, אפוטרופסות פטרונית, אווירת פיקוח או פרימת גבולות מציפה.', descriptionEn: 'Aggressive boundary weaponization, paternalistic control, or overwhelming boundary dissolution.', color: '#DC2626' },
+      { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: נוקשות, משטור ופטרונות', labelEn: 'Over-Response: Policing, Rigidity & Paternalism', descriptionHe: 'שימוש ב"לא" ככלי תוקפני, אפוטרופסות פטרונית, אווירת פיקוח או פרימת גבולות מציפה.', descriptionEn: 'Aggressive boundary weaponization, paternalistic control, or overwhelming boundary dissolution.', color: '#BE123C' },
     ],
     practicalTipsHe: [
       'זכרו את מטאפורת הדלת: הידית ממוקמת תמיד בצד הפנימי של הגוף, ותרגול "רגע, סליחה, שלום" מחזיר ביטחון.',
@@ -1352,8 +1351,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Remember the Internal Latch: the door handle is always on the inside, and "Rega, Slicha, Shalom" restores safety.',
     ],
     quickActions: [
-      { labelHe: 'סימולטור שני הנהרות', labelEn: 'Two Rivers Simulator', target: 'score', scoreId: 'two_rivers', accentColor: '#D97706' },
-      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#F36523' },
+      { labelHe: 'סימולטור שני הנהרות', labelEn: 'Two Rivers Simulator', target: 'score', scoreId: 'two_rivers', accentColor: '#BE123C' },
+      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#B45309' },
     ],
   },
 
@@ -1391,7 +1390,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['שימושי במיוחד כשהגענו לג׳אם ישר מיום עבודה מנטלי.'],
     practicalTipsEn: ['Ideal when arriving straight from analytical desk work onto mats.'],
     quickActions: [
-      { labelHe: 'הפעל כוונון 4 דקות', labelEn: 'Launch Sensory Tuning', target: 'score', scoreId: 'sensory_tuning', accentColor: '#2A82C5' },
+      { labelHe: 'הפעל כוונון 4 דקות', labelEn: 'Launch Sensory Tuning', target: 'score', scoreId: 'sensory_tuning', accentColor: '#0369A1' },
     ],
   },
   {
@@ -1409,7 +1408,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['לחץ על שלושת הכרטיסים האינטראקטיביים בתוך הטיימר לתרגול מהיר בזוגות.'],
     practicalTipsEn: ['Tap through the 3 interactive arm cards inside the modal while practicing in pairs.'],
     quickActions: [
-      { labelHe: 'פתח סימולטור שני הנהרות', labelEn: 'Launch Two Rivers Trainer', target: 'score', scoreId: 'two_rivers', accentColor: '#D97706' },
+      { labelHe: 'פתח סימולטור שני הנהרות', labelEn: 'Launch Two Rivers Trainer', target: 'score', scoreId: 'two_rivers', accentColor: '#BE123C' },
     ],
   },
   {
@@ -1427,7 +1426,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['תעד בסיום איזה שלב מקילוף התפוז ליווה את המפגש בתוך +תעוד.'],
     practicalTipsEn: ['Log which Keluf pulse colored your duet inside +Log afterward.'],
     quickActions: [
-      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#F36523' },
+      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#B45309' },
     ],
   },
   {
@@ -1445,7 +1444,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['שנה טון בכאן ועכשיו וצפה בהנחיה המדויקת בטיימר משתנה עבורך מיד.'],
     practicalTipsEn: ['Change your Here & Now tone and watch this score re-adapt immediately.'],
     quickActions: [
-      { labelHe: 'הפעל LMA לפי הטון שלי', labelEn: 'Launch Tone-Matched LMA', target: 'score', scoreId: 'lma_resiliency', accentColor: '#4F46E5' },
+      { labelHe: 'הפעל LMA לפי הטון שלי', labelEn: 'Launch Tone-Matched LMA', target: 'score', scoreId: 'lma_resiliency', accentColor: '#0369A1' },
       { labelHe: 'החלף טון בכאן ועכשיו', labelEn: 'Switch Tone in Here & Now', target: 'progress', accentColor: '#0F766E' },
     ],
   },
@@ -1457,15 +1456,15 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     subtitleHe: '5 דק׳ שאלה וחוזה → 10 דק׳ חקירה → 5 דק׳ עצירה ואינטגרציה',
     subtitleEn: '5m Contract → 10m Guided Inquiry → 5m Stop & Integration',
     explanationHe:
-      'טיימר אוטומטי מלא למחקר 1:1 עם צליל פעמון רך במעבר בין שלבים וחיבור ישיר למטריצת 150 הפרמטרים ב־+תעוד.',
+      'טיימר אוטומטי מלא למחקר 1:1 עם צליל פעמון רך במעבר בין שלבים וחיבור ישיר למטריצת 120 המושגים ב־+תעוד.',
     explanationEn:
-      'Automated 20-minute duet laboratory with gentle bells between chapters and direct handoff to 150-parameter Deep Research logging.',
+      'Automated 20-minute duet laboratory with gentle bells between chapters and direct handoff to the 120-concept Matrix in +Log.',
     ratingLevels: [],
     practicalTipsHe: ['הניחו את המכשיר בצד המזרן והיעזרו בפעמונים לסימון המעבר לשלב האינטגרציה.'],
     practicalTipsEn: ['Set the screen softly at mat edge and let chimes guide phase shifts hands-free.'],
     quickActions: [
-      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#6D28D9' },
-      { labelHe: 'תעד ממצאים באבחון עומק', labelEn: 'Log Deep Research', target: 'reflection', reflectionMode: 'deep', accentColor: '#4F46E5' },
+      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#B45309' },
+      { labelHe: 'תעד ממצאים ב־+תעוד', labelEn: 'Log Findings in +Log', target: 'reflection', reflectionMode: 'deep', accentColor: '#0F766E' },
     ],
   },
 
@@ -1473,25 +1472,142 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
   {
     id: 'GUIDE_MANAGER_WORKFLOW',
     guideSection: 'manager',
-    titleHe: 'סטודיו מנהל v2.0 — כותרות, תרגולים ומטריצה',
-    titleEn: 'Manager Studio v2.0 — CMS, Scores & Matrix Notes',
-    subtitleHe: 'ניהול כותרות, חיבור Score לכרטיסיות תרגול, הדגשת פרמטרים ומשוב קהילתי',
-    subtitleEn: 'Manage titles, link Scores to Practice Cards, highlight Matrix parameters & reply to feedback',
+    titleHe: 'סטודיו מנהל — כותרות, תרגולים ומטריצת 120 המושגים',
+    titleEn: 'Manager Studio — CMS, Scores & 120-Concept Matrix',
+    subtitleHe: 'ניהול כותרות, חיבור Score לכרטיסיות תרגול, הדגשת מושגים ומשוב קהילתי',
+    subtitleEn: 'Manage titles, link Scores to Practice Cards, highlight Matrix concepts & reply to feedback',
     explanationHe:
-      'בסטודיו מנהל החדש ניתן לשייך כל כרטיסיית תרגול לאחד מ־5 הצירים החדשים ולקשר לה תרגול אינטראקטיבי מתוך 6 ה־Scores, לייבא טקסטים מ־Google Docs / NotebookLM עם AI, לצפות במשובי משתמשים ולסמן פרמטרים מומלצים במטריצת 150 הפרמטרים.',
+      'בסטודיו המנהל ניתן לשייך כל כרטיסיית תרגול לאחד מ־4 צירי המטריצה ולקשר לה תרגול אינטראקטיבי מתוך 6 ה־Scores, לייבא חומרי לימוד, לצפות במשובי משתמשים ולהצמיד הערות הנחיה למושגים מתוך 120 מושגי המטריצה.',
     explanationEn:
-      'In Manager Studio v2.0, assign Practice Cards to the 5 canonical axes, link any of the 6 Interactive Scores directly, import Google Docs / NotebookLM materials via Gemini, reply to user feedback, and annotate Matrix parameters.',
+      'In Manager Studio, assign Practice Cards to any of the 4 canonical Matrix axes, link any of the 6 Interactive Scores directly, import study materials, reply to user feedback, and annotate concepts across the 120-concept Matrix.',
     ratingLevels: [],
     practicalTipsHe: [
-      'בדוק את לשונית "הדגשות במטריצה" בסטודיו כדי להצמיד הערת הנחיה לפרמטרים מסוימים.',
+      'בדוק את לשונית "דגשי מטריצה (120)" בסטודיו כדי להצמיד הערת הנחיה למושגים מסוימים.',
     ],
     practicalTipsEn: [
-      'Use Matrix Highlights in Studio to pin teaching notes onto specific study parameters.',
+      'Use Matrix Highlights (120) in Studio to pin teaching notes onto specific study concepts.',
     ],
     quickActions: [
-      { labelHe: 'עבור לסטודיו מנהל', labelEn: 'Open Manager Studio', target: 'manager', accentColor: '#3730A3' },
-      { labelHe: 'שלח משוב / הצעה', labelEn: 'Send Feedback', target: 'feedback', accentColor: '#F36523' },
-      { labelHe: 'אודות ופרטי פיתוח (Zohar R.)', labelEn: 'About & Developer Contact', target: 'about', accentColor: '#0F766E' },
+      { labelHe: 'עבור לסטודיו מנהל', labelEn: 'Open Manager Studio', target: 'manager', accentColor: '#0F766E' },
+      { labelHe: 'שלח משוב / הצעה', labelEn: 'Send Feedback', target: 'feedback', accentColor: '#B45309' },
+      { labelHe: 'אודות ופרטי פיתוח (Zohar R.)', labelEn: 'About & Developer Contact', target: 'about', accentColor: '#0369A1' },
+    ],
+  },
+  {
+    id: 'GUIDE_TRACKING_TYPES',
+    guideSection: 'philosophy',
+    titleHe: 'מסך +תעוד: ציר אחד בכל פעם, 3 רמות ושלב ההערות',
+    titleEn: '+Log Screen: Single-Axis Focus, 3 Tiers & Session Notes',
+    subtitleHe: 'מיקוד שקט בציר פעיל אחד, רמות היכרות · מתקדם · חקר, ערפול רקע ושילוב פרמטרים בהערות',
+    subtitleEn: 'Calm single-axis focus, Intro · Advanced · Research tiers, background blur & parameter chips in notes',
+    goalHe: 'לאפשר תיעוד סומטי רגוע וממוקד ללא הצפה חזותית — מנגיעה מהירה במושג אחד ועד חקירת עומק של 30 מושגים בציר.',
+    goalEn: 'Enable calm, focused somatic logging without visual overwhelm — from touching a single concept to exploring all 30 concepts in an axis.',
+    mechanismHe: 'בחירת ציר אחד מתוך 4 בצבעי המטריצה · חץ פתיחה מהבהב לרמת "היכרות" כשטרם נפתחה רמה · סליידר Under ↔ Flow ↔ Over לכל פרמטר · ערפול רקע אוטומטי למיקוד.',
+    mechanismEn: 'Single active Matrix-colored axis · blinking Intro arrow cue when all tiers are closed · per-parameter Under ↔ Flow ↔ Over slider · automatic background blur for focus.',
+    explanationHe:
+      'איך בנוי מסך התיעוד המעודכן:\n• ציר אחד בכל פעם: בראש המסך בוחרים אחד מתוך 4 צירי המטריצה (ללא מספור, בצבע המדויק של הציר מהמטריצה). ניתן לעבור בין הצירים בלחיצה או דרך כפתורי "ציר קודם / ציר הבא".\n• 3 רמות פירוט מופרדות בקו ורווח: בתוך כל ציר מופיעות שלוש רמות שנפתחות בלחיצה על החץ בלבד — היכרות (3 מושגי יסוד), מתקדם (5 מושגים) וחקר (22 מושגים). כשאף רמה אינה פתוחה, חץ הפתיחה של רמת "היכרות" מודגש ומהבהב בעדינות אחת ל־2 שניות כהזמנה להתחיל.\n• מיקוד חזותי וערפול רקע: בעת פתיחת ציר, פרמטר או תיבת פירוט, שאר חלקי המסך מתערפלים בעדינות כדי לאפשר קשב מלא.\n• שלב "פרטי מפגש ותובנות": מציג את 4 צירי המטריצה לבחירת הציר המרכזי ואת הפרמטרים שסימנת (או מושגי היכרות מוצעים) כתגיות לחיצות — לחיצה על כל פרמטר משלבת את שמו ישירות בתוך הערות הרפלקציה.',
+    explanationEn:
+      'How the updated +Log screen works:\n• One Axis at a Time: Select any of the 4 Matrix-colored axes at the top. Move between axes directly or with Prev/Next buttons.\n• 3 Progressive Tiers: Inside each axis, three clearly separated tiers open via a clean arrow button — Intro (3 concepts), Advanced (5 concepts), and Research (22 concepts). When no tier is open, the Intro arrow gently pulses every 2 seconds as an invitation to begin.\n• Visual Focus & Background Blur: Opening an axis, parameter detail, or section softly blurs surrounding elements so you can focus.\n• Session Details & Insights Step: Displays the 4 Matrix axes and clickable chips for your touched parameters (or suggested Intro concepts) — tap any parameter chip to insert it directly into your reflection notes.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'אפשר להסתפק בציר אחד ובמושג אחד מרמת "היכרות" — איכות ההתבוננות חשובה יותר מכמות הסעיפים.',
+      'כפתור "מפת 4 הצירים" בראש מסך התיעוד פותח תצוגה חיה של האיזון שלך בסשן הנוכחי.',
+    ],
+    practicalTipsEn: [
+      'Touching a single axis and one Intro concept is enough — quality of attention matters more than quantity.',
+      'The "4-Axes Map" button at the top of +Log toggles a live radar view of your current session balance.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח מסך +תעוד עכשיו', labelEn: 'Open +Log Now', target: 'reflection', reflectionMode: 'quick', accentColor: '#0F766E' },
+    ],
+  },
+  {
+    id: 'GUIDE_RECORDS_MODES',
+    guideSection: 'philosophy',
+    titleHe: 'יומן התנועה: היסטוריה, 4 תצוגות ומגמות 30 יום',
+    titleEn: 'Movement Journal: History, 4 Views & 30-Day Trends',
+    subtitleHe: 'עיון ברפלקציות שמורות, סינון לפי 4 צירי המטריצה וזיהוי 3 פרמטרים חוזרים',
+    subtitleEn: 'Browse saved reflections, filter by the 4 Matrix axes, and track top 3 recurring parameters',
+    explanationHe:
+      'יומן התנועה מרכז את כל הרפלקציות ששמרת ומאפשר להתבונן בהתפתחות שלך לאורך זמן:\n• 4 מצבי תצוגה: כרטיסיות, ציר זמן, חלוקה לפי ציר מרכזי או טבלה קומפקטית.\n• חיפוש וסינון: חיפוש חופשי לפי כותרת, שם שותף/ה או מסגרת ג׳אם, וסינון לפי 4 צירי המטריצה.\n• 3 מגמות חוזרות ב־30 הימים האחרונים: זיהוי אוטומטי של שלושת המושגים מהמטריצה שסימנת בתדירות הגבוהה ביותר, יחד עם כפתור ישיר להפעלת תרגול Score מאזן.',
+    explanationEn:
+      'The Movement Journal gathers all your saved reflections so you can observe longitudinal patterns:\n• 4 View Modes: Cards, Timeline, Pillars by primary Matrix axis, or Compact list.\n• Search & Filter: Search by title, partner, or jam, and filter across the 4 Matrix axes.\n• Top 3 Recurring Trends (30 Days): Automatically highlights the 3 Matrix concepts you logged most often, paired with a balancing Guided Score launcher.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'לחץ על אייקון ה-i ליד כל רשומה ביומן כדי לראות תקציר מהיר ותובנת מפתח בבועת הסבר מותאמת לנייד ולמחשב.',
+    ],
+    practicalTipsEn: [
+      'Tap the i icon next to any journal entry to view a quick summary and key takeaway bubble.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח את יומן התנועה', labelEn: 'Open Movement Journal', target: 'records', accentColor: '#0369A1' },
+    ],
+  },
+  {
+    id: 'GUIDE_INQUIRIES_MODES',
+    guideSection: 'philosophy',
+    titleHe: 'מסך חקר: מאגר ידע, מטריצה סומטית ו־4 אופני לימוד',
+    titleEn: 'Inquiries Screen: Knowledge Base, Somatic Matrix & 4 Study Modes',
+    subtitleHe: 'קישורים ישירים למאגר הידע ולמטריצה הסומטית לצד שיחה חיה, שאלות, תובנות וכרטיסיות',
+    subtitleEn: 'Direct links to Knowledge Base and Somatic Matrix alongside Chat, Q&A, Insights & Flashcards',
+    explanationHe:
+      'מסך החקר מחבר בין העמקה עיונית לחקירה גופנית חיה:\n• חיבור לאפליקציות חקר וארכיון משלימות: בראש המסך מופיעים שני כפתורים ישירים — "מאגר ידע" (ספריית מחקר, מקורות ותכנים להעמקת הידע בקונטקט אימפרוביזציה) ו"מטריצה סומטית" (כלי מיפוי וחקירה מובנה של 4 הצירים ו־120 מושגי התנועה לאורך מנעד Under ↔ Flow ↔ Over).\n• 4 אופני לימוד בכל נושא חקר: שיחה חיה עם המדריך הסומטי, שאלות ותשובות, תובנות ליבה וכרטיסייה מתהפכת.',
+    explanationEn:
+      'The Inquiries screen bridges theoretical study and embodied exploration:\n• Connected Research & Archive Apps: Direct buttons at the top open the "Knowledge Base" (study library and references) and the "Somatic Matrix" (structured 4-axis, 120-concept mapping tool across Under ↔ Flow ↔ Over).\n• 4 Study Modes per Inquiry: Live Chat, Q&A accordion, Core Insights, and interactive Flashcards.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'השתמש בכפתורי "מאגר ידע" ו"מטריצה סומטית" בראש מסך החקר כדי להעמיק במושג שעלה לך בזמן התיעוד.',
+    ],
+    practicalTipsEn: [
+      'Use the "Knowledge Base" and "Somatic Matrix" buttons at the top of Inquiries to dive deeper into any concept from your reflection.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח מסך חקר', labelEn: 'Open Inquiries', target: 'inquiries', accentColor: '#B45309' },
+    ],
+  },
+  {
+    id: 'GUIDE_PROGRESS_RADAR',
+    guideSection: 'philosophy',
+    titleHe: 'כאן ועכשיו: טון נוכחות, תרגול מותאם ומפת 4 הצירים',
+    titleEn: 'Here & Now: Presence Tone, Matched Score & 4-Axis Map',
+    subtitleHe: 'בחירת הטון הגופני ברגע זה, הפעלת Score מותאם, כרטיסיות סקרנות ומפת הנוכחות',
+    subtitleEn: 'Choose your current somatic tone, launch a matched Score, explore curiosity cards & view the 4-Axis Map',
+    explanationHe:
+      'מסך "כאן ועכשיו" מיועד לעצירה קצרה לפני מפגש תנועה או במהלכו:\n• טון הנוכחות ברגע זה: בחירה מתוך 5 מצבים תחושתיים (שקט ומקורקע, סקרן ופתוח, רך ועדין, חי ואנרגטי, מבקש קרקע) המתאימה מיד תרגול Score מונחה.\n• ספריית 6 תרגולי ה־Scores וכרטיסיות סקרנות: גישה מהירה לטיימרים מודרכים ולשאלות מחקר גופניות שניתן לאמץ ככוונה למפגש הקרוב.\n• מפת הנוכחות (4 צירים) וקצב שבועי: תצוגה חזותית של האיזון המצטבר שלך על פני 4 צירי המטריצה לצד קצב המפגשים השבועי ורגעים שתמכו בך בדרך.',
+    explanationEn:
+      'The Here & Now screen offers a brief check-in before or between dances:\n• Presence Tone: Select from 5 somatic tones to immediately receive a tailored Guided Score recommendation.\n• 6 Guided Scores & Curiosity Cards: Launch interactive timers or adopt a somatic research question as your near-term intention.\n• 4-Axis Presence Map & Weekly Rhythm: View your cumulative balance across the 4 Matrix axes alongside weekly session activity and supportive moments.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'לפני כניסה לג׳אם, בחר טון ב"כאן ועכשיו" והפעל תרגול קצר של 4 דקות או את הריקוד הקטן.',
+    ],
+    practicalTipsEn: [
+      'Before entering a jam, pick your tone in Here & Now and run a 4-minute Sensory Tuning or Small Dance.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח כאן ועכשיו', labelEn: 'Open Here & Now', target: 'progress', accentColor: '#0F766E' },
+    ],
+  },
+  {
+    id: 'GUIDE_PROFILE_INTENTIONS',
+    guideSection: 'philosophy',
+    titleHe: 'פרופיל, כוונות תנועה, שפה ואחסון (מקומי / ענן)',
+    titleEn: 'Profile, Movement Intentions, Language & Storage (Local / Cloud)',
+    subtitleHe: 'העדפות מגע וגבולות, סנכרון ענן או שמירה מקומית בדפדפן וריבוי שפות',
+    subtitleEn: 'Touch & boundary preferences, cloud sync vs. local browser storage, and multilingual support',
+    explanationHe:
+      'במסך הפרופיל וההגדרות ניתן להתאים את האפליקציה לצרכים האישיים שלך:\n• פרטי רקדן והעדפות גבולות: תיעוד אישי של תפקידך במרחב, העדפות תקשורת וגבולות וכוונות התרגול שלך.\n• אחסון מקומי מול סנכרון ענן: ניתן לעבוד במצב מקומי מלא על המכשיר או להתחבר לחשבון לסנכרון הרפלקציות בענן בין מכשירים.\n• שפה ונגישות: החלפה מהירה בין עברית, אנגלית ושפות נוספות מהכפתור בראש האפליקציה או ממסך הפרופיל.',
+    explanationEn:
+      'Customize your personal practice environment in Profile & Settings:\n• Dancer Identity & Boundary Preferences: Record your role, boundary communication preferences, and practice intentions.\n• Local vs. Cloud Storage: Keep reflections locally on your device or sign in to sync across devices in the cloud.\n• Language & Accessibility: Switch languages anytime from the top header badge or Profile settings.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'לחץ על אייקון הענן בראש האפליקציה בכל עת כדי לבדוק או לשנות את מצב השמירה שלך.',
+    ],
+    practicalTipsEn: [
+      'Click the cloud icon in the top header anytime to inspect or switch your storage mode.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח פרופיל והגדרות', labelEn: 'Open Profile & Settings', target: 'profile', accentColor: '#0369A1' },
+      { labelHe: 'הסבר על אחסון מקומי וענן', labelEn: 'Storage Options Explainer', target: 'storage', accentColor: '#0F766E' },
     ],
   },
 ];
@@ -1504,6 +1620,15 @@ const LEGACY_TOPIC_ALIAS: Record<string, SomaticGuideTopicId> = {
   AXIS_GROUNDING: 'AXIS_BEHAVIOR',
   AXIS_EMOTION: 'AXIS_ETHICS',
   AXIS_BOUNDARIES: 'AXIS_ETHICS',
+  GUIDE_PROGRESS_WEEKLY: 'GUIDE_PROGRESS_RADAR',
+  GUIDE_HOME_DASHBOARD: 'GUIDE_APP_OVERVIEW',
+  GUIDE_HOME_RECOMMENDATIONS: 'GUIDE_APP_OVERVIEW',
+  GUIDE_CARDS_SUGGESTIONS: 'GUIDE_PROGRESS_RADAR',
+  PARAM_LIVE_RADAR: 'GUIDE_TRACKING_TYPES',
+  PARAM_TWO_RIVERS: 'SCORE_TWO_RIVERS',
+  PARAM_KELUF: 'SCORE_KELUF',
+  PARAM_CONTACT_POINTS: 'GUIDE_TRACKING_TYPES',
+  PARAM_REFLECTION_NOTES: 'GUIDE_TRACKING_TYPES',
 };
 
 export function getGuideTopicById(id: SomaticGuideTopicId): SomaticGuideTopic {
@@ -1514,8 +1639,8 @@ export function getGuideTopicById(id: SomaticGuideTopicId): SomaticGuideTopic {
 export const DEFAULT_SITE_CONFIG: SiteContentConfig = {
   id: 'main',
   brandName: 'EYE-on-CI',
-  brandTaglineHe: 'מצפן סומטי לקונטקט אימפרוביזציה (4 צירים · 120 מושגים)',
-  brandTaglineEn: 'Somatic Compass for Contact Improvisation (4 Axes · 120 Concepts)',
+  brandTaglineHe: 'מלווה למידה דיגיטלי',
+  brandTaglineEn: 'Digital Learning Companion',
   homeKickerHe: 'כאן ועכשיו ב־EYE-on-CI',
   homeKickerEn: 'EYE-on-CI · Here & Now',
   homeTitleHe: 'מרחב רך להקשבה, תנועה ואימפרוביזציה במגע',

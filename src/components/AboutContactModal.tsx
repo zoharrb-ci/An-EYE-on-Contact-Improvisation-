@@ -69,8 +69,8 @@ export const AboutContactModal: React.FC = () => {
             />
             <div>
               <h2 className="font-display text-lg font-bold text-[#0C0A09]">{aboutTitle}</h2>
-              <p className="text-xs text-[#57534E]">
-                {isHe ? siteConfig.brandTaglineHe : siteConfig.brandTaglineEn || siteConfig.brandTaglineHe}
+              <p className="text-xs font-medium text-[#0F766E]">
+                {tr(siteConfig.brandTaglineHe, siteConfig.brandTaglineEn || siteConfig.brandTaglineHe)}
               </p>
             </div>
           </div>

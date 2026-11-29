@@ -196,16 +196,36 @@ const AppShell: React.FC = () => {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile-Friendly Top Header: Title on one side, compact icon buttons on the other */}
           <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b-2 border-[#D6D3D1] bg-white/95 px-3.5 backdrop-blur-xs sm:h-16 sm:px-6">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <div className="flex shrink-0 items-center lg:hidden">
                 <BrandLogo alt="EYE-on-CI" className="h-7 w-7 object-contain" />
               </div>
-              <span
-                className="font-display truncate text-base font-bold sm:text-lg"
-                style={{ color: activeNav.headingColor }}
-              >
-                {tr(activeNav.labelHe, activeNav.labelEn)}
-              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="font-display truncate text-base font-bold sm:text-lg"
+                    style={{ color: activeNav.headingColor }}
+                  >
+                    {tr(activeNav.labelHe, activeNav.labelEn)}
+                  </span>
+                  <span className="hidden text-xs text-[#D6D3D1] sm:inline" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="hidden truncate text-xs font-medium text-[#57534E] sm:inline">
+                    {tr(
+                      siteConfig.brandTaglineHe,
+                      siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
+                    )}
+                  </span>
+                </div>
+                <div className="truncate text-[10px] font-medium text-[#57534E] sm:hidden">
+                  {siteConfig.brandName} ·{' '}
+                  {tr(
+                    siteConfig.brandTaglineHe,
+                    siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -253,13 +273,13 @@ const AppShell: React.FC = () => {
               <InfoBubbleButton
                 size="md"
                 align="end"
-                title={tr('מצפן סומטי — EYE-on-CI', 'EYE-on-CI — Somatic Compass')}
+                title={tr('EYE-on-CI — מלווה למידה דיגיטלי', 'EYE-on-CI — Digital Learning Companion')}
                 description={tr(
-                  'סביבת רפלקציה ותרגול לקונטקט אימפרוביזציה: 4 צירים סומטיים (Under ↔ Flow ↔ Over), 120 מושגים מדורגים (היכרות, מתקדם, חקר) המקושרים באופן קבוע לקובץ המאסטר במאגר הידע, ו-6 תרגולי Scores מונחים. כל סמל i באפליקציה פותח בועת הסבר לסעיף שלצידו.',
-                  'Somatic reflection & practice environment for Contact Improvisation: 4 axes (Under ↔ Flow ↔ Over), 120 tiered concepts (Intro, Advanced, Research) permanently linked to the Master File in the Knowledge Base, and 6 guided Scores.',
+                  'מלווה למידה דיגיטלי לקונטקט אימפרוביזציה: 4 צירים סומטיים (Under ↔ Flow ↔ Over), 120 מושגים מדורגים (היכרות, מתקדם, חקר) המקושרים למאגר הידע, ו-6 תרגולי Scores מונחים. לחץ לפתיחת המדריך (הקדמה קצרה · מדריך מהיר · אינדקס וחיפוש).',
+                  'Digital learning companion for Contact Improvisation: 4 axes (Under ↔ Flow ↔ Over), 120 tiered concepts (Intro, Advanced, Research) linked to the Knowledge Base, and 6 guided Scores. Open the Guide Hub for Short Intro, Quick-Start, or Full Searchable Index.',
                 )}
                 onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-                fullGuideLabel={tr('למדריך הסומטי המלא ←', 'Open Full Somatic Guide →')}
+                fullGuideLabel={tr('לפתיח המדריך והאינדקס ←', 'Open Guide Hub & Index →')}
               />
             </div>
           </header>

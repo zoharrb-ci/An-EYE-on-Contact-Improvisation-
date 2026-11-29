@@ -1,6 +1,6 @@
 {
   "name": "EYE-on-CI",
-  "description": "Self-reflection suite for Contact Improvisation and dyadic physical interaction. Tracks subtle shifts in body weight, contact points, boundaries, and movement dialogue.",
+  "description": "Digital Learning Companion for Contact Improvisation across 4 somatic axes and 120 concepts (Intro, Advanced, Research).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -93,14 +93,22 @@ export const HomeView: React.FC = () => {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-2xl flex-col items-center justify-center px-4 py-12 text-center sm:py-20">
       {/* Large Enlarged Logo with Generous Breathing Space */}
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-2">
         <BrandLogo
           alt={siteConfig.brandName || 'EYE-on-CI'}
           className="h-28 w-28 object-contain sm:h-36 sm:w-36"
         />
-        <span className="font-display text-sm font-semibold tracking-wide text-[#57534E]">
-          {siteConfig.brandName}
-        </span>
+        <div className="space-y-0.5">
+          <div className="font-display text-base font-bold tracking-wide text-[#0C0A09]">
+            {siteConfig.brandName}
+          </div>
+          <div className="text-xs font-medium text-[#0F766E]">
+            {tr(
+              siteConfig.brandTaglineHe,
+              siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Rotating Every-Minute "Here & Now" Topic + Soft Quote */}
@@ -150,7 +158,7 @@ export const HomeView: React.FC = () => {
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-4 py-2.5 text-xs font-semibold text-[#0F766E] shadow-2xs transition-colors hover:bg-[#CCFBF1]/60 whitespace-nowrap"
         >
           <Compass className="h-4 w-4 shrink-0" />
-          <span>{tr('הדרכה ראשונית על האפליקציה (5 חלקים)', 'App Onboarding Guide (5 Parts)')}</span>
+          <span>{tr('איך מתחילים? הדרכה קצרה', 'How to Begin? Quick Guide')}</span>
         </button>
 
         <PWAInstallShortcut />

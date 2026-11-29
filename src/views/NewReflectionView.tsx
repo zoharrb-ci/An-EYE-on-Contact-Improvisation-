@@ -25,6 +25,7 @@ import {
 import {
   GUIDED_SCORES,
   getAxisPoleFeedback,
+  getMatrixParameterById,
   getMatrixParametersByAxis,
 } from '../data/matrixData';
 import {
@@ -77,11 +78,46 @@ const AXIS_ORDER: ReflectionAxisId[] = [
   'ethics',
 ];
 
-const PILLAR_OPTIONS = [
-  { he: 'ציר המכניקה והפיזיקה', en: 'Advanced Mechanics & Physics' },
-  { he: 'ציר המגע, התכווננות ותפיסה', en: 'Touch, Attunement & Perception' },
-  { he: 'ציר הזמן, התפתחות ולמידה', en: 'Time, Evolution & Behavioral Learning' },
-  { he: 'ציר האתיקה, גבולות, רגש ומבני כוח', en: 'Ethics, Boundaries, Emotion & Power Dynamics' },
+const PILLAR_OPTIONS: Array<{
+  axisId: ReflectionAxisId;
+  he: string;
+  en: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+}> = [
+  {
+    axisId: 'mechanics',
+    he: 'המכניקה והפיזיקה',
+    en: 'Advanced Mechanics & Physics',
+    color: '#0F766E',
+    bgColor: '#F0FDFA',
+    borderColor: '#14B8A6',
+  },
+  {
+    axisId: 'perception',
+    he: 'המגע, התכווננות ותפיסה',
+    en: 'Touch, Attunement & Perception',
+    color: '#0369A1',
+    bgColor: '#F0F9FF',
+    borderColor: '#0EA5E9',
+  },
+  {
+    axisId: 'behavior',
+    he: 'הזמן, התפתחות ולמידה',
+    en: 'Time, Evolution & Behavioral Learning',
+    color: '#B45309',
+    bgColor: '#FFFBEB',
+    borderColor: '#F59E0B',
+  },
+  {
+    axisId: 'ethics',
+    he: 'האתיקה, גבולות, רגש ומבני כוח',
+    en: 'Ethics, Boundaries, Emotion & Power Dynamics',
+    color: '#BE123C',
+    bgColor: '#FFF1F2',
+    borderColor: '#F43F5E',
+  },
 ];
 
 const CONTACT_POINT_OPTIONS = [
@@ -177,6 +213,21 @@ export const NewReflectionView: React.FC = () => {
     isHe ? 'אגן ומרכז' : 'Pelvis & Center',
     isHe ? 'גב אל גב' : 'Back-to-Back',
   ]);
+
+  useEffect(() => {
+    setPillarCategory((prev) => {
+      const matched = PILLAR_OPTIONS.find((opt) => opt.he === prev || opt.en === prev);
+      if (!matched) return isHe ? PILLAR_OPTIONS[0].he : PILLAR_OPTIONS[0].en;
+      return isHe ? matched.he : matched.en;
+    });
+    setContactPoints((prev) =>
+      prev.map((item) => {
+        const matched = CONTACT_POINT_OPTIONS.find((cp) => cp.he === item || cp.en === item);
+        if (!matched) return item;
+        return isHe ? matched.he : matched.en;
+      }),
+    );
+  }, [isHe]);
 
   const [axisBalances, setAxisBalances] = useState<AxisBalances>({ ...DEFAULT_AXIS_BALANCES });
   const [flaggedMap, setFlaggedMap] = useState<Record<string, AxisRegulationState>>({});
@@ -632,7 +683,7 @@ export const NewReflectionView: React.FC = () => {
 
           const filterFn = (p: MatrixParameter) =>
             !query ||
-            `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.flowDesc.he} ${p.overDesc.he} ${p.sourceReference || ''}`
+            `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.underDesc.en} ${p.flowDesc.he} ${p.flowDesc.en} ${p.overDesc.he} ${p.overDesc.en} ${p.reflectionPrompt.he} ${p.reflectionPrompt.en}`
               .toLowerCase()
               .includes(query);
 
@@ -972,14 +1023,14 @@ export const NewReflectionView: React.FC = () => {
                               className="flex items-center gap-2 text-start min-w-0"
                             >
                               <span className="font-display text-sm font-bold text-[#0C0A09]">
-                                {isHe ? tConf.titleHe : tConf.titleEn}
+                                {tr(tConf.titleHe, tConf.titleEn)}
                               </span>
                             </button>
 
                             <InfoBubbleButton
                               size="sm"
                               align="start"
-                              title={`${isHe ? tConf.titleHe : tConf.titleEn} (${
+                              title={`${tr(tConf.titleHe, tConf.titleEn)} (${
                                 isHe ? tConf.quotaTextHe : tConf.quotaTextEn
                               })`}
                               description={isHe ? tConf.descHe : tConf.descEn}
@@ -1085,17 +1136,17 @@ export const NewReflectionView: React.FC = () => {
                                       <InfoBubbleButton
                                         size="sm"
                                         align="start"
-                                        title={`${isHe ? p.title.he : p.title.en} (${
-                                          isHe ? tConf.titleHe : tConf.titleEn
-                                        })`}
+                                        title={`${isHe ? p.title.he : p.title.en} (${tr(
+                                          tConf.titleHe,
+                                          tConf.titleEn,
+                                        )})`}
                                         description={
                                           isHe
                                             ? `Under: ${p.underDesc.he}\nFlow: ${p.flowDesc.he}\nOver: ${p.overDesc.he}`
                                             : `Under: ${p.underDesc.en}\nFlow: ${p.flowDesc.en}\nOver: ${p.overDesc.en}`
                                         }
                                         prompt={
-                                          p.sourceReference ||
-                                          (isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en)
+                                          isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en
                                         }
                                       />
                                     </div>
@@ -1264,11 +1315,10 @@ export const NewReflectionView: React.FC = () => {
                                           <span
                                             className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold me-2 ${tConf.badgeBg}`}
                                           >
-                                            {isHe ? tConf.titleHe : tConf.titleEn}
+                                            {tr(tConf.titleHe, tConf.titleEn)}
                                           </span>
                                           <span className="text-xs italic text-[#312E81]">
-                                            {p.sourceReference ||
-                                              (isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en)}
+                                            {isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en}
                                           </span>
                                         </div>
                                         {p.suggestedScoreId && (
@@ -1322,160 +1372,347 @@ export const NewReflectionView: React.FC = () => {
             onToggle={() => toggleSection('session_insights')}
             infoTitle={tr('פרטי מפגש ותובנות', 'Session Details & Insights')}
             infoText={tr(
-              'כאן ניתן לתעד את הקשר המפגש (כותרת, שם הפרטנר או תרגול סולו, שם הג׳אם/מעבדה, משך ונקודות מגע עיקריות) ולנסח במילים חופשיות את התחושות בגוף ותובנת מפתח אחת לקחת הלאה.',
-              'Record session context (title, partner or solo, jam/lab name, duration, contact surfaces) and write your somatic sensations and one key takeaway.',
+              'כאן ניתן לתעד את הקשר המפגש (כותרת, שותף/ה או סולו, מסגרת, משך, ציר מרכזי מתוך 4 צירי המטריצה ונקודות מגע) ולשלב בהערות את המושגים שנגעת בהם במטריצה.',
+              'Record session context (title, partner or solo, jam/lab, duration, primary Matrix axis, and contact surfaces) and weave your touched Matrix concepts directly into your notes.',
             )}
             infoPrompt={tr(
-              'איזה רגע אחד או תחושה בגוף תרצה לזכור מהמפגש הזה?',
-              'What single moment or bodily sensation would you like to remember from this session?',
+              'איזה רגע אחד או מושג מהמטריצה תרצה לזכור מהמפגש הזה?',
+              'Which single moment or Matrix concept would you like to remember from this session?',
             )}
-            onInfoClick={() => openGuideTopic('PARAM_REFLECTION_NOTES')}
+            onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
             infoAriaLabel={tr('מידע על פרטי מפגש ותובנות', 'Session details and insights info')}
-            accentColor="#0369A1"
-            accentBgColor="#F0F9FF"
-            accentBorderColor="#0EA5E9"
+            accentColor="#0F766E"
+            accentBgColor="#F0FDFA"
+            accentBorderColor="#14B8A6"
             isDone={Boolean(
               title.trim() || partner.trim() || reflectionNotes.trim() || keyTakeaway.trim(),
             )}
           >
-            <div className="space-y-4">
-              {/* Session Details */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('כותרת הרפלקציה', 'Reflection Title')}
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder={tr('למשל: חקירת טנסגריטי בעמוד השדרה', 'e.g. Spine tensegrity duet')}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('שם שותף/ה (או סולו)', 'Partner (or Solo)')}
-                  </label>
-                  <input
-                    type="text"
-                    value={partner}
-                    onChange={(e) => setPartner(e.target.value)}
-                    placeholder={tr('למשל: מאיה כ.', 'e.g. Maya K.')}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
+            {(() => {
+              const selectedPillarOption =
+                PILLAR_OPTIONS.find(
+                  (opt) => (isHe ? opt.he : opt.en) === pillarCategory,
+                ) || PILLAR_OPTIONS[0];
+              const touchedAxisList = AXIS_ORDER.filter((id) => touchedAxes[id]);
+              const resolvedFlagged = flaggedList
+                .map((item) => {
+                  const param = getMatrixParameterById(item.paramId);
+                  if (!param) return null;
+                  const axisMeta = SOMATIC_AXES.find((a) => a.type === param.axisId);
+                  return {
+                    ...item,
+                    param,
+                    axisMeta,
+                  };
+                })
+                .filter(
+                  (
+                    entry,
+                  ): entry is {
+                    paramId: string;
+                    state: AxisRegulationState;
+                    value: number | undefined;
+                    param: MatrixParameter;
+                    axisMeta: (typeof SOMATIC_AXES)[number] | undefined;
+                  } => Boolean(entry),
+                );
+              const quickAxisIntroParams = getMatrixParametersByAxis(
+                selectedPillarOption.axisId,
+              ).slice(0, 3);
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('מיקום / מסגרת', 'Jam, Clinic, or Workshop')}
-                  </label>
-                  <input
-                    type="text"
-                    value={jamName}
-                    onChange={(e) => setJamName(e.target.value)}
-                    placeholder={tr('למשל: ג׳אם שישי', 'e.g. Friday Open Jam')}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('משך בדקות', 'Duration (min)')}
-                  </label>
-                  <input
-                    type="number"
-                    min={10}
-                    max={480}
-                    step={5}
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value) || 60)}
-                    className="font-mono-tabular mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('ציר מרכזי', 'Primary Axis Focus')}
-                  </label>
-                  <select
-                    value={pillarCategory}
-                    onChange={(e) => setPillarCategory(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  >
-                    {PILLAR_OPTIONS.map((opt) => {
-                      const val = isHe ? opt.he : opt.en;
-                      return (
-                        <option key={val} value={val}>
-                          {val}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              </div>
+              const appendTermToNotes = (term: string) => {
+                setReflectionNotes((prev) => {
+                  const trimmed = prev.trim();
+                  if (!trimmed) return `${term}: `;
+                  if (trimmed.includes(term)) return prev;
+                  return `${trimmed}\n• ${term}: `;
+                });
+              };
 
-              <div>
-                <div className="text-xs font-medium text-[#475569]">
-                  {tr('נקודות מגע עיקריות', 'Primary Contact Surfaces')}
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {CONTACT_POINT_OPTIONS.map((cp) => {
-                    const label = isHe ? cp.he : cp.en;
-                    const active = contactPoints.includes(label);
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() => toggleContactPoint(label)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                          active
-                            ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                            : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
-                        }`}
+              return (
+                <div className="space-y-4">
+                  {/* Live Matrix Axes & Parameters Summary for the Notes Step */}
+                  <div className="rounded-xl border border-[#E7E5E4] bg-white p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#0C0A09]">
+                        {tr('צירים ופרמטרים מהמטריצה החדשה', 'Axes & Parameters from the Matrix')}
+                      </span>
+                      <span className="text-[11px] text-[#57534E]">
+                        {tr(
+                          'לחץ על ציר לבחירת ציר מרכזי או על פרמטר להוספה להערות',
+                          'Tap an axis to set focus, or a parameter to add to notes',
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 4 Exact Matrix Axis Selector Pills */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {PILLAR_OPTIONS.map((opt) => {
+                        const label = isHe ? opt.he : opt.en;
+                        const isPrimary = pillarCategory === label;
+                        const isTouched = touchedAxes[opt.axisId];
+                        const balanceVal = axisBalances[opt.axisId];
+                        const stateTag =
+                          balanceVal <= -1 ? 'Under' : balanceVal >= 1 ? 'Over' : 'Flow';
+                        return (
+                          <button
+                            key={opt.axisId}
+                            type="button"
+                            onClick={() => setPillarCategory(label)}
+                            style={
+                              isPrimary
+                                ? {
+                                    backgroundColor: opt.color,
+                                    borderColor: opt.color,
+                                    color: '#FFFFFF',
+                                  }
+                                : isTouched
+                                  ? {
+                                      backgroundColor: opt.bgColor,
+                                      borderColor: opt.borderColor,
+                                      color: opt.color,
+                                    }
+                                  : undefined
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                              isPrimary || isTouched
+                                ? ''
+                                : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
+                            }`}
+                          >
+                            <span
+                              className="h-2 w-2 rounded-full shrink-0"
+                              style={{
+                                backgroundColor: isPrimary ? '#FFFFFF' : opt.color,
+                              }}
+                            />
+                            <span>{label}</span>
+                            {isTouched && (
+                              <span
+                                className={`font-mono-tabular text-[10px] font-semibold ${
+                                  isPrimary ? 'opacity-90' : 'opacity-80'
+                                }`}
+                              >
+                                · {stateTag}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Touched Matrix Parameters (or quick Intro concepts from selected axis) */}
+                    <div className="border-t border-[#E7E5E4] pt-2.5 space-y-1.5">
+                      <div className="text-[11px] font-medium text-[#57534E]">
+                        {resolvedFlagged.length > 0
+                          ? tr(
+                              `פרמטרים שסומנו בתיעוד (${resolvedFlagged.length}) — לחץ לשילוב בהערות:`,
+                              `Parameters logged in this reflection (${resolvedFlagged.length}) — tap to add to notes:`,
+                            )
+                          : touchedAxisList.length > 0
+                            ? tr(
+                                `מושגי היכרות בציר "${isHe ? selectedPillarOption.he : selectedPillarOption.en}" — לחץ לשילוב בהערות:`,
+                                `Intro concepts in "${isHe ? selectedPillarOption.he : selectedPillarOption.en}" — tap to add to notes:`,
+                              )
+                            : tr(
+                                `מושגי היכרות מוצעים (${isHe ? selectedPillarOption.he : selectedPillarOption.en}) — לחץ לשילוב בהערות:`,
+                                `Suggested Intro concepts (${isHe ? selectedPillarOption.he : selectedPillarOption.en}) — tap to add to notes:`,
+                              )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {resolvedFlagged.length > 0
+                          ? resolvedFlagged.map(({ paramId, state, param, axisMeta }) => {
+                              const paramName = isHe ? param.title.he : param.title.en;
+                              const stateLabel =
+                                state === 'under'
+                                  ? 'Under'
+                                  : state === 'over'
+                                    ? 'Over'
+                                    : 'Flow';
+                              return (
+                                <button
+                                  key={paramId}
+                                  type="button"
+                                  onClick={() => appendTermToNotes(paramName)}
+                                  style={{
+                                    borderColor: axisMeta?.borderColor || '#E7E5E4',
+                                    backgroundColor: axisMeta?.bgColor || '#F7FAF9',
+                                    color: axisMeta?.accentColor || '#0F766E',
+                                  }}
+                                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                                >
+                                  <span>+ {paramName}</span>
+                                  <span className="font-mono-tabular text-[10px] opacity-80">
+                                    ({stateLabel})
+                                  </span>
+                                </button>
+                              );
+                            })
+                          : quickAxisIntroParams.map((param) => {
+                              const paramName = isHe ? param.title.he : param.title.en;
+                              return (
+                                <button
+                                  key={param.id}
+                                  type="button"
+                                  onClick={() => appendTermToNotes(paramName)}
+                                  style={{
+                                    borderColor: selectedPillarOption.borderColor,
+                                    backgroundColor: selectedPillarOption.bgColor,
+                                    color: selectedPillarOption.color,
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-opacity hover:opacity-85"
+                                >
+                                  <span>+ {paramName}</span>
+                                </button>
+                              );
+                            })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Session Details */}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('כותרת הרפלקציה', 'Reflection Title')}
+                      </label>
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder={tr(
+                          'למשל: העברת משקל ונקודת מגע מתגלגלת',
+                          'e.g. Weight sharing & rolling point of contact',
+                        )}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('שם שותף/ה (או סולו)', 'Partner (or Solo)')}
+                      </label>
+                      <input
+                        type="text"
+                        value={partner}
+                        onChange={(e) => setPartner(e.target.value)}
+                        placeholder={tr('למשל: מאיה כ.', 'e.g. Maya K.')}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('מיקום / מסגרת', 'Jam, Clinic, or Workshop')}
+                      </label>
+                      <input
+                        type="text"
+                        value={jamName}
+                        onChange={(e) => setJamName(e.target.value)}
+                        placeholder={tr('למשל: ג׳אם שישי', 'e.g. Friday Open Jam')}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('משך בדקות', 'Duration (min)')}
+                      </label>
+                      <input
+                        type="number"
+                        min={10}
+                        max={480}
+                        step={5}
+                        value={durationMinutes}
+                        onChange={(e) => setDurationMinutes(Number(e.target.value) || 60)}
+                        className="font-mono-tabular mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('ציר מרכזי (מתוך המטריצה)', 'Primary Matrix Axis')}
+                      </label>
+                      <select
+                        value={pillarCategory}
+                        onChange={(e) => setPillarCategory(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
                       >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        {PILLAR_OPTIONS.map((opt) => {
+                          const val = isHe ? opt.he : opt.en;
+                          return (
+                            <option key={opt.axisId} value={val}>
+                              {val}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  </div>
 
-              {/* Unified Insights & Somatic Notes */}
-              <div className="border-t border-[#DCE8F5] pt-4 space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('תחושות בגוף, בנשימה ובמפגש', 'Sensations, breath & partner dialogue')}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={reflectionNotes}
-                    onChange={(e) => setReflectionNotes(e.target.value)}
-                    placeholder={tr(
-                      'תאר בקצרה תחושות בגוף, העברת משקל או גבול...',
-                      'Briefly note sensations, weight transfer, or boundaries...',
-                    )}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                </div>
+                  <div>
+                    <div className="text-xs font-medium text-[#57534E]">
+                      {tr('נקודות מגע עיקריות', 'Primary Contact Surfaces')}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {CONTACT_POINT_OPTIONS.map((cp) => {
+                        const label = isHe ? cp.he : cp.en;
+                        const active = contactPoints.includes(label);
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => toggleContactPoint(label)}
+                            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                              active
+                                ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                                : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#475569]">
-                    {tr('תובנת מפתח אחת', 'One Key Takeaway')}
-                  </label>
-                  <input
-                    type="text"
-                    value={keyTakeaway}
-                    onChange={(e) => setKeyTakeaway(e.target.value)}
-                    placeholder={tr(
-                      'משפט קצר לזכור לג׳אם הבא...',
-                      'A short sentence to carry to the next jam...',
-                    )}
-                    className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
+                  {/* Unified Insights & Somatic Notes */}
+                  <div className="border-t border-[#E7E5E4] pt-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('הערות רפלקציה — תחושות בגוף, במגע ובמפגש', 'Reflection Notes — Sensations, Touch & Dialogue')}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={reflectionNotes}
+                        onChange={(e) => setReflectionNotes(e.target.value)}
+                        placeholder={tr(
+                          'למשל: איך הרגישו העברת המשקל, העור כאיבר חישה, אמנות ההמתנה או אמירת "לא" שקטה...',
+                          'e.g. How weight sharing, skin sensing, the art of waiting, or a calm "No" felt in your body...',
+                        )}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white p-3 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#57534E]">
+                        {tr('תובנת מפתח אחת', 'One Key Takeaway')}
+                      </label>
+                      <input
+                        type="text"
+                        value={keyTakeaway}
+                        onChange={(e) => setKeyTakeaway(e.target.value)}
+                        placeholder={tr(
+                          'משפט קצר לזכור לג׳אם הבא...',
+                          'A short sentence to carry to the next jam...',
+                        )}
+                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </MinimalDisclosureBox>
         </div>
       </div>
