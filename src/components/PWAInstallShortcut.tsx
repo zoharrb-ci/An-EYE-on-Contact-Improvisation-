@@ -1,14 +1,50 @@
-import React, { useState } from 'react';
-import { Download, Smartphone, Share, PlusSquare, Check, X, Monitor, Copy, ExternalLink } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  Download,
+  Smartphone,
+  Share,
+  PlusSquare,
+  Check,
+  X,
+  Monitor,
+  Copy,
+  ExternalLink,
+} from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useContactWays } from '../context/ContactWaysContext';
 import { BrandLogo } from './BrandLogo';
 
-export const APP_SHORTCUT_URL = 'https://zoharrb-ci.github.io/An-EYE-on-Contact-Improvisation-/';
+/**
+ * Resolves the live base URL of the running app so mobile & desktop shortcuts
+ * always open the active deployment (Cloud Run, custom domain, or GitHub Pages
+ * subpath) instead of a hardcoded URL that can return 404.
+ */
+export function getCurrentAppUrl(): string {
+  if (typeof window === 'undefined') return '/';
+  try {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.search = '';
+    url.pathname = url.pathname.replace(/\/index\.html$/i, '/');
+    if (!url.pathname.endsWith('/')) {
+      url.pathname += '/';
+    }
+    return url.toString();
+  } catch {
+    return `${window.location.origin}/`;
+  }
+}
+
+export const APP_SHORTCUT_URL = getCurrentAppUrl();
 
 export const PWAInstallShortcut: React.FC = () => {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isInIframe, install } = usePWAInstall();
+  const { language, tr } = useContactWays();
+  const isHe = language === 'he';
   const [showModal, setShowModal] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+
+  const liveAppUrl = useMemo(() => getCurrentAppUrl(), []);
 
   const handleInstallClick = async () => {
     if (isInstallable) {
@@ -21,14 +57,26 @@ export const PWAInstallShortcut: React.FC = () => {
     }
   };
 
-  const handleCopyUrl = () => {
-    navigator.clipboard.writeText(APP_SHORTCUT_URL);
-    setCopiedUrl(true);
-    setTimeout(() => setCopiedUrl(false), 2500);
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(liveAppUrl);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2500);
+    } catch {
+      // Fallback for older mobile browsers without clipboard permission
+      const input = document.createElement('input');
+      input.value = liveAppUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2500);
+    }
   };
 
   const handleDownloadDesktopShortcut = () => {
-    const shortcutContent = `[InternetShortcut]\r\nURL=${APP_SHORTCUT_URL}\r\n`;
+    const shortcutContent = `[InternetShortcut]\r\nURL=${liveAppUrl}\r\n`;
     const blob = new Blob([shortcutContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -46,11 +94,22 @@ export const PWAInstallShortcut: React.FC = () => {
         type="button"
         onClick={handleInstallClick}
         className="w-full py-2.5 px-4 rounded-xl bg-[#FFFDF9] hover:bg-[#FEF3C7]/40 text-[#2C2826] font-medium text-xs transition-all border border-[#E8E2D5] hover:border-[#D97706]/50 shadow-sm flex items-center justify-center gap-2 group"
-        title="הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה"
+        title={tr(
+          'הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה',
+          'Add EYE-on-CI shortcut to your mobile home screen or desktop',
+        )}
       >
         <Download className="w-3.5 h-3.5 text-[#D97706] group-hover:scale-110 transition-transform" />
         <span>
-          {isInstalled ? 'קיצור דרך מותקן במכשיר (הצג קישור והגדרות)' : 'התקנת קיצור דרך למסך הבית / למחשב'}
+          {isInstalled
+            ? tr(
+                'קיצור דרך מותקן במכשיר (הצג קישור והגדרות)',
+                'App installed on this device (view link & options)',
+              )
+            : tr(
+                'התקנת קיצור דרך למסך הבית / למחשב',
+                'Install Shortcut to Home Screen / Desktop',
+              )}
         </span>
       </button>
 
@@ -60,26 +119,31 @@ export const PWAInstallShortcut: React.FC = () => {
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-white border-2 border-[#D6D3D1] rounded-2xl max-w-md w-full p-5 shadow-xl text-right space-y-4"
+            className={`bg-white border-2 border-[#D6D3D1] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4 ${
+              isHe ? 'text-right' : 'text-left'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-[#D6D3D1] pb-3">
-              <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-between border-b-2 border-[#D6D3D1] pb-3 gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <BrandLogo className="w-9 h-9 rounded-lg border border-[#E7E5E4] p-0.5 bg-white shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-display text-base font-bold text-[#0C0A09]">
-                    התקנת קיצור דרך — EYE-on-CI
+                    {tr('התקנת קיצור דרך — EYE-on-CI', 'Install Shortcut — EYE-on-CI')}
                   </h3>
                   <p className="text-xs text-[#57534E]">
-                    גישה מהירה מהטלפון הנייד או משולחן העבודה
+                    {tr(
+                      'גישה מהירה מהטלפון הנייד או משולחן העבודה',
+                      'Quick home-screen access on mobile or desktop',
+                    )}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:text-[#0C0A09] flex items-center justify-center"
-                aria-label="סגור"
+                className="w-8 h-8 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:text-[#0C0A09] flex items-center justify-center shrink-0"
+                aria-label={tr('סגור', 'Close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -88,7 +152,10 @@ export const PWAInstallShortcut: React.FC = () => {
             {isInstallable && (
               <div className="p-3.5 rounded-xl bg-[#FEF3C7]/40 border border-[#D97706]/30 space-y-2.5">
                 <p className="text-xs text-[#2C2826] font-medium">
-                  המכשיר שלך תומך בהתקנה ישירה בלחיצה אחת:
+                  {tr(
+                    'המכשיר שלך תומך בהתקנה ישירה בלחיצה אחת:',
+                    'Your device supports one-tap direct installation:',
+                  )}
                 </p>
                 <button
                   type="button"
@@ -99,23 +166,45 @@ export const PWAInstallShortcut: React.FC = () => {
                   className="w-full py-2.5 px-4 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Download className="w-4 h-4" />
-                  <span>התקן כעת את EYE-on-CI</span>
+                  <span>{tr('התקן כעת את EYE-on-CI', 'Install EYE-on-CI Now')}</span>
                 </button>
               </div>
             )}
 
+            {isInIframe && (
+              <div className="p-3 rounded-xl bg-[#F0FDFA] border border-[#14B8A6]/40 space-y-2 text-xs text-[#0F766E]">
+                <p className="font-medium">
+                  {tr(
+                    'כדי להתקין קיצור דרך בנייד, פתח תחילה את האפליקציה בחלון דפדפן מלא:',
+                    'To install the mobile shortcut, open the app in a full browser tab first:',
+                  )}
+                </p>
+                <a
+                  href={liveAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 px-3 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white font-medium text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{tr('פתח בחלון מלא להתקנה', 'Open Full Tab to Install')}</span>
+                </a>
+              </div>
+            )}
+
             <div className="space-y-3 text-xs text-[#57534E] leading-relaxed">
-              {/* Direct Shortcut Link Box */}
+              {/* Direct Live App Link Box */}
               <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#92400E]">קישור קיצור הדרך הרשמי:</span>
+                  <span className="font-semibold text-[#92400E]">
+                    {tr('כתובת האפליקציה הפעילה:', 'Active App Link:')}
+                  </span>
                   <a
-                    href={APP_SHORTCUT_URL}
+                    href={liveAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-[#D97706] hover:text-[#B45309] underline"
                   >
-                    <span>פתח קישור</span>
+                    <span>{tr('פתח בלשונית חדשה', 'Open in new tab')}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -123,7 +212,7 @@ export const PWAInstallShortcut: React.FC = () => {
                   dir="ltr"
                   className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E2D5] text-[11px] font-mono text-[#2C2826] break-all select-all text-left"
                 >
-                  {APP_SHORTCUT_URL}
+                  {liveAppUrl}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <button
@@ -134,12 +223,14 @@ export const PWAInstallShortcut: React.FC = () => {
                     {copiedUrl ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700 font-medium">הקישור הועתק!</span>
+                        <span className="text-emerald-700 font-medium">
+                          {tr('הקישור הועתק!', 'Link copied!')}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5 text-[#D97706]" />
-                        <span>העתק קישור</span>
+                        <span>{tr('העתק קישור', 'Copy link')}</span>
                       </>
                     )}
                   </button>
@@ -149,7 +240,7 @@ export const PWAInstallShortcut: React.FC = () => {
                     className="py-2 px-3 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white flex items-center justify-center gap-1.5 text-xs font-medium transition-colors shadow-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>הורד קיצור דרך למחשב</span>
+                    <span>{tr('הורד קיצור דרך למחשב', 'Download Desktop Shortcut')}</span>
                   </button>
                 </div>
               </div>
@@ -157,18 +248,24 @@ export const PWAInstallShortcut: React.FC = () => {
               <div className="p-3 rounded-xl bg-white border border-[#E8E2D5] space-y-1.5">
                 <div className="flex items-center gap-2 font-medium text-[#2C2826]">
                   <Smartphone className="w-4 h-4 text-[#D97706]" />
-                  <span>באייפון / אייפד (Safari):</span>
+                  <span>{tr('באייפון / אייפד (Safari):', 'iPhone / iPad (Safari):')}</span>
                 </div>
                 <p className="flex items-center gap-1.5 flex-wrap">
-                  <span>1. פתח את הקישור ולחץ על כפתור השיתוף</span>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#F5F2EB] text-[#2C2826]">
-                    <Share className="w-3 h-3 ml-1" /> שתף
+                  <span>
+                    {tr(
+                      '1. ודא שהדף פתוח ב־Safari ולחץ על כפתור השיתוף',
+                      '1. Open this page in Safari and tap the Share button',
+                    )}
+                  </span>
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#F5F2EB] text-[#2C2826] gap-1">
+                    <Share className="w-3 h-3" /> {tr('שתף', 'Share')}
                   </span>
                 </p>
                 <p className="flex items-center gap-1.5 flex-wrap">
-                  <span>2. בחר באפשרות</span>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#F5F2EB] text-[#2C2826]">
-                    <PlusSquare className="w-3 h-3 ml-1" /> הוסף למסך הבית
+                  <span>{tr('2. בחר באפשרות', '2. Scroll down and tap')}</span>
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#F5F2EB] text-[#2C2826] gap-1">
+                    <PlusSquare className="w-3 h-3" />{' '}
+                    {tr('הוסף למסך הבית', 'Add to Home Screen')}
                   </span>
                 </p>
               </div>
@@ -177,16 +274,41 @@ export const PWAInstallShortcut: React.FC = () => {
                 <div className="p-3 rounded-xl bg-white border border-[#E8E2D5] space-y-1.5">
                   <div className="flex items-center gap-2 font-medium text-[#2C2826]">
                     <Monitor className="w-4 h-4 text-[#D97706]" />
-                    <span>באנדרואיד או במחשב (Chrome / Edge):</span>
+                    <span>
+                      {tr(
+                        'באנדרואיד או במחשב (Chrome / Edge):',
+                        'Android or Desktop (Chrome / Edge):',
+                      )}
+                    </span>
                   </div>
                   <p>
-                    1. לחץ על סמל ההתקנה בשורת הכתובת (או תפריט שלוש הנקודות ⋮ בפינה העליונה).
+                    {tr(
+                      '1. לחץ על סמל ההתקנה בשורת הכתובת (או תפריט שלוש הנקודות ⋮ בפינה העליונה).',
+                      '1. Tap the install icon in the address bar (or the three-dot menu ⋮ in the top corner).',
+                    )}
                   </p>
                   <p>
-                    2. בחר <strong>&quot;התקן אפליקציה&quot;</strong> או <strong>&quot;הוסף למסך הבית&quot;</strong>.
+                    {isHe ? (
+                      <>
+                        2. בחר <strong>&quot;התקן אפליקציה&quot;</strong> או{' '}
+                        <strong>&quot;הוסף למסך הבית&quot;</strong>.
+                      </>
+                    ) : (
+                      <>
+                        2. Select <strong>&quot;Install app&quot;</strong> or{' '}
+                        <strong>&quot;Add to Home screen&quot;</strong>.
+                      </>
+                    )}
                   </p>
                 </div>
               )}
+
+              <p className="text-[11px] text-[#78716C] px-1">
+                {tr(
+                  'טיפ: אם התקנת בעבר קיצור דרך ישן שהחזיר שגיאת 404, מחק את הסמל הישן ממסך הבית והוסף אותו מחדש מהכתובת הפעילה כאן.',
+                  'Tip: If you previously installed an older shortcut that showed a 404 error, remove the old icon from your home screen and add it again from the active link above.',
+                )}
+              </p>
             </div>
 
             <div className="pt-1 flex justify-end">
@@ -195,7 +317,7 @@ export const PWAInstallShortcut: React.FC = () => {
                 onClick={() => setShowModal(false)}
                 className="px-4 py-2 rounded-xl bg-[#2C2826] text-white text-xs font-medium hover:bg-[#3F3A36] transition-colors"
               >
-                סגור
+                {tr('סגור', 'Close')}
               </button>
             </div>
           </div>

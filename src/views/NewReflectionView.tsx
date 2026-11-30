@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -192,7 +194,8 @@ export const NewReflectionView: React.FC = () => {
     ethics: { intro: false, expansion: false, research: false },
   });
 
-  // Parameter-level extended details open on request
+  // Parameter-level focus (1 parameter crisp at a time, others softly blurred) & extended details
+  const [focusedParamId, setFocusedParamId] = useState<string | null>(null);
   const [expandedParamId, setExpandedParamId] = useState<string | null>(null);
   const [axisSearchByAxis, setAxisSearchByAxis] = useState<Record<ReflectionAxisId, string>>({
     mechanics: '',
@@ -265,18 +268,59 @@ export const NewReflectionView: React.FC = () => {
     }
   };
 
-  const toggleTierOpen = (axisId: ReflectionAxisId, tier: MatrixConceptTier) => {
+  const focusParameter = (paramId: string, shouldScroll = false) => {
+    setFocusedParamId(paramId);
+    setExpandedParamId((prev) => (prev && prev !== paramId ? null : prev));
+    if (shouldScroll) {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(`param-card-${paramId}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+  };
+
+  const toggleTierOpen = (
+    axisId: ReflectionAxisId,
+    tier: MatrixConceptTier,
+    firstParamId?: string,
+  ) => {
+    const willOpen = !openTiersByAxis[axisId]?.[tier];
     setOpenTiersByAxis((prev) => ({
       ...prev,
       [axisId]: {
         ...prev[axisId],
-        [tier]: !prev[axisId]?.[tier],
+        [tier]: willOpen,
       },
     }));
+    if (willOpen && firstParamId) {
+      setFocusedParamId(firstParamId);
+      setExpandedParamId(null);
+    } else if (!willOpen) {
+      setFocusedParamId(null);
+      setExpandedParamId(null);
+    }
+  };
+
+  const advanceToNextTier = (
+    axisId: ReflectionAxisId,
+    currentTier: MatrixConceptTier,
+    nextTier: MatrixConceptTier,
+    nextFirstParamId: string,
+  ) => {
+    setOpenTiersByAxis((prev) => ({
+      ...prev,
+      [axisId]: {
+        ...prev[axisId],
+        [currentTier]: false,
+        [nextTier]: true,
+      },
+    }));
+    focusParameter(nextFirstParamId, true);
   };
 
   const toggleSection = (key: ReflectionSectionKey) => {
     setOpenSection((prev) => (prev === key ? null : key));
+    setFocusedParamId(null);
     setExpandedParamId(null);
     setShowAxisSearch(false);
   };
@@ -327,6 +371,7 @@ export const NewReflectionView: React.FC = () => {
       [paramId]: derivedState,
     }));
     setTouchedAxes((prev) => ({ ...prev, [axisId]: true }));
+    setFocusedParamId(paramId);
   };
 
   const resetParameterSlider = (paramId: string) => {
@@ -372,6 +417,7 @@ export const NewReflectionView: React.FC = () => {
       setActiveAxisId(axisId);
       setOpenSection(axisId);
     }
+    setFocusedParamId(null);
     setExpandedParamId(null);
     setShowAxisSearch(false);
   };
@@ -745,6 +791,11 @@ export const NewReflectionView: React.FC = () => {
 
           const axisTaggedCount = allParams.filter((p) => Boolean(flaggedMap[p.id])).length;
           const isDone = touchedAxes[axis.type] || axisTaggedCount > 0 || val !== 0;
+          const anyTierOpenInAxis = tierConfigs.some(
+            (tc) =>
+              Boolean(query && tc.params.length > 0) ||
+              Boolean(openTiersByAxis[axis.type]?.[tc.id]),
+          );
 
           return (
             <MinimalDisclosureBox
@@ -793,7 +844,11 @@ export const NewReflectionView: React.FC = () => {
               }
             >
               {/* Axis-Level Tri-Polar Summary Balance Slider */}
-              <div className="rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4 space-y-2.5">
+              <div
+                className={`rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4 space-y-2.5 transition-all duration-300 ${
+                  anyTierOpenInAxis ? 'ci-bg-dim-blur' : ''
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className="text-xs font-bold"
@@ -980,12 +1035,14 @@ export const NewReflectionView: React.FC = () => {
                     const isTierOpen =
                       Boolean(query && tConf.params.length > 0) ||
                       Boolean(openTiersByAxis[axis.type]?.[tConf.id]);
-                    const anyTierOpenInAxis = tierConfigs.some(
-                      (tc) =>
-                        Boolean(query && tc.params.length > 0) ||
-                        Boolean(openTiersByAxis[axis.type]?.[tc.id]),
-                    );
                     const touchedInTier = tConf.params.filter((p) => Boolean(flaggedMap[p.id])).length;
+                    const firstTierParamId = tConf.params[0]?.id;
+                    const activeFocusedParamId =
+                      focusedParamId && tConf.params.some((item) => item.id === focusedParamId)
+                        ? focusedParamId
+                        : firstTierParamId ?? null;
+                    const nextTierConf = tierConfigs[tierIdx + 1];
+                    const nextTierFirstParam = nextTierConf?.params[0] ?? null;
 
                     return (
                       <React.Fragment key={tConf.id}>
@@ -1019,7 +1076,7 @@ export const NewReflectionView: React.FC = () => {
                           <div className="flex items-center gap-2 min-w-0">
                             <button
                               type="button"
-                              onClick={() => toggleTierOpen(axis.type, tConf.id)}
+                              onClick={() => toggleTierOpen(axis.type, tConf.id, firstTierParamId)}
                               className="flex items-center gap-2 text-start min-w-0"
                             >
                               <span className="font-display text-sm font-bold text-[#0C0A09]">
@@ -1049,7 +1106,7 @@ export const NewReflectionView: React.FC = () => {
                             return (
                               <button
                                 type="button"
-                                onClick={() => toggleTierOpen(axis.type, tConf.id)}
+                                onClick={() => toggleTierOpen(axis.type, tConf.id, firstTierParamId)}
                                 aria-expanded={isTierOpen}
                                 aria-label={isHe ? tConf.titleHe : tConf.titleEn}
                                 style={
@@ -1078,14 +1135,14 @@ export const NewReflectionView: React.FC = () => {
                           })()}
                         </div>
 
-                        {/* Tier Parameters List (Opened on Request) — With a Slider in Every Parameter */}
+                        {/* Tier Parameters List (Opened on Request) — 1 Focused Parameter at a Time + Small Next Arrow, Rest Blurred */}
                         {isTierOpen && (
                           <div className="space-y-3 border-t-2 border-[#D6D3D1] p-3.5">
-                            {tConf.params.map((p) => {
+                            {tConf.params.map((p, paramIdx) => {
                               const isParamOpen = expandedParamId === p.id;
-                              const isAnyParamOpenInTier = tConf.params.some(
-                                (item) => item.id === expandedParamId,
-                              );
+                              const isFocusedParam = p.id === activeFocusedParamId || isParamOpen;
+                              const nextParam = tConf.params[paramIdx + 1] ?? null;
+                              const prevParam = paramIdx > 0 ? tConf.params[paramIdx - 1] : null;
                               const hasSliderTouch = typeof paramSliderValues[p.id] === 'number';
                               const paramVal = hasSliderTouch ? paramSliderValues[p.id] : 0;
                               const currentTag = flaggedMap[p.id];
@@ -1108,15 +1165,22 @@ export const NewReflectionView: React.FC = () => {
 
                               return (
                                 <div
+                                  id={`param-card-${p.id}`}
                                   key={p.id}
+                                  onClick={() => {
+                                    if (!isFocusedParam) {
+                                      focusParameter(p.id);
+                                    }
+                                  }}
+                                  style={
+                                    isFocusedParam
+                                      ? { borderColor: axis.borderColor }
+                                      : undefined
+                                  }
                                   className={`rounded-xl border bg-white p-3.5 transition-all duration-300 space-y-2.5 ${
-                                    isParamOpen
-                                      ? 'border-[#0D9488] shadow-md relative z-10'
-                                      : isAnyParamOpenInTier
-                                        ? 'border-[#E7E5E4] ci-bg-dim-blur'
-                                        : hasSliderTouch || currentTag
-                                          ? 'border-[#14B8A6] shadow-2xs'
-                                          : 'border-[#E7E5E4]'
+                                    isFocusedParam
+                                      ? 'shadow-md relative z-10'
+                                      : 'border-[#E7E5E4] ci-bg-dim-blur cursor-pointer'
                                   }`}
                                 >
                                   {/* Parameter Header: Title + i Info Bubble + State Badge + Details Toggle */}
@@ -1124,9 +1188,10 @@ export const NewReflectionView: React.FC = () => {
                                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          setExpandedParamId(isParamOpen ? null : p.id)
-                                        }
+                                        onClick={() => {
+                                          focusParameter(p.id);
+                                          setExpandedParamId(isParamOpen ? null : p.id);
+                                        }}
                                         className="font-display truncate text-start text-xs font-bold text-[#1E293B] hover:text-[#3730A3] sm:text-sm"
                                       >
                                         {isHe ? p.title.he : p.title.en}
@@ -1166,9 +1231,10 @@ export const NewReflectionView: React.FC = () => {
 
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          setExpandedParamId(isParamOpen ? null : p.id)
-                                        }
+                                        onClick={() => {
+                                          focusParameter(p.id);
+                                          setExpandedParamId(isParamOpen ? null : p.id);
+                                        }}
                                         aria-expanded={isParamOpen}
                                         aria-label={isHe ? p.title.he : p.title.en}
                                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E] transition-colors"
@@ -1343,6 +1409,92 @@ export const NewReflectionView: React.FC = () => {
                                       </div>
                                     </div>
                                   )}
+
+                                  {/* Compact Parameter Stepper: Small Arrow to Next Parameter */}
+                                  {isFocusedParam &&
+                                    (nextParam || prevParam || nextTierFirstParam) && (
+                                      <div className="flex items-center justify-between gap-2 pt-1">
+                                        <div className="flex items-center gap-1.5">
+                                          <span className="font-mono-tabular text-[10px] font-semibold text-[#78716C]">
+                                            {paramIdx + 1} / {tConf.params.length}
+                                          </span>
+                                          {prevParam && (
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                focusParameter(prevParam.id, true);
+                                              }}
+                                              title={tr(
+                                                `לפרמטר הקודם: ${prevParam.title.he}`,
+                                                `Previous parameter: ${prevParam.title.en}`,
+                                              )}
+                                              aria-label={tr(
+                                                `לפרמטר הקודם: ${prevParam.title.he}`,
+                                                `Previous parameter: ${prevParam.title.en}`,
+                                              )}
+                                              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
+                                            >
+                                              <ArrowUp className="h-3 w-3" />
+                                            </button>
+                                          )}
+                                        </div>
+
+                                        {nextParam ? (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              focusParameter(nextParam.id, true);
+                                            }}
+                                            title={tr(
+                                              `לפרמטר הבא: ${nextParam.title.he}`,
+                                              `Next parameter: ${nextParam.title.en}`,
+                                            )}
+                                            aria-label={tr(
+                                              `לפרמטר הבא: ${nextParam.title.he}`,
+                                              `Next parameter: ${nextParam.title.en}`,
+                                            )}
+                                            style={{
+                                              backgroundColor: axis.badgeColor,
+                                              borderColor: axis.accentColor,
+                                            }}
+                                            className="flex h-7 w-7 items-center justify-center rounded-lg border text-white shadow-xs hover:opacity-90 transition-opacity"
+                                          >
+                                            <ArrowDown className="h-3.5 w-3.5" />
+                                          </button>
+                                        ) : nextTierConf && nextTierFirstParam ? (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              advanceToNextTier(
+                                                axis.type,
+                                                tConf.id,
+                                                nextTierConf.id,
+                                                nextTierFirstParam.id,
+                                              );
+                                            }}
+                                            title={tr(
+                                              `המשך לרמת ${nextTierConf.titleHe}`,
+                                              `Continue to ${nextTierConf.titleEn}`,
+                                            )}
+                                            aria-label={tr(
+                                              `המשך לרמת ${nextTierConf.titleHe}`,
+                                              `Continue to ${nextTierConf.titleEn}`,
+                                            )}
+                                            style={{
+                                              color: axis.accentColor,
+                                              borderColor: axis.borderColor,
+                                              backgroundColor: axis.bgColor,
+                                            }}
+                                            className="flex h-7 w-7 items-center justify-center rounded-lg border shadow-2xs hover:opacity-85 transition-opacity"
+                                          >
+                                            <ArrowDown className="h-3.5 w-3.5" />
+                                          </button>
+                                        ) : null}
+                                      </div>
+                                    )}
                                 </div>
                               );
                             })}

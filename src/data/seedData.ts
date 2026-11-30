@@ -1204,12 +1204,14 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Rather than grading movement 1–10, EYE-on-CI recognizes two polar tendencies: Under-regulation (bracing, freeze, appeasement) or Over-regulation (weight dumping, flooding, rigid control). Poise lives at the central Flow ring (0).\n\nThe 4 Canonical Matrix Axes:\n• Advanced Mechanics & Physics — Weight Sharing, Rolling Point of Contact, Earth Body, Yielding, Skeletal Alignment.\n• Touch, Attunement & Perception — Skin as a Sensing Organ, Pacing & Leading, Presence, Tactile Attention.\n• Time, Evolution & Behavioral Learning — Invitation, Art of Waiting, Decelerando, Physical Inquiry.\n• Ethics, Boundaries, Emotion & Power Dynamics — First Rule of CI, Power of No, Wholehearted Yes, Continuous Consent.\n\nIn +Log, one axis is shown at a time for calm focus, with 3 progressive tiers opening on demand: Intro (3 concepts), Advanced (5 concepts), and Research (22 concepts).',
     ratingLevels: [],
     practicalTipsHe: [
-      'אין צורך למלא הכל: בחר ציר אחד שנגע בך היום, פתח את רמת "היכרות" (3 מושגים) ורשום תחושה קצרה אחת.',
+      'אין צורך למלא הכל: בחר ציר אחד שנגע בך היום, פתח את רמת "היכרות" (3 מושגים) והתמקד בפרמטר הראשון — השתמש בחץ הקטן למעבר לפרמטר הבא בעוד שאר הפרמטרים מיטשטשים בעדינות ברקע.',
       'לחץ על אייקון ה-i ליד כל ציר או פרמטר כדי לקרוא את ההגדרה ושאלת ההתבוננות שלו מתוך המטריצה.',
+      'להתקנת קיצור דרך בנייד: לחץ על "התקנת קיצור דרך למסך הבית" במסך הראשי — ההתקנה משתמשת ישירות בכתובת הפעילה של האפליקציה (ב־Safari דרך שתף ← הוסף למסך הבית, ובאנדרואיד דרך Chrome ← התקן אפליקציה).',
     ],
     practicalTipsEn: [
-      'No need to log everything: pick one axis that stood out today, open Intro (3 concepts), and note one feeling.',
+      'No need to log everything: pick one axis that stood out today, open Intro (3 concepts) and focus on the first parameter — use the small arrow to step to the next parameter while the rest gently blurs.',
       'Tap the info icon next to any axis or concept to read its Matrix definition and reflection prompt.',
+      'To install on mobile: tap "Install Shortcut to Home Screen" on the Home screen — it installs directly from the live app URL (Safari Share → Add to Home Screen, or Chrome → Install app).',
     ],
     quickActions: [
       { labelHe: 'איך מתחילים? הדרכה קצרה', labelEn: 'How to Begin? Quick Guide', target: 'onboarding_guide', accentColor: '#0F766E' },
