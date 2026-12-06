@@ -103,7 +103,8 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio to prevent WebSocket errors and flickering during agent edits.
+      // HMR & WebSocket are disabled in AI Studio to prevent WebSocket errors and flickering during agent edits.
+      ws: false as const,
       hmr: false,
       watch: null,
     },

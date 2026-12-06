@@ -36,8 +36,6 @@ export const MASTER_MATRIX_FULLSCREEN_URL =
   'https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107?fullscreenApplet=true';
 export const SOMATIC_MATRIX_FULLSCREEN_URL =
   'https://ai.studio/apps/d04bb6c7-f4ea-4625-acaf-4175b48f78bd?fullscreenApplet=true';
-export const MASTER_MATRIX_LOCAL_ASSET_PATH =
-  'assets/aistudio/contact-matrix-tier-3-2026-11-28_fac9952b.md';
 
 export type ReflectionAxisId =
   | 'mechanics'
