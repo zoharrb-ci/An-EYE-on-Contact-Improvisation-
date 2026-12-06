@@ -379,7 +379,9 @@ async function startServer() {
     // before Vite's middleware so CSS style injection works without attempting port-24678 WS connections.
     app.get('/@vite/client', (_req: Request, res: Response) => {
       res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.send(`
 const sheetsMap = new Map();
 const linkSheetsMap = new Map();
