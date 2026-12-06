@@ -1590,6 +1590,33 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     ],
   },
   {
+    id: 'GUIDE_ABOUT_APP',
+    guideSection: 'philosophy',
+    titleHe: 'אודות האפליקציה, פילוסופיית הרפלקציה, זכויות יוצרים ופיתוח (זהר רבינוביץ׳)',
+    titleEn: 'About the App, Reflection Philosophy, License & Development (Zohar Rabinovitch)',
+    subtitleHe: 'על מהות הרפלקציה, הצעות תרגול, התייעצות אנושית ובינה, מאגר הידע, 5 שפות, תנאי רישיון ומפתח האפליקציה',
+    subtitleEn: 'Reflection philosophy, practice suggestions, AI & human guidance, Knowledge Base, 5 languages, license & developer',
+    explanationHe:
+      'מהות הרפלקציה והתרגול:\nEYE-on-CI מציעה מרחב רפלקציה סומטי לקונטקט אימפרוביזציה ודיאלוג גופני. במקום דירוג הישגי מספרי, הרעיון הוא פיתוח קשב עדין המבחין בין תת-תגובה (Under) לעודף (Over), תוך חתירה לנקודת האיזון במרכז ה־Flow. הצעות התרגול ו־6 ה־Scores המודרכים מאפשרים מעבר מהיר מצ׳ק-אין תחושתי לעבודה מעשית.\n\nהתייעצות אנושית או עם בינה:\nהאפליקציה משלבת יועץ סומטי חכם (הנעזר במודלי שפה בטוחים) לצד אפשרות למשוב והתייעצות עם מורים ושותפים לדרך, ומעודדת חקירה עמוקה של שאלות אישיות וקבוצתיות.\n\nמתרגל מתקדם, וותיקים ומתעמקים:\n• למתרגל מתקדם: אפשרות להרחבת המנעד דרך פתיחת רמות מתקדם וחקר בכל אחד מ־4 הצירים (מכניקה, תפיסה, זמן ואתיקה).\n• לוותיקים ומתעמקים: חיבור הדוק בין מאגר הידע המרכזי (Master Matrix) לבין המטריצה והאפליקציה. יכולת מלאה למנהלים לערוך ולתרגם מושגי מטריצה ב־5 שפות, לשנות את סדר ההצגה, לתרום למאגר הידע ולערוך מקורות באופן שוטף.\n\nתנאי רישיון וזכויות יוצרים (CC BY-NC-ND 4.0):\n© כל זכויות היוצרים שמורות ל־EYE-on-CI ולזוהר רבינוביץ׳. ניתן לשתף ולהפיץ את האפליקציה והתכנים כפי שהם בציון קרדיט ליוצר — ללא מסחור (שימוש לא-מסחרי בלבד) וללא שינוי ונגזרות ללא אישור מראש בכתב.\n\nמפתח האפליקציה:\nפותח באהבה ובמסירות על ידי זוהר רבינוביץ׳ — רקדן, חוקר תנועה ומפתח סומטי. לכל שאלה, הצעה או שיתוף ניתן לפנות ישירות במייל: zoharrb@gmail.com.',
+    explanationEn:
+      'Reflection Philosophy & Practice:\nEYE-on-CI offers a somatic reflection environment for Contact Improvisation. Beyond numeric grading, the practice cultivates a qualitative compass between Under and Over, aiming at balanced Flow. Guided Scores and practice suggestions support immediate transition from bodily check-in to practice.\n\nHuman & AI Inquiries:\nThe app integrates an intelligent somatic guide alongside peer and teacher feedback channels to deepen inquiry into personal and shared physical questions.\n\nAdvanced Practitioners & Veteran Dancers:\n• For Advanced Dancers: Deepening range across 4 axes through progressive Advanced and Research tiers.\n• For Veterans & Deep Inquirers: Direct integration between the Master Knowledge Base and the interactive Matrix. Managers can edit and translate matrix concepts across 5 languages, reorder axes, contribute to the knowledge base, and curate sources.\n\nLicense & Copyright Terms (CC BY-NC-ND 4.0):\n© All copyrights reserved to EYE-on-CI & Zohar Rabinovitch. Shareable in its original form with attribution — strictly Non-Commercial and No Derivatives or modifications without prior written permission.\n\nAbout the Developer:\nCreated with passion by Zohar Rabinovitch — dancer, movement researcher, and somatic software developer. For questions, suggestions, or collaborations, reach out at zoharrb@gmail.com.',
+    ratingLevels: [],
+    practicalTipsHe: [
+      'השתמשו בכפתור העין העליון (למנהלים) או במדריך המלא כדי לחקור לעומק את כל שכבות המטריצה והידע.',
+      'תנאי הרישיון (CC BY-NC-ND 4.0): זכויות יוצרים — ניתן לשתף עם קרדיט, ללא מסחור וללא שינוי ונגזרות.',
+      'לכל פנייה או סיוע אישי, צרו קשר עם זוהר במייל zoharrb@gmail.com.',
+    ],
+    practicalTipsEn: [
+      'Use the top eye toggle (for managers) or Guide Hub to explore all matrix layers and knowledge base files.',
+      'License Terms (CC BY-NC-ND 4.0): Copyright — shareable with attribution, non-commercial, no modifications or derivatives.',
+      'For any questions or support, contact Zohar at zoharrb@gmail.com.',
+    ],
+    quickActions: [
+      { labelHe: 'פתח פתיח המדריך והאינדקס', labelEn: 'Open Guide Hub & Index', target: 'onboarding_guide', accentColor: '#0F766E' },
+      { labelHe: 'פתח מאגר ידע (Master Matrix)', labelEn: 'Open Knowledge Base', target: 'inquiries', accentColor: '#0369A1' },
+    ],
+  },
+  {
     id: 'GUIDE_PROFILE_INTENTIONS',
     guideSection: 'philosophy',
     titleHe: 'פרופיל, כוונות תנועה, שפה ואחסון (מקומי / ענן)',

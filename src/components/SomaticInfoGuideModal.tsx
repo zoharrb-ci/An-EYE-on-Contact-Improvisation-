@@ -610,6 +610,32 @@ export const SomaticInfoGuideModal: React.FC = () => {
               </div>
             </div>
 
+            {/* Copyright & License Terms Summary */}
+            <div className="rounded-2xl border border-[#D6D3D1] bg-[#FAF9F6] p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-0.5 text-xs">
+                <div className="font-bold text-[#0C0A09]">
+                  {tr(
+                    'תנאי רישיון וזכויות יוצרים (CC BY-NC-ND 4.0)',
+                    'License & Copyright Terms (CC BY-NC-ND 4.0)',
+                  )}
+                </div>
+                <p className="text-[#57534E]">
+                  {tr(
+                    '© EYE-on-CI · זוהר רבינוביץ׳ — ניתן לשתף עם קרדיט, ללא מסחור וללא שינוי ונגזרות.',
+                    '© EYE-on-CI · Zohar Rabinovitch — Shareable with attribution, Non-Commercial, No Derivatives.',
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectTopicInFullGuide('GUIDE_ABOUT_APP')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA] whitespace-nowrap"
+              >
+                <span>{tr('אודות ותנאי הרישיון המלאים', 'Full About & License')}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+              </button>
+            </div>
+
             {/* Bottom Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E5E4] pt-4">
               <button

@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   Mail,
   MessageSquarePlus,
+  Scale,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -172,6 +173,56 @@ export const AboutContactModal: React.FC = () => {
                 <span>{tr('קובץ מאסטר — מאגר ידע (4 צירים / 120 מושגים)', 'Master File — Knowledge Base (4 Axes / 120 Concepts)')}</span>
               </a>
             </div>
+          </section>
+
+          {/* Copyright & License Terms (CC BY-NC-ND 4.0) */}
+          <section className="rounded-xl border border-[#D6D3D1] bg-[#FAF9F6] p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0C0A09]">
+                <Scale className="h-4 w-4 text-[#0F766E]" />
+                <span>{tr('תנאי רישיון וזכויות יוצרים', 'License & Copyright Terms')}</span>
+              </div>
+              <a
+                href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-tabular inline-flex items-center gap-1 rounded-md border border-[#14B8A6]/40 bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60"
+              >
+                <span>CC BY-NC-ND 4.0</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <p className="text-xs font-semibold text-[#1C1917]">
+              {tr(
+                '© זכויות יוצרים EYE-on-CI · זוהר רבינוביץ׳ — ניתן לשתף, ללא מסחור וללא שינוי ונגזרות.',
+                '© EYE-on-CI · Zohar Rabinovitch — Shareable with attribution, Non-Commercial, No Derivatives.',
+              )}
+            </p>
+
+            <ul className="space-y-1 text-xs leading-relaxed text-[#57534E]">
+              <li>
+                <strong className="text-[#0C0A09]">{tr('ניתן לשתף:', 'Shareable:')}</strong>{' '}
+                {tr(
+                  'מותר לשתף ולהפיץ את האפליקציה והתוכן כפי שהם, בציון קרדיט ברור ליוצר.',
+                  'You may copy and redistribute the app and material in its original form with proper credit to the creator.',
+                )}
+              </li>
+              <li>
+                <strong className="text-[#0C0A09]">{tr('ללא מסחור:', 'Non-Commercial:')}</strong>{' '}
+                {tr(
+                  'אין לעשות שימוש מסחרי באפליקציה, במטריצה או בתכנים הכלולים בה.',
+                  'You may not use the application, Matrix, or included content for commercial purposes.',
+                )}
+              </li>
+              <li>
+                <strong className="text-[#0C0A09]">{tr('ללא שינוי ונגזרות:', 'No Derivatives:')}</strong>{' '}
+                {tr(
+                  'אין לשנות, לעבד או ליצור יצירות נגזרות מהאפליקציה או מהתוכן ללא אישור מראש בכתב.',
+                  'You may not remix, transform, or build upon the material without prior written permission.',
+                )}
+              </li>
+            </ul>
           </section>
         </div>
 

@@ -354,7 +354,8 @@ export type SomaticGuideTopicId =
   | 'GUIDE_INQUIRIES_MODES'
   | 'GUIDE_PROGRESS_RADAR'
   | 'GUIDE_PROGRESS_WEEKLY'
-  | 'GUIDE_PROFILE_INTENTIONS';
+  | 'GUIDE_PROFILE_INTENTIONS'
+  | 'GUIDE_ABOUT_APP';
 
 export type GuideSectionKey =
   | 'philosophy'

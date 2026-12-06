@@ -3,6 +3,8 @@ import {
   BookOpen,
   Cloud,
   Compass,
+  Eye,
+  EyeOff,
   HeartHandshake,
   Home,
   Info,
@@ -53,6 +55,9 @@ const AppShell: React.FC = () => {
     siteConfig,
     setFeedbackOpen,
     setAboutOpen,
+    simulatedGuestMode,
+    setSimulatedGuestMode,
+    rawIsActiveManager,
     tr,
   } = useContactWays();
 
@@ -189,6 +194,18 @@ const AppShell: React.FC = () => {
                 {langMeta.toggleBadge}
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              className="w-full text-start text-[10px] leading-snug text-[#78716C] hover:text-[#0F766E] transition-colors"
+              title={tr('צפה בתנאי הרישיון וזכויות היוצרים', 'View license and copyright terms')}
+            >
+              {tr(
+                '© זכויות יוצרים (CC BY-NC-ND) · ניתן לשתף · ללא מסחור · ללא שינוי ונגזרות',
+                '© Copyright (CC BY-NC-ND) · Shareable · Non-Commercial · No Derivatives',
+              )}
+            </button>
           </div>
         </aside>
 
@@ -269,6 +286,51 @@ const AppShell: React.FC = () => {
                 {langMeta.toggleBadge}
               </button>
 
+              {/* Manager View Mode Toggle (Eye Icon) */}
+              {rawIsActiveManager && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !simulatedGuestMode;
+                    setSimulatedGuestMode(next);
+                    if (next && activeTab === 'manager') {
+                      setActiveTab('home');
+                    }
+                  }}
+                  aria-label={
+                    simulatedGuestMode
+                      ? tr('חזור למצב מנהל מלא', 'Switch back to Manager Mode')
+                      : tr('הצג כתצוגת אורח/תלמיד/מורה', 'View as Guest / Student / Teacher')
+                  }
+                  title={
+                    simulatedGuestMode
+                      ? tr('מצב נוכחי: תצוגת אורח/תלמיד. לחץ לחזרה למנהל', 'Current: Guest View. Click to switch to Manager Mode')
+                      : tr('מצב נוכחי: מנהל. לחץ לצפייה כתצוגת אורח/תלמיד', 'Current: Manager Mode. Click to view as Guest / Student')
+                  }
+                  className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
+                    simulatedGuestMode
+                      ? 'border-[#D97706] bg-[#FFFBEB] text-[#B45309]'
+                      : 'border-[#14B8A6] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]'
+                  }`}
+                >
+                  {simulatedGuestMode ? (
+                    <>
+                      <EyeOff className="h-4 w-4 text-[#D97706]" />
+                      <span className="hidden sm:inline">
+                        {tr('תצוגת אורח/תלמיד', 'Guest View')}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4 text-[#0F766E]" />
+                      <span className="hidden sm:inline">
+                        {tr('תצוגת מנהל', 'Manager View')}
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+
               {/* Guide Info Icon Button */}
               <InfoBubbleButton
                 size="md"
@@ -293,6 +355,19 @@ const AppShell: React.FC = () => {
             {activeTab === 'progress' && <ProgressView />}
             {activeTab === 'profile' && <ProfileView />}
             {activeTab === 'manager' && <ManagerStudioView />}
+
+            <footer className="mt-10 border-t border-[#E7E5E4] pt-4 text-center">
+              <button
+                type="button"
+                onClick={() => setAboutOpen(true)}
+                className="text-[11px] text-[#78716C] hover:text-[#0F766E] hover:underline transition-colors"
+              >
+                {tr(
+                  '© EYE-on-CI · תנאי רישיון (CC BY-NC-ND 4.0): זכויות יוצרים — ניתן לשתף, ללא מסחור וללא שינוי ונגזרות',
+                  '© EYE-on-CI · License (CC BY-NC-ND 4.0): Copyright — Shareable, Non-Commercial, No Derivatives',
+                )}
+              </button>
+            </footer>
           </main>
         </div>
       </div>

@@ -239,6 +239,9 @@ interface ContactWaysContextValue {
   isSuperManager: boolean;
   managerPrivileges: ManagerPrivileges;
   managersRoster: ManagerAccount[];
+  simulatedGuestMode: boolean;
+  setSimulatedGuestMode: React.Dispatch<React.SetStateAction<boolean>>;
+  rawIsActiveManager: boolean;
 }
 
 const ContactWaysContext = createContext<ContactWaysContextValue | null>(null);
@@ -260,6 +263,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [curatedParamNotes, setCuratedParamNotes] = useState<Record<string, CuratedParameterNote>>(
     () => readJsonStorage<Record<string, CuratedParameterNote>>(LS_KEYS.paramNotes, {}),
   );
+  const [simulatedGuestMode, setSimulatedGuestMode] = useState<boolean>(false);
   const [isLanguageSearchOpen, setLanguageSearchOpen] = useState(false);
   const [isStorageExplainerOpen, setStorageExplainerOpen] = useState(false);
   const [isFeedbackOpen, setFeedbackOpen] = useState(false);
@@ -593,10 +597,16 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return Boolean(managerAccount?.active && managerAccount.role === 'super_manager');
   }, [authUser, managerAccount]);
 
-  const isActiveManager = useMemo(() => {
+  const rawIsActiveManager = useMemo(() => {
     if (!authUser?.email || !authUser.emailVerified) return false;
     return isSuperManager || Boolean(managerAccount?.active);
   }, [authUser, isSuperManager, managerAccount]);
+
+  const isActiveManager = useMemo(() => {
+    if (!rawIsActiveManager) return false;
+    if (simulatedGuestMode) return false;
+    return true;
+  }, [rawIsActiveManager, simulatedGuestMode]);
 
   const managerPrivileges = useMemo<ManagerPrivileges>(() => {
     if (isSuperManager) {
@@ -1382,6 +1392,9 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     isSuperManager,
     managerPrivileges,
     managersRoster,
+    simulatedGuestMode,
+    setSimulatedGuestMode,
+    rawIsActiveManager,
   };
 
   return <ContactWaysContext.Provider value={value}>{children}</ContactWaysContext.Provider>;
