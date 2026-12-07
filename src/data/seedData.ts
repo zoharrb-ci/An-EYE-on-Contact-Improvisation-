@@ -1072,7 +1072,10 @@ function buildRollingWeeklySessions(records: MovementRecord[]): DaySessionData[]
   return days;
 }
 
-function computeTopRecurringParameters(records: MovementRecord[]): RecurringParameterTrend[] {
+function computeTopRecurringParameters(
+  records: MovementRecord[],
+  resolveParam: (id: string) => import('../types/contactWays').MatrixParameter | undefined = getMatrixParameterById,
+): RecurringParameterTrend[] {
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const recentWithFlags = records.filter(
     (r) => r.timestampMs >= cutoff && Array.isArray(r.flaggedParameters) && r.flaggedParameters.length > 0,
@@ -1100,7 +1103,7 @@ function computeTopRecurringParameters(records: MovementRecord[]): RecurringPara
 
   const ranked: RecurringParameterTrend[] = [];
   counts.forEach((stats, paramId) => {
-    const param = getMatrixParameterById(paramId);
+    const param = resolveParam(paramId);
     if (!param) return;
     let dominantState: AxisRegulationState = 'flow';
     if (stats.states.under > stats.states.flow && stats.states.under >= stats.states.over) {
@@ -1121,6 +1124,7 @@ function computeTopRecurringParameters(records: MovementRecord[]): RecurringPara
 export function calculateSomaticProgress(
   records: MovementRecord[],
   profile: DancerProfile,
+  resolveParam: (id: string) => import('../types/contactWays').MatrixParameter | undefined = getMatrixParameterById,
 ): SomaticProgress {
   const count = Math.max(records.length, 1);
   const avg = (getter: (r: MovementRecord) => number, fallback: number) =>
@@ -1166,7 +1170,7 @@ export function calculateSomaticProgress(
     nonVerbalScore,
     overallIndex,
     axisBalances,
-    topRecurringParameters: computeTopRecurringParameters(records),
+    topRecurringParameters: computeTopRecurringParameters(records, resolveParam),
     levelTitle: profile.levelTitle,
     levelTitleEn: 'Integrative Presence — Here & Now Flow',
     nextLevelTitle: 'הקשבה רב-שכבתית ומחקר סומטי עמוק',
@@ -1192,25 +1196,25 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     guideSection: 'philosophy',
     titleHe: 'מדריך EYE-on-CI · מלווה למידה דיגיטלי ומבנה המטריצה',
     titleEn: 'EYE-on-CI · Digital Learning Companion & Matrix Architecture',
-    subtitleHe: 'מלווה למידה דיגיטלי ל-4 צירים ו-120 מושגים במודל Under ↔ Flow ↔ Over',
-    subtitleEn: 'A digital learning companion across 4 axes and 120 concepts in Under ↔ Flow ↔ Over',
-    goalHe: 'להעניק לרקדנים ומדריכים שפה גופנית רגישה ונטולת שיפוטיות המבחין בין תת-ויסות (Under) לעודף (Over), בלי ציונים הישגיים.',
-    goalEn: 'Offer dancers and teachers a compassionate qualitative compass distinguishing Under-response from Over-response without competitive grading.',
-    mechanismHe: '4 צירים × 30 מושגים = 120 מושגים בשלוש רמות (היכרות · מתקדם · חקר), עם מחוון Under (-5) ↔ Flow (0) ↔ Over (+5) לכל ציר ולכל פרמטר.',
-    mechanismEn: '4 Axes × 30 Concepts = 120 concepts across 3 tiers (Intro · Advanced · Research), with Under (-5) ↔ Flow (0) ↔ Over (+5) sliders per axis and concept.',
+    subtitleHe: 'מלווה למידה דיגיטלי ל-4 צירים וסטי פרמטרים מרובים (Schema v2) במודל Under ↔ Flow ↔ Over',
+    subtitleEn: 'A digital learning companion for multi-set 4-axis matrices (Schema v2) in Under ↔ Flow ↔ Over',
+    goalHe: 'להעניק לרקדנים ומדריכים שפה גופנית רגישה ונטולת שיפוטיות המבחינה בין תת-ויסות (Under) לעודף (Over), עם אפשרות לבחור סט צירים ופרמטרים מותאם אישית.',
+    goalEn: 'Offer dancers and teachers a compassionate qualitative compass distinguishing Under-response from Over-response, with selectable 4-axis parameter sets.',
+    mechanismHe: 'מאגר פרמטרים אחוד (120+ מושגים, ניתן להרחבה עד 300) וסטי 4 צירים מרובים (Schema v2) בעלי 3 רמות (היכרות · הרחבה · חקר) לפי מכסות הסט הנבחר ומחוון Under (-5) ↔ Flow (0) ↔ Over (+5).',
+    mechanismEn: 'Unified parameter pool (120+ concepts, expandable up to 300) and multiple 4-axis sets (Schema v2) with 3 dynamic tiers (Intro · Expansion · Research) and Under (-5) ↔ Flow (0) ↔ Over (+5) sliders.',
     explanationHe:
-      'במקום לדרג תנועה מ־1 עד 10, EYE-on-CI רואה כל אתגר בקונטקט דרך שתי נטיות קוטביות: תת-תגובה (Under — החזקה, קפיאה, ריצוי, ניתוק) או תגובת יתר (Over — קריסה, הצפה, דחיפה, משטור נוקשה). נקודת האיזון היא מרכז ה־Flow (0) — נוכחות ערה, קשובה וזורמת.\n\nארבעת צירי הליבה של המטריצה החדשה:\n• המכניקה והפיזיקה — העברת משקל, נקודת מגע מתגלגלת, השתרשות, שחרור משקל ויישור שלדי.\n• המגע, התכווננות ותפיסה — העור כאיבר חישה, עקיבה והובלה, נוכחות וקשב טקטילי.\n• הזמן, התפתחות ולמידה — גישוש והזמנה, אמנות ההמתנה, פרידה וסגירה ושאלת מחקר.\n• האתיקה, גבולות, רגש ומבני כוח — אחריות עצמית, היכולת לומר "לא", "כן" שלם והסכמה מתחדשת.\n\nבמסך התיעוד מוצג בכל רגע ציר אחד להתמקדות רגועה, ומתחתיו 3 רמות פירוט שנפתחות לבחירתך: היכרות (3 מושגי יסוד), מתקדם (5 מושגים) וחקר (22 מושגים).',
+      'במקום לדרג תנועה מ־1 עד 10, EYE-on-CI רואה כל אתגר בקונטקט דרך שתי נטיות קוטביות: תת-תגובה (Under — החזקה, קפיאה, ריצוי, ניתוק) או תגובת יתר (Over — קריסה, הצפה, דחיפה, משטור נוקשה). נקודת האיזון היא מרכז ה־Flow (0) — נוכחות ערה, קשובה וזורמת.\n\nמבנה נתונים מאוחד (Schema v2) וסטי 4 צירים מרובים:\nהאפליקציה מסתנכרנת מול מאגר פרמטרים אחוד (120+ מושגים, ניתן להרחבה עד 300) ומציגה בכל עת סט פעיל בן 4 צירים בצבעים קבועים (מכניקה, סומטיקה/תפיסה, יחסים/זמן, יצירה/אתיקה). ניתן להחליף סט צירים ופרמטרים בכל עת ממסך "פרופיל ← סט צירים ופרמטרים פעיל" או לייבא קובץ JSON מאוחד (eye-on-ci-all-sets-*.json). מעבר בין סטים שומר במלואו על כל ההיסטוריה, היומנים והרפלקציות הקודמות בזכות מזהי פרמטרים קנוניים אחידים.\n\nארבעת צירי ברירת המחדל:\n• המכניקה והפיזיקה — העברת משקל, נקודת מגע מתגלגלת, השתרשות, שחרור משקל ויישור שלדי.\n• המגע, התכווננות ותפיסה — העור כאיבר חישה, עקיבה והובלה, נוכחות וקשב טקטילי.\n• הזמן, התפתחות ולמידה — גישוש והזמנה, אמנות ההמתנה, פרידה וסגירה ושאלת מחקר.\n• האתיקה, גבולות, רגש ומבני כוח — אחריות עצמית, היכולת לומר "לא", "כן" שלם והסכמה מתחדשת.\n\nבמסך התיעוד מוצג בכל רגע ציר אחד להתמקדות רגועה, ומתחתיו 3 רמות פירוט שנפתחות לבחירתך (היכרות · הרחבה · חקר) בהתאם למכסות הסט הפעיל.',
     explanationEn:
-      'Rather than grading movement 1–10, EYE-on-CI recognizes two polar tendencies: Under-regulation (bracing, freeze, appeasement) or Over-regulation (weight dumping, flooding, rigid control). Poise lives at the central Flow ring (0).\n\nThe 4 Canonical Matrix Axes:\n• Advanced Mechanics & Physics — Weight Sharing, Rolling Point of Contact, Earth Body, Yielding, Skeletal Alignment.\n• Touch, Attunement & Perception — Skin as a Sensing Organ, Pacing & Leading, Presence, Tactile Attention.\n• Time, Evolution & Behavioral Learning — Invitation, Art of Waiting, Decelerando, Physical Inquiry.\n• Ethics, Boundaries, Emotion & Power Dynamics — First Rule of CI, Power of No, Wholehearted Yes, Continuous Consent.\n\nIn +Log, one axis is shown at a time for calm focus, with 3 progressive tiers opening on demand: Intro (3 concepts), Advanced (5 concepts), and Research (22 concepts).',
+      'Rather than grading movement 1–10, EYE-on-CI recognizes two polar tendencies: Under-regulation (bracing, freeze, appeasement) or Over-regulation (weight dumping, flooding, rigid control). Poise lives at the central Flow ring (0).\n\nUnified Multi-Set Architecture (Schema v2):\nThe app syncs with a unified parameter pool (120+ concepts, expandable up to 300) and projects an active 4-axis set with fixed slot colors (Mechanics, Somatic/Touch, Relational/Time, Creative/Ethics). You can switch active sets anytime under "Profile → Active Axis & Parameter Set" or load an exported JSON bundle (eye-on-ci-all-sets-*.json). Switching sets preserves 100% of your prior journal entries and reflections thanks to canonical parameter IDs.\n\nThe 4 Default System Axes:\n• Advanced Mechanics & Physics — Weight Sharing, Rolling Point of Contact, Earth Body, Yielding, Skeletal Alignment.\n• Touch, Attunement & Perception — Skin as a Sensing Organ, Pacing & Leading, Presence, Tactile Attention.\n• Time, Evolution & Behavioral Learning — Invitation, Art of Waiting, Decelerando, Physical Inquiry.\n• Ethics, Boundaries, Emotion & Power Dynamics — First Rule of CI, Power of No, Wholehearted Yes, Continuous Consent.\n\nIn +Log, one axis is shown at a time for calm focus, with 3 progressive tiers (Intro · Expansion · Research) dynamically scaled to your active set quotas.',
     ratingLevels: [],
     practicalTipsHe: [
-      'אין צורך למלא הכל: בחר ציר אחד שנגע בך היום, פתח את רמת "היכרות" (3 מושגים) והתמקד בפרמטר הראשון — השתמש בחץ הקטן למעבר לפרמטר הבא בעוד שאר הפרמטרים מיטשטשים בעדינות ברקע.',
-      'לחץ על אייקון ה-i ליד כל ציר או פרמטר כדי לקרוא את ההגדרה ושאלת ההתבוננות שלו מתוך המטריצה.',
+      'אין צורך למלא הכל: בחר ציר אחד שנגע בך היום, פתח את רמת "היכרות" והתמקד בפרמטר הראשון — השתמש בחץ הקטן למעבר לפרמטר הבא בעוד שאר הפרמטרים מיטשטשים בעדינות ברקע.',
+      'לחץ על שם הסט הפעיל בראש האפליקציה או במסך הפרופיל כדי לעבור בין סטים שונים של 4 צירים ופרמטרים מבלי לאבד היסטוריה.',
       'להתקנת קיצור דרך בנייד: לחץ על "התקנת קיצור דרך למסך הבית" במסך הראשי — ההתקנה משתמשת ישירות בכתובת הפעילה של האפליקציה (ב־Safari דרך שתף ← הוסף למסך הבית, ובאנדרואיד דרך Chrome ← התקן אפליקציה).',
     ],
     practicalTipsEn: [
-      'No need to log everything: pick one axis that stood out today, open Intro (3 concepts) and focus on the first parameter — use the small arrow to step to the next parameter while the rest gently blurs.',
-      'Tap the info icon next to any axis or concept to read its Matrix definition and reflection prompt.',
+      'No need to log everything: pick one axis that stood out today, open Intro and focus on the first parameter — use the small arrow to step to the next parameter while the rest gently blurs.',
+      'Tap the active set badge in the header or go to Profile to switch between multiple 4-axis sets without losing any history.',
       'To install on mobile: tap "Install Shortcut to Home Screen" on the Home screen — it installs directly from the live app URL (Safari Share → Add to Home Screen, or Chrome → Install app).',
     ],
     quickActions: [
@@ -1500,16 +1504,16 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     guideSection: 'philosophy',
     titleHe: 'מסך +תעוד: ציר אחד בכל פעם, 3 רמות ושלב ההערות',
     titleEn: '+Log Screen: Single-Axis Focus, 3 Tiers & Session Notes',
-    subtitleHe: 'מיקוד שקט בציר פעיל אחד, רמות היכרות · מתקדם · חקר, ערפול רקע ושילוב פרמטרים בהערות',
-    subtitleEn: 'Calm single-axis focus, Intro · Advanced · Research tiers, background blur & parameter chips in notes',
-    goalHe: 'לאפשר תיעוד סומטי רגוע וממוקד ללא הצפה חזותית — מנגיעה מהירה במושג אחד ועד חקירת עומק של 30 מושגים בציר.',
-    goalEn: 'Enable calm, focused somatic logging without visual overwhelm — from touching a single concept to exploring all 30 concepts in an axis.',
-    mechanismHe: 'בחירת ציר אחד מתוך 4 בצבעי המטריצה · חץ פתיחה מהבהב לרמת "היכרות" כשטרם נפתחה רמה · סליידר Under ↔ Flow ↔ Over לכל פרמטר · ערפול רקע אוטומטי למיקוד.',
-    mechanismEn: 'Single active Matrix-colored axis · blinking Intro arrow cue when all tiers are closed · per-parameter Under ↔ Flow ↔ Over slider · automatic background blur for focus.',
+    subtitleHe: 'מיקוד שקט בציר פעיל אחד, 3 רמות דינמיות לפי הסט הנבחר (היכרות · הרחבה · חקר) ושילוב פרמטרים בהערות',
+    subtitleEn: 'Calm single-axis focus, 3 dynamic set tiers (Intro · Expansion · Research), background blur & parameter chips',
+    goalHe: 'לאפשר תיעוד סומטי רגוע וממוקד ללא הצפה חזותית — מנגיעה מהירה במושג אחד ועד חקירת עומק של כל הפרמטרים בציר לפי הסט הפעיל.',
+    goalEn: 'Enable calm, focused somatic logging without visual overwhelm — from touching a single concept to exploring every parameter in the active set.',
+    mechanismHe: 'בחירת ציר אחד מתוך 4 בצבעי הצירים הקבועים · 3 רמות (היכרות / הרחבה / חקר) לפי מכסות הסט הפעיל · סליידר Under ↔ Flow ↔ Over לכל פרמטר · ערפול רקע אוטומטי למיקוד.',
+    mechanismEn: 'Single active axis in fixed slot colors · 3 tiers (Intro / Expansion / Research) matching active set quotas · per-parameter Under ↔ Flow ↔ Over slider · automatic focus blur.',
     explanationHe:
-      'איך בנוי מסך התיעוד המעודכן:\n• ציר אחד בכל פעם: בראש המסך בוחרים אחד מתוך 4 צירי המטריצה (ללא מספור, בצבע המדויק של הציר מהמטריצה). ניתן לעבור בין הצירים בלחיצה או דרך כפתורי "ציר קודם / ציר הבא".\n• 3 רמות פירוט מופרדות בקו ורווח: בתוך כל ציר מופיעות שלוש רמות שנפתחות בלחיצה על החץ בלבד — היכרות (3 מושגי יסוד), מתקדם (5 מושגים) וחקר (22 מושגים). כשאף רמה אינה פתוחה, חץ הפתיחה של רמת "היכרות" מודגש ומהבהב בעדינות אחת ל־2 שניות כהזמנה להתחיל.\n• מיקוד חזותי וערפול רקע: בעת פתיחת ציר, פרמטר או תיבת פירוט, שאר חלקי המסך מתערפלים בעדינות כדי לאפשר קשב מלא.\n• שלב "פרטי מפגש ותובנות": מציג את 4 צירי המטריצה לבחירת הציר המרכזי ואת הפרמטרים שסימנת (או מושגי היכרות מוצעים) כתגיות לחיצות — לחיצה על כל פרמטר משלבת את שמו ישירות בתוך הערות הרפלקציה.',
+      'איך בנוי מסך התיעוד המעודכן:\n• ציר אחד בכל פעם לפי הסט הפעיל: בראש המסך בוחרים אחד מתוך 4 הצירים של הסט הנבחר בפרופיל (בצבעי הצירים הקבועים). ניתן לעבור בין הצירים בלחיצה או דרך כפתורי "ציר קודם / ציר הבא".\n• 3 רמות פירוט דינמיות: בתוך כל ציר מופיעות שלוש רמות — היכרות, הרחבה (מתקדם) וחקר — שמכסות הפרמטרים שלהן נקבעות אוטומטית לפי הסט הפעיל (`tier1Max / tier2Max / tier3Max`). כשאף רמה אינה פתוחה, חץ הפתיחה של רמת "היכרות" מודגש ומהבהב בעדינות כהזמנה להתחיל.\n• מיקוד חזותי וערפול רקע: בעת פתיחת ציר, פרמטר או תיבת פירוט, שאר חלקי המסך מתערפלים בעדינות כדי לאפשר קשב מלא.\n• שלב "פרטי מפגש ותובנות": מציג את 4 צירי הסט הפעיל לבחירת הציר המרכזי ואת הפרמטרים שסימנת כתגיות לחיצות — לחיצה על כל פרמטר משלבת את שמו ישירות בתוך הערות הרפלקציה.',
     explanationEn:
-      'How the updated +Log screen works:\n• One Axis at a Time: Select any of the 4 Matrix-colored axes at the top. Move between axes directly or with Prev/Next buttons.\n• 3 Progressive Tiers: Inside each axis, three clearly separated tiers open via a clean arrow button — Intro (3 concepts), Advanced (5 concepts), and Research (22 concepts). When no tier is open, the Intro arrow gently pulses every 2 seconds as an invitation to begin.\n• Visual Focus & Background Blur: Opening an axis, parameter detail, or section softly blurs surrounding elements so you can focus.\n• Session Details & Insights Step: Displays the 4 Matrix axes and clickable chips for your touched parameters (or suggested Intro concepts) — tap any parameter chip to insert it directly into your reflection notes.',
+      'How the updated +Log screen works:\n• One Axis at a Time from the Active Set: Select any of the 4 axes defined by your active Profile set (in fixed slot colors). Move between axes directly or with Prev/Next buttons.\n• 3 Dynamic Progressive Tiers: Inside each axis, three tiers — Intro, Expansion, and Research — adapt automatically to the active set thresholds (`tier1Max / tier2Max / tier3Max`). When no tier is open, the Intro arrow gently pulses as an invitation to begin.\n• Visual Focus & Background Blur: Opening an axis, parameter detail, or section softly blurs surrounding elements so you can focus.\n• Session Details & Insights Step: Displays your active set axes and clickable chips for your touched parameters — tap any chip to insert it directly into your reflection notes.',
     ratingLevels: [],
     practicalTipsHe: [
       'אפשר להסתפק בציר אחד ובמושג אחד מרמת "היכרות" — איכות ההתבוננות חשובה יותר מכמות הסעיפים.',
@@ -1597,9 +1601,9 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     subtitleHe: 'על מהות הרפלקציה, הצעות תרגול, התייעצות אנושית ובינה, מאגר הידע, 5 שפות, תנאי רישיון ומפתח האפליקציה',
     subtitleEn: 'Reflection philosophy, practice suggestions, AI & human guidance, Knowledge Base, 5 languages, license & developer',
     explanationHe:
-      'מהות הרפלקציה והתרגול:\nEYE-on-CI מציעה מרחב רפלקציה סומטי לקונטקט אימפרוביזציה ודיאלוג גופני. במקום דירוג הישגי מספרי, הרעיון הוא פיתוח קשב עדין המבחין בין תת-תגובה (Under) לעודף (Over), תוך חתירה לנקודת האיזון במרכז ה־Flow. הצעות התרגול ו־6 ה־Scores המודרכים מאפשרים מעבר מהיר מצ׳ק-אין תחושתי לעבודה מעשית.\n\nהתייעצות אנושית או עם בינה:\nהאפליקציה משלבת יועץ סומטי חכם (הנעזר במודלי שפה בטוחים) לצד אפשרות למשוב והתייעצות עם מורים ושותפים לדרך, ומעודדת חקירה עמוקה של שאלות אישיות וקבוצתיות.\n\nמתרגל מתקדם, וותיקים ומתעמקים:\n• למתרגל מתקדם: אפשרות להרחבת המנעד דרך פתיחת רמות מתקדם וחקר בכל אחד מ־4 הצירים (מכניקה, תפיסה, זמן ואתיקה).\n• לוותיקים ומתעמקים: חיבור הדוק בין מאגר הידע המרכזי (Master Matrix) לבין המטריצה והאפליקציה. יכולת מלאה למנהלים לערוך ולתרגם מושגי מטריצה ב־5 שפות, לשנות את סדר ההצגה, לתרום למאגר הידע ולערוך מקורות באופן שוטף.\n\nתנאי רישיון וזכויות יוצרים (CC BY-NC-ND 4.0):\n© כל זכויות היוצרים שמורות ל־EYE-on-CI ולזוהר רבינוביץ׳. ניתן לשתף ולהפיץ את האפליקציה והתכנים כפי שהם בציון קרדיט ליוצר — ללא מסחור (שימוש לא-מסחרי בלבד) וללא שינוי ונגזרות ללא אישור מראש בכתב.\n\nמפתח האפליקציה:\nפותח באהבה ובמסירות על ידי זוהר רבינוביץ׳ — רקדן, חוקר תנועה ומפתח סומטי. לכל שאלה, הצעה או שיתוף ניתן לפנות ישירות במייל: zoharrb@gmail.com.',
+      'מהות הרפלקציה והתרגול:\nEYE-on-CI מציעה מרחב רפלקציה סומטי לקונטקט אימפרוביזציה ודיאלוג גופני. במקום דירוג הישגי מספרי, הרעיון הוא פיתוח קשב עדין המבחין בין תת-תגובה (Under) לעודף (Over), תוך חתירה לנקודת האיזון במרכז ה־Flow. הצעות התרגול ו־6 ה־Scores המודרכים מאפשרים מעבר מהיר מצ׳ק-אין תחושתי לעבודה מעשית.\n\nהתייעצות אנושית או עם בינה:\nהאפליקציה משלבת יועץ סומטי חכם (הנעזר במודלי שפה בטוחים) לצד אפשרות למשוב והתייעצות עם מורים ושותפים לדרך, ומעודדת חקירה עמוקה של שאלות אישיות וקבוצתיות.\n\nמתרגל מתקדם, וותיקים ומתעמקים:\n• למתרגל מתקדם: אפשרות להרחבת המנעד דרך פתיחת רמות הרחבה וחקר בכל אחד מ־4 הצירים, וכן בחירת סט צירים ופרמטרים מותאם מתוך פרופיל המשתמש (Schema v2).\n• לוותיקים ומתעמקים: חיבור הדוק בין מאגר הידע המרכזי (Master Matrix) ומסמך הנתונים המאוחד (matrices/eye_on_ci או קובץ JSON מיוצא eye-on-ci-all-sets-*.json) לבין האפליקציה. מאגר הפרמטרים האחוד (120+ מושגים, ניתן להרחבה עד 300) מאפשר עריכה ב־5 שפות, בניית סטים מרובים של 4 צירים, שמירה מלאה של היסטוריית הרפלקציות, תרומות למאגר הידע ועריכת מקורות.\n\nתנאי רישיון וזכויות יוצרים (CC BY-NC-ND 4.0):\n© כל זכויות היוצרים שמורות ל־EYE-on-CI ולזוהר רבינוביץ׳. ניתן לשתף ולהפיץ את האפליקציה והתכנים כפי שהם בציון קרדיט ליוצר — ללא מסחור (שימוש לא-מסחרי בלבד) וללא שינוי ונגזרות ללא אישור מראש בכתב.\n\nמפתח האפליקציה:\nפותח באהבה ובמסירות על ידי זוהר רבינוביץ׳ — רקדן, חוקר תנועה ומפתח סומטי. לכל שאלה, הצעה או שיתוף ניתן לפנות ישירות במייל: zoharrb@gmail.com.',
     explanationEn:
-      'Reflection Philosophy & Practice:\nEYE-on-CI offers a somatic reflection environment for Contact Improvisation. Beyond numeric grading, the practice cultivates a qualitative compass between Under and Over, aiming at balanced Flow. Guided Scores and practice suggestions support immediate transition from bodily check-in to practice.\n\nHuman & AI Inquiries:\nThe app integrates an intelligent somatic guide alongside peer and teacher feedback channels to deepen inquiry into personal and shared physical questions.\n\nAdvanced Practitioners & Veteran Dancers:\n• For Advanced Dancers: Deepening range across 4 axes through progressive Advanced and Research tiers.\n• For Veterans & Deep Inquirers: Direct integration between the Master Knowledge Base and the interactive Matrix. Managers can edit and translate matrix concepts across 5 languages, reorder axes, contribute to the knowledge base, and curate sources.\n\nLicense & Copyright Terms (CC BY-NC-ND 4.0):\n© All copyrights reserved to EYE-on-CI & Zohar Rabinovitch. Shareable in its original form with attribution — strictly Non-Commercial and No Derivatives or modifications without prior written permission.\n\nAbout the Developer:\nCreated with passion by Zohar Rabinovitch — dancer, movement researcher, and somatic software developer. For questions, suggestions, or collaborations, reach out at zoharrb@gmail.com.',
+      'Reflection Philosophy & Practice:\nEYE-on-CI offers a somatic reflection environment for Contact Improvisation. Beyond numeric grading, the practice cultivates a qualitative compass between Under and Over, aiming at balanced Flow. Guided Scores and practice suggestions support immediate transition from bodily check-in to practice.\n\nHuman & AI Inquiries:\nThe app integrates an intelligent somatic guide alongside peer and teacher feedback channels to deepen inquiry into personal and shared physical questions.\n\nAdvanced Practitioners & Veteran Dancers:\n• For Advanced Dancers: Deepening range across 4 axes through progressive Expansion and Research tiers, plus choosing an active 4-axis parameter set in Profile (Schema v2).\n• For Veterans & Deep Inquirers: Direct integration between the Master Knowledge Base, unified Schema v2 data (`matrices/eye_on_ci` or exported `eye-on-ci-all-sets-*.json`), and the app. The unified parameter pool (120+ concepts, expandable up to 300) supports 5-language editing, multiple 4-axis sets with full history preservation, knowledge base contributions, and source curation.\n\nLicense & Copyright Terms (CC BY-NC-ND 4.0):\n© All copyrights reserved to EYE-on-CI & Zohar Rabinovitch. Shareable in its original form with attribution — strictly Non-Commercial and No Derivatives or modifications without prior written permission.\n\nAbout the Developer:\nCreated with passion by Zohar Rabinovitch — dancer, movement researcher, and somatic software developer. For questions, suggestions, or collaborations, reach out at zoharrb@gmail.com.',
     ratingLevels: [],
     practicalTipsHe: [
       'השתמשו בכפתור העין העליון (למנהלים) או במדריך המלא כדי לחקור לעומק את כל שכבות המטריצה והידע.',
@@ -1619,23 +1623,27 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
   {
     id: 'GUIDE_PROFILE_INTENTIONS',
     guideSection: 'philosophy',
-    titleHe: 'פרופיל, כוונות תנועה, שפה ואחסון (מקומי / ענן)',
-    titleEn: 'Profile, Movement Intentions, Language & Storage (Local / Cloud)',
-    subtitleHe: 'העדפות מגע וגבולות, סנכרון ענן או שמירה מקומית בדפדפן וריבוי שפות',
-    subtitleEn: 'Touch & boundary preferences, cloud sync vs. local browser storage, and multilingual support',
+    titleHe: 'פרופיל: בחירת סט צירים ופרמטרים פעיל, כוונות, שפה ואחסון',
+    titleEn: 'Profile: Active Axis & Parameter Set, Intentions, Language & Storage',
+    subtitleHe: 'בחירת סט 4 צירים פעיל (Schema v2), טעינת קובץ JSON, העדפות גבולות, סנכרון ענן וריבוי שפות',
+    subtitleEn: 'Choose active 4-axis set (Schema v2), load JSON export, boundary preferences, cloud sync & languages',
     explanationHe:
-      'במסך הפרופיל וההגדרות ניתן להתאים את האפליקציה לצרכים האישיים שלך:\n• פרטי רקדן והעדפות גבולות: תיעוד אישי של תפקידך במרחב, העדפות תקשורת וגבולות וכוונות התרגול שלך.\n• אחסון מקומי מול סנכרון ענן: ניתן לעבוד במצב מקומי מלא על המכשיר או להתחבר לחשבון לסנכרון הרפלקציות בענן בין מכשירים.\n• שפה ונגישות: החלפה מהירה בין עברית, אנגלית ושפות נוספות מהכפתור בראש האפליקציה או ממסך הפרופיל.',
+      'במסך הפרופיל וההגדרות ניתן להתאים את האפליקציה לצרכים האישיים שלך:\n• סט צירים ופרמטרים פעיל (Schema v2): בחר מבין כלל הסטים המסונכרנים ממסמך המטריצה (`matrices/eye_on_ci`) או טען קובץ ייצוא JSON (`eye-on-ci-all-sets-*.json`). כל כרטיס סט מציג את שמות 4 הצירים בצבעיהם הקבועים, כמות הפרמטרים בכל ציר ומכסות 3 הרמות (היכרות / הרחבה / חקר). הבחירה נשמרת אוטומטית בפרופיל (ובאחסון המקומי בדפדפן) ומעדכנת מיד את כל מסכי האפליקציה — תוך שמירה מלאה על כל היסטוריית הלמידה, היומנים והרפלקציות הקודמות בזכות מזהי פרמטרים אחידים (`parameter.id`). בכל עת ניתן ללחוץ על "איפוס לברירת המחדל של המערכת".\n• פרטי רקדן והעדפות גבולות: תיעוד אישי של תפקידך במרחב, העדפות תקשורת וגבולות וכוונות התרגול שלך.\n• אחסון מקומי מול סנכרון ענן: ניתן לעבוד במצב מקומי מלא על המכשיר או להתחבר לחשבון לסנכרון הרפלקציות והסט הנבחר בענן בין מכשירים.\n• שפה ונגישות: החלפה מהירה בין עברית, אנגלית ושפות נוספות מהכפתור בראש האפליקציה או ממסך הפרופיל.',
     explanationEn:
-      'Customize your personal practice environment in Profile & Settings:\n• Dancer Identity & Boundary Preferences: Record your role, boundary communication preferences, and practice intentions.\n• Local vs. Cloud Storage: Keep reflections locally on your device or sign in to sync across devices in the cloud.\n• Language & Accessibility: Switch languages anytime from the top header badge or Profile settings.',
+      'Customize your personal practice environment in Profile & Settings:\n• Active Axis & Parameter Set (Schema v2): Pick from all synced sets (`matrices/eye_on_ci`) or upload an exported JSON bundle (`eye-on-ci-all-sets-*.json`). Each set card previews its 4 axes in fixed slot colors, parameter counts, and 3-tier quotas (Intro / Expansion / Research). Your choice is saved to your profile (and localStorage fallback) and immediately updates every screen — while preserving 100% of your prior learning history, journals, and reflections via canonical parameter IDs (`parameter.id`). You can reset to the system default at any time.\n• Dancer Identity & Boundary Preferences: Record your role, boundary communication preferences, and practice intentions.\n• Local vs. Cloud Storage: Keep reflections locally on your device or sign in to sync your reflections and active set across devices.\n• Language & Accessibility: Switch languages anytime from the top header badge or Profile settings.',
     ratingLevels: [],
     practicalTipsHe: [
+      'מעבר בין סטים שומר במלואו על כל הרפלקציות והיומנים שכבר תיעדת — גם פרמטרים היסטוריים שלא נמצאים בסט החדש ימשיכו להופיע בשמם המלא מתוך המאגר האחוד.',
+      'אם סט שבחרת בעבר הוסר בעדכון חדש, האפליקציה תעבור בצורה חלקה לסט ברירת המחדל ותציג הודעה עדינה.',
       'לחץ על אייקון הענן בראש האפליקציה בכל עת כדי לבדוק או לשנות את מצב השמירה שלך.',
     ],
     practicalTipsEn: [
+      'Switching sets preserves 100% of your past reflections and journals — historical parameters outside the active set still display their full titles from the unified pool.',
+      'If a previously selected set is removed in a future update, the app smoothly switches to the system default and shows a gentle notification.',
       'Click the cloud icon in the top header anytime to inspect or switch your storage mode.',
     ],
     quickActions: [
-      { labelHe: 'פתח פרופיל והגדרות', labelEn: 'Open Profile & Settings', target: 'profile', accentColor: '#0369A1' },
+      { labelHe: 'פתח פרופיל ובחירת סט צירים', labelEn: 'Open Profile & Set Selector', target: 'profile', accentColor: '#0369A1' },
       { labelHe: 'הסבר על אחסון מקומי וענן', labelEn: 'Storage Options Explainer', target: 'storage', accentColor: '#0F766E' },
     ],
   },

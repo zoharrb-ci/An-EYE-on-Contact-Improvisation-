@@ -126,7 +126,8 @@ service cloud.firestore {
           'uid', 'name', 'levelTitle', 'bio', 'yearsDanced', 'primaryRole',
           'touchPreference', 'activeIntentions', 'totalJamHours', 'currentStreakWeeks',
           'completedInquiriesCount', 'savedRecordsCount', 'preferredRecordMode',
-          'preferredConversationMode', 'preferredLanguage', 'personalJourney', 'createdAt', 'updatedAt'
+          'preferredConversationMode', 'preferredLanguage', 'selectedSetId',
+          'personalJourney', 'createdAt', 'updatedAt'
         ]) &&
         data.uid == userId &&
         isStringBounded(data.uid, 1, 128) &&
@@ -146,6 +147,7 @@ service cloud.firestore {
         data.preferredRecordMode in ['cards', 'timeline', 'categorized', 'compact'] &&
         data.preferredConversationMode in ['chat', 'accordion', 'insights', 'flashcards'] &&
         isStringBounded(data.preferredLanguage, 2, 10) &&
+        (!('selectedSetId' in data) || data.selectedSetId == null || isStringBounded(data.selectedSetId, 0, 128)) &&
         (!('personalJourney' in data) || isValidPersonalJourney(data.personalJourney));
     }
 
@@ -423,6 +425,29 @@ service cloud.firestore {
         data.createdAtMs is int && data.createdAtMs > 0;
     }
 
+    function isValidMatrixBundle(data) {
+      return data.keys().hasAll(['versionNumber', 'summary']) &&
+        data.keys().hasOnly([
+          'schemaVersion', 'versionNumber', 'summary', 'defaultSetId',
+          'tier1Max', 'tier2Max', 'tier3Max', 'thresholds',
+          'sets', 'unifiedParameters', 'parameters', 'axes',
+          'updatedAt', 'updatedBy', 'exportedAt'
+        ]) &&
+        (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10)) &&
+        (data.versionNumber is int || data.versionNumber is number) &&
+        data.versionNumber >= 0 &&
+        isStringBounded(data.summary, 0, 2000) &&
+        (!('defaultSetId' in data) || isStringBounded(data.defaultSetId, 1, 128)) &&
+        (!('tier1Max' in data) || (data.tier1Max is int && data.tier1Max >= 1 && data.tier1Max <= 300)) &&
+        (!('tier2Max' in data) || (data.tier2Max is int && data.tier2Max >= 1 && data.tier2Max <= 300)) &&
+        (!('tier3Max' in data) || (data.tier3Max is int && data.tier3Max >= 1 && data.tier3Max <= 300)) &&
+        (!('thresholds' in data) || data.thresholds is map) &&
+        (!('sets' in data) || (data.sets is list && data.sets.size() <= 30)) &&
+        (!('unifiedParameters' in data) || (data.unifiedParameters is list && data.unifiedParameters.size() <= 300)) &&
+        (!('parameters' in data) || (data.parameters is list && data.parameters.size() <= 300)) &&
+        (!('axes' in data) || (data.axes is list && data.axes.size() <= 4));
+    }
+
     // --- Collection Rules ---
     match /users/{userId}/profile/{docId} {
       allow get: if docId == 'main' && isOwner(userId);
@@ -442,7 +467,8 @@ service cloud.firestore {
           'name', 'levelTitle', 'bio', 'yearsDanced', 'primaryRole',
           'touchPreference', 'activeIntentions', 'totalJamHours', 'currentStreakWeeks',
           'completedInquiriesCount', 'savedRecordsCount', 'preferredRecordMode',
-          'preferredConversationMode', 'preferredLanguage', 'personalJourney', 'updatedAt'
+          'preferredConversationMode', 'preferredLanguage', 'selectedSetId',
+          'personalJourney', 'updatedAt'
         ]);
       allow delete: if false;
     }
@@ -642,6 +668,18 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'managerNote', 'updatedAt']);
       allow delete: if isValidId(feedbackId) && isSuperManager();
+    }
+
+    match /matrices/{matrixId} {
+      allow get: if matrixId == 'eye_on_ci';
+      allow list: if false;
+      allow create: if matrixId == 'eye_on_ci' &&
+        isSuperManager() &&
+        isValidMatrixBundle(incoming());
+      allow update: if matrixId == 'eye_on_ci' &&
+        isSuperManager() &&
+        isValidMatrixBundle(incoming());
+      allow delete: if false;
     }
   }
 }

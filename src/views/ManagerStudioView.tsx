@@ -46,8 +46,9 @@ import {
 } from '../firebase/firebaseClient';
 import { listGoogleDocs, readGoogleDocContent } from '../services/googleDocsService';
 import { ROOT_SUPER_MANAGER_EMAIL } from '../i18n/languages';
-import { DEFAULT_SITE_CONFIG, SOMATIC_AXES, getAxisShortLabel } from '../data/seedData';
-import { GUIDED_SCORES, MATRIX_PARAMETERS } from '../data/matrixData';
+import { DEFAULT_SITE_CONFIG } from '../data/seedData';
+import { GUIDED_SCORES } from '../data/matrixData';
+import { useActiveMatrixSet } from '../hooks/useActiveMatrixSet';
 
 type StudioTab = 'content' | 'titles' | 'feedback' | 'import' | 'roster';
 
@@ -71,6 +72,12 @@ export const ManagerStudioView: React.FC = () => {
     language,
     tr,
   } = useContactWays();
+  const {
+    activeAxes,
+    projectedParameters,
+    getAxisShortLabel,
+    getParameterById,
+  } = useActiveMatrixSet();
 
   const isHe = language === 'he';
   const [tab, setTab] = useState<StudioTab>('content');
@@ -83,7 +90,7 @@ export const ManagerStudioView: React.FC = () => {
   const [onlyRecommendedFilter, setOnlyRecommendedFilter] = useState(false);
   const [matrixFilterAxis, setMatrixFilterAxis] = useState<'all' | ReflectionAxisId>('all');
   const [matrixSearchQuery, setMatrixSearchQuery] = useState('');
-  const [selectedParamId, setSelectedParamId] = useState<string>(MATRIX_PARAMETERS[0]?.id || 'mechanics-01');
+  const [selectedParamId, setSelectedParamId] = useState<string>(projectedParameters[0]?.id || 'mechanics-01');
   const [paramHighlightedDraft, setParamHighlightedDraft] = useState(false);
   const [paramNoteHeDraft, setParamNoteHeDraft] = useState('');
   const [paramNoteEnDraft, setParamNoteEnDraft] = useState('');
@@ -148,17 +155,17 @@ export const ManagerStudioView: React.FC = () => {
 
   const filteredMatrixParams = useMemo(() => {
     const q = matrixSearchQuery.trim().toLowerCase();
-    return MATRIX_PARAMETERS.filter((p) => {
+    return projectedParameters.filter((p) => {
       if (matrixFilterAxis !== 'all' && p.axisId !== matrixFilterAxis) return false;
       if (!q) return true;
       return `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.flowDesc.he} ${p.overDesc.he}`
         .toLowerCase()
         .includes(q);
     });
-  }, [matrixFilterAxis, matrixSearchQuery]);
+  }, [matrixFilterAxis, matrixSearchQuery, projectedParameters]);
 
   const activeMatrixParam =
-    MATRIX_PARAMETERS.find((p) => p.id === selectedParamId) || MATRIX_PARAMETERS[0];
+    getParameterById(selectedParamId) || projectedParameters[0];
 
   useEffect(() => {
     const existing = curatedParamNotes[selectedParamId];
@@ -936,9 +943,14 @@ export const ManagerStudioView: React.FC = () => {
                   onChange={(e) => setMatrixFilterAxis(e.target.value as 'all' | ReflectionAxisId)}
                   className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-1.5 text-xs"
                 >
-                  <option value="all">{tr('כל 4 הצירים (120)', 'All 4 Axes (120)')}</option>
-                  {SOMATIC_AXES.map((a) => (
-                    <option key={a.type} value={a.type}>
+                  <option value="all">
+                    {tr(
+                      `כל 4 הצירים (${projectedParameters.length})`,
+                      `All 4 Axes (${projectedParameters.length})`,
+                    )}
+                  </option>
+                  {activeAxes.map((a) => (
+                    <option key={a.slotId} value={a.type}>
                       {isHe ? a.titleHe : a.titleEn}
                     </option>
                   ))}
@@ -961,12 +973,12 @@ export const ManagerStudioView: React.FC = () => {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate">
-                            #{p.index} {isHe ? p.title.he : p.title.en}
+                            #{p.order ?? p.index} {isHe ? p.title.he : p.title.en}
                           </span>
                           {note?.highlighted && <span className="text-[#D97706]">★</span>}
                         </div>
                         <div className="mt-0.5 text-[10px] text-[#64748B]">
-                          {getAxisShortLabel(p.axisId, language)}
+                          {getAxisShortLabel(p.axisId)}
                         </div>
                       </button>
                     );
@@ -1037,11 +1049,11 @@ export const ManagerStudioView: React.FC = () => {
                       }
                       className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
                     >
-                      {!SOMATIC_AXES.some((a) => a.type === recForm.axisType) && (
+                      {!activeAxes.some((a) => a.type === recForm.axisType) && (
                         <option value={recForm.axisType}>{recForm.axisType} (Legacy)</option>
                       )}
-                      {SOMATIC_AXES.map((a) => (
-                        <option key={a.type} value={a.type}>
+                      {activeAxes.map((a) => (
+                        <option key={a.slotId} value={a.type}>
                           {isHe ? a.titleHe : a.titleEn}
                         </option>
                       ))}
@@ -1378,7 +1390,7 @@ export const ManagerStudioView: React.FC = () => {
               <div className="space-y-4">
                 <div>
                   <div className="text-xs font-semibold text-[#4F46E5]">
-                    {getAxisShortLabel(activeMatrixParam.axisId, language)} · #{activeMatrixParam.index}
+                    {getAxisShortLabel(activeMatrixParam.axisId)} · #{activeMatrixParam.order ?? activeMatrixParam.index}
                   </div>
                   <h2 className="mt-0.5 text-base font-bold text-[#1E293B]">
                     {isHe ? activeMatrixParam.title.he : activeMatrixParam.title.en}

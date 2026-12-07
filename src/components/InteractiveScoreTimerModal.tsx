@@ -14,9 +14,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import { getGuidedScoreForTone } from '../data/matrixData';
-import { getAxisShortLabel } from '../data/seedData';
 
 function formatClock(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -36,6 +35,7 @@ export const InteractiveScoreTimerModal: React.FC = () => {
     language,
     tr,
   } = useContactWays();
+  const { getAxisShortLabel } = useActiveMatrixSet();
 
   const isHe = language === 'he';
   const [stepIndex, setStepIndex] = useState(0);
@@ -219,7 +219,7 @@ export const InteractiveScoreTimerModal: React.FC = () => {
                 style={{ color: scoreConfig.accentColor }}
               >
                 <Flower2 className="h-3.5 w-3.5" />
-                {getAxisShortLabel(scoreConfig.axisId, language)}
+                {getAxisShortLabel(scoreConfig.axisId)}
               </span>
               <span aria-hidden="true">·</span>
               <span>{isHe ? scoreConfig.authorHe : scoreConfig.authorEn}</span>

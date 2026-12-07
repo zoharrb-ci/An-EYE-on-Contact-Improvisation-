@@ -1,25 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Cloud,
+  FileJson,
   Globe,
   Home,
-  Info,
+  Layers,
   LogOut,
   Mail,
   MessageSquarePlus,
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
+  Upload,
+  X,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
-import { ConversationViewMode, RecordViewMode } from '../types/contactWays';
+import { ConversationViewMode, MatrixDataBundle, RecordViewMode } from '../types/contactWays';
 import { getLanguageMeta } from '../i18n/languages';
 import { GoogleSignInButton } from '../components/StorageExplainerModal';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
-type ProfileSectionId = 'identity' | 'storage' | 'language' | 'preferences' | 'about';
+type ProfileSectionId = 'sets' | 'identity' | 'storage' | 'language' | 'preferences' | 'about';
 
 export const ProfileView: React.FC = () => {
   const {
@@ -46,10 +51,23 @@ export const ProfileView: React.FC = () => {
     siteConfig,
     setFeedbackOpen,
     setAboutOpen,
+    matrixBundle,
+    matrixSets,
+    defaultMatrixSetId,
+    activeMatrixSet,
+    selectMatrixSet,
+    resetToDefaultMatrixSet,
+    importMatrixBundleJson,
+    clearImportedMatrixJson,
+    importedMatrixFileName,
+    profileFocusSection,
+    clearProfileFocusSection,
     tr,
   } = useContactWays();
 
-  const [openSection, setOpenSection] = useState<ProfileSectionId | null>(null);
+  const [openSection, setOpenSection] = useState<ProfileSectionId | null>(() =>
+    profileFocusSection === 'sets' ? 'sets' : null,
+  );
   const [name, setName] = useState(dancerProfile.name);
   const [levelTitle, setLevelTitle] = useState(dancerProfile.levelTitle);
   const [bio, setBio] = useState(dancerProfile.bio);
@@ -59,6 +77,18 @@ export const ProfileView: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [setStatusMsg, setSetStatusMsg] = useState<{ type: 'ok' | 'error'; text: string } | null>(
+    null,
+  );
+  const [switchingSetId, setSwitchingSetId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (profileFocusSection === 'sets') {
+      setOpenSection('sets');
+      clearProfileFocusSection();
+    }
+  }, [profileFocusSection, clearProfileFocusSection]);
 
   useEffect(() => {
     setName(dancerProfile.name);
@@ -70,6 +100,77 @@ export const ProfileView: React.FC = () => {
   }, [dancerProfile]);
 
   const langMeta = getLanguageMeta(language);
+
+  const handleSelectSet = async (setId: string) => {
+    setSwitchingSetId(setId);
+    setSetStatusMsg(null);
+    try {
+      await selectMatrixSet(setId);
+      const chosen = matrixSets.find((s) => s.id === setId);
+      const chosenName = chosen ? tr(chosen.nameHe, chosen.nameEn) : setId;
+      setSetStatusMsg({
+        type: 'ok',
+        text: tr(
+          `הסט "${chosenName}" הופעל ונשמר בפרופיל שלך. כל המסכים עודכנו מיידית.`,
+          `Set "${chosenName}" is now active and saved to your profile. All views updated immediately.`,
+        ),
+      });
+    } finally {
+      setSwitchingSetId(null);
+    }
+  };
+
+  const handleResetToDefaultSet = async () => {
+    setSwitchingSetId('__reset__');
+    setSetStatusMsg(null);
+    try {
+      await resetToDefaultMatrixSet();
+      setSetStatusMsg({
+        type: 'ok',
+        text: tr(
+          'אופס חזרה לסט ברירת המחדל של המערכת.',
+          'Reset back to the system default set.',
+        ),
+      });
+    } finally {
+      setSwitchingSetId(null);
+    }
+  };
+
+  const handleMatrixJsonFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '')) as MatrixDataBundle;
+        const result = importMatrixBundleJson(parsed, file.name);
+        if (result.ok) {
+          setSetStatusMsg({
+            type: 'ok',
+            text: tr(
+              `נטען קובץ "${file.name}" בהצלחה (${result.setsCount} סטים · ${result.paramsCount} פרמטרים במאגר האחוד).`,
+              `Loaded "${file.name}" successfully (${result.setsCount} sets · ${result.paramsCount} unified parameters).`,
+            ),
+          });
+        } else {
+          setSetStatusMsg({
+            type: 'error',
+            text:
+              result.error ||
+              tr('פורמט קובץ JSON אינו תואם למבנה המטריצה.', 'JSON format does not match matrix schema.'),
+          });
+        }
+      } catch {
+        setSetStatusMsg({
+          type: 'error',
+          text: tr('לא ניתן לקרוא את קובץ ה-JSON. ודא שזהו קובץ ייצוא תקין.', 'Could not parse JSON file. Please verify it is a valid export.'),
+        });
+      }
+    };
+    reader.readAsText(file);
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +218,263 @@ export const ProfileView: React.FC = () => {
             onOpenFullGuide={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
           />
         </div>
+        <button
+          type="button"
+          onClick={() => setOpenSection('sets')}
+          className="inline-flex max-w-[55%] items-center gap-1.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors"
+          title={tr('סט צירים ופרמטרים פעיל', 'Active Axis & Parameter Set')}
+        >
+          <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+          <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+        </button>
       </section>
+
+      <MinimalDisclosureBox
+        title={tr('סט צירים ופרמטרים פעיל', 'Active Axis & Parameter Set')}
+        isOpen={openSection === 'sets'}
+        onToggle={() => setOpenSection((prev) => (prev === 'sets' ? null : 'sets'))}
+        infoTitle={tr('סט צירים ופרמטרים פעיל (Schema v2)', 'Active Axis & Parameter Set (Schema v2)')}
+        infoText={tr(
+          'כאן ניתן לבחור איזה סט של 4 צירים ופרמטרים יהיה פעיל בכל מסכי EYE-on-CI, או לטעון קובץ ייצוא (eye-on-ci-all-sets-*.json). מעבר בין סטים שומר במלואו על כל ההיסטוריה, היומנים והרפלקציות.',
+          'Choose which 4-axis parameter set is active across all EYE-on-CI screens, or load an exported JSON file (eye-on-ci-all-sets-*.json). Switching sets preserves 100% of your history, journals, and reflections.',
+        )}
+        onInfoClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
+        accentColor="#0D9488"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'sets'}
+      >
+        <div className="space-y-4">
+          {/* History preservation reassurance */}
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/80 p-3 text-xs text-[#115E59]">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+            <p className="leading-relaxed">
+              {tr(
+                'מעבר בין סטים שומר במלואו על כל היסטוריית הלמידה, היומנים, הסימונים והרפלקציות הקודמות שלך — מכיוון שלכל פרמטר מזהה אחיד (parameter.id) הנשמר בין כל הסטים.',
+                'Switching sets fully preserves all your previous learning history, journals, flagged parameters, and reflections — because every parameter shares a canonical ID across all sets.',
+              )}
+            </p>
+          </div>
+
+          {/* Active Data Source + Quick Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] px-3 py-2.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 text-[#57534E]">
+              <span className="font-semibold text-[#1C1917]">
+                {matrixBundle.source === 'json_file'
+                  ? tr(`קובץ JSON מקומי: ${importedMatrixFileName || 'ייצוא'}`, `Local JSON: ${importedMatrixFileName || 'export'}`)
+                  : matrixBundle.source === 'firestore'
+                    ? tr('מסונכרן חי (Firestore matrices/eye_on_ci)', 'Live Sync (Firestore matrices/eye_on_ci)')
+                    : tr('מאגר מובנה (ברירת מחדל)', 'Built-in Matrix Bundle')}
+              </span>
+              <span className="text-[#D6D3D1]">·</span>
+              <span>
+                {tr(
+                  `${matrixSets.length} סטים · ${matrixBundle.unifiedList.length} פרמטרים במאגר האחוד · v${matrixBundle.versionNumber}`,
+                  `${matrixSets.length} sets · ${matrixBundle.unifiedList.length} unified parameters · v${matrixBundle.versionNumber}`,
+                )}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleMatrixJsonFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#0284C7]/40 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0284C7] hover:bg-[#F0F9FF] transition-colors whitespace-nowrap"
+              >
+                <Upload className="h-3 w-3" />
+                <span>{tr('טען קובץ JSON', 'Load JSON File')}</span>
+              </button>
+
+              {matrixBundle.source === 'json_file' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearImportedMatrixJson();
+                    setSetStatusMsg({
+                      type: 'ok',
+                      text: tr(
+                        'קובץ ה-JSON המקומי הוסר. חזרה למקור הענן / ברירת המחדל.',
+                        'Local JSON cleared. Reverted to live cloud / built-in source.',
+                      ),
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-2 py-1 text-[11px] font-medium text-[#57534E] hover:text-red-600 transition-colors whitespace-nowrap"
+                >
+                  <X className="h-3 w-3" />
+                  <span>{tr('נקה קובץ מקומי', 'Clear Local JSON')}</span>
+                </button>
+              )}
+
+              {activeMatrixSet.id !== defaultMatrixSetId && (
+                <button
+                  type="button"
+                  onClick={handleResetToDefaultSet}
+                  disabled={switchingSetId !== null}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#14B8A6] bg-[#F0FDFA] px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 disabled:opacity-50 transition-colors whitespace-nowrap"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>{tr('איפוס לברירת המחדל של המערכת', 'Reset to System Default')}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {setStatusMsg && (
+            <div
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+                setStatusMsg.type === 'ok'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-red-200 bg-red-50 text-red-700'
+              }`}
+            >
+              {setStatusMsg.type === 'ok' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : (
+                <FileJson className="h-4 w-4 shrink-0" />
+              )}
+              <span>{setStatusMsg.text}</span>
+            </div>
+          )}
+
+          {/* Selectable Cards for All Available Sets */}
+          <div className="grid gap-3">
+            {matrixSets.map((setItem) => {
+              const isActive = setItem.id === activeMatrixSet.id;
+              const isSystemDefault = setItem.id === defaultMatrixSetId;
+              const isBusy = switchingSetId === setItem.id;
+              const totalSetParams = setItem.axes.reduce(
+                (sum, ax) => sum + ax.parameterIds.length,
+                0,
+              );
+
+              return (
+                <div
+                  key={setItem.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (!isActive && !isBusy) handleSelectSet(setItem.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !isActive && !isBusy) {
+                      e.preventDefault();
+                      handleSelectSet(setItem.id);
+                    }
+                  }}
+                  className={`group rounded-2xl border-2 p-4 text-start transition-all ${
+                    isActive
+                      ? 'border-[#0D9488] bg-[#F0FDFA]/50 shadow-xs'
+                      : 'cursor-pointer border-[#E7E5E4] bg-white hover:border-[#99F6E4] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="font-display text-sm font-bold text-[#0C0A09] sm:text-base">
+                          {tr(setItem.nameHe, setItem.nameEn)}
+                        </h3>
+                        {isActive && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#0D9488] px-2 py-0.5 text-[10px] font-bold text-white">
+                            <Check className="h-3 w-3" />
+                            {tr('פעיל כעת', 'Active')}
+                          </span>
+                        )}
+                        {isSystemDefault && (
+                          <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                            {tr('ברירת מחדל', 'Default')}
+                          </span>
+                        )}
+                      </div>
+                      {(setItem.descriptionHe || setItem.descriptionEn) && (
+                        <p className="text-xs leading-relaxed text-[#57534E]">
+                          {tr(setItem.descriptionHe, setItem.descriptionEn)}
+                        </p>
+                      )}
+                    </div>
+
+                    {!isActive && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectSet(setItem.id);
+                        }}
+                        className="shrink-0 rounded-xl border border-[#0D9488] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#0D9488] hover:text-white transition-colors disabled:opacity-50"
+                      >
+                        {isBusy
+                          ? tr('מחליף...', 'Switching...')
+                          : tr('בחר סט זה', 'Use This Set')}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* 4 Axes Preview with Fixed Slot Colors */}
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {setItem.axes.map((ax) => (
+                      <div
+                        key={ax.slotId}
+                        className="flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs"
+                        style={{
+                          borderColor: `${ax.slotColor}33`,
+                          backgroundColor: `${ax.slotColor}0D`,
+                        }}
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
+                            style={{ backgroundColor: ax.slotColor }}
+                          >
+                            {tr(ax.letterHe, ax.letterEn)}
+                          </span>
+                          <span
+                            className="truncate font-semibold"
+                            style={{ color: ax.slotColor }}
+                            title={tr(ax.titleHe, ax.titleEn)}
+                          >
+                            {tr(ax.shortLabelHe, ax.shortLabelEn)}
+                          </span>
+                        </div>
+                        <span className="font-mono-tabular shrink-0 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#44403C]">
+                          {ax.parameterIds.length}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tier Quotas Summary */}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E5E4]/80 pt-2.5 text-[11px] text-[#57534E]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[#1C1917]">
+                        {tr('מכסות 3 רמות לציר:', '3-Tier Quotas / Axis:')}
+                      </span>
+                      <span className="rounded-md bg-[#F0FDFA] px-1.5 py-0.5 font-medium text-[#0F766E]">
+                        {tr('היכרות', 'Intro')}: 1–{setItem.thresholds.tier1Max}
+                      </span>
+                      <span className="rounded-md bg-[#F0F9FF] px-1.5 py-0.5 font-medium text-[#0369A1]">
+                        {tr('הרחבה', 'Expansion')}: {setItem.thresholds.tier1Max + 1}–{setItem.thresholds.tier2Max}
+                      </span>
+                      <span className="rounded-md bg-[#F5F3FF] px-1.5 py-0.5 font-medium text-[#6D28D9]">
+                        {tr('חקר', 'Research')}: {setItem.thresholds.tier2Max + 1}–{setItem.thresholds.tier3Max}
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-[11px] font-semibold text-[#44403C]">
+                      {tr(`סה״כ ${totalSetParams} פרמטרים`, `${totalSetParams} total params`)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </MinimalDisclosureBox>
 
       <MinimalDisclosureBox
         title={tr('פרטי רקדן וכוונות תנועה', 'Dancer Identity & Intentions')}

@@ -8,11 +8,13 @@ import {
   HeartHandshake,
   Home,
   Info,
+  Layers,
   MessageSquare,
   MessageSquarePlus,
   PlusCircle,
   Shield,
   User,
+  X,
 } from 'lucide-react';
 import { ContactWaysProvider, useContactWays } from './context/ContactWaysContext';
 import { BRAND_LOGO_DATA_URI } from './assets/brandLogo';
@@ -58,6 +60,10 @@ const AppShell: React.FC = () => {
     simulatedGuestMode,
     setSimulatedGuestMode,
     rawIsActiveManager,
+    activeMatrixSet,
+    openProfileSetSelector,
+    matrixSetToast,
+    dismissMatrixSetToast,
     tr,
   } = useContactWays();
 
@@ -147,6 +153,21 @@ const AppShell: React.FC = () => {
           </div>
 
           <div className="space-y-3 border-t border-[#E7E5E4] pt-4">
+            <button
+              type="button"
+              onClick={openProfileSetSelector}
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/70 px-3 py-2 text-start text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 transition-colors"
+              title={tr('לחץ להחלפת סט הצירים והפרמטרים בפרופיל', 'Click to switch Axis & Parameter Set in Profile')}
+            >
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+              </span>
+              <span className="shrink-0 text-[10px] font-bold text-[#0D9488]">
+                {tr('החלף', 'Switch')}
+              </span>
+            </button>
+
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -246,6 +267,18 @@ const AppShell: React.FC = () => {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {/* Subtle Active Matrix Set Indicator -> Direct link to Profile Set Selector */}
+              <button
+                type="button"
+                onClick={openProfileSetSelector}
+                aria-label={tr('סט צירים ופרמטרים פעיל — לחץ להחלפה בפרופיל', 'Active Axis & Parameter Set — click to switch in Profile')}
+                title={`${tr('סט פעיל:', 'Active set:')} ${tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)} (${tr('לחץ להחלפה בפרופיל', 'click to switch in Profile')})`}
+                className="hidden max-w-[180px] items-center gap-1.5 rounded-lg border border-[#CCFBF1] bg-[#F0FDFA] px-2.5 h-8 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors md:inline-flex"
+              >
+                <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+              </button>
+
               {/* User Feedback Icon Button */}
               <button
                 type="button"
@@ -425,6 +458,26 @@ const AppShell: React.FC = () => {
           onClose={() => setSelectedRecord(null)}
           onDelete={deleteRecord}
         />
+      )}
+
+      {/* Gentle Matrix Set Fallback Toast */}
+      {matrixSetToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 start-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-2xl border border-[#14B8A6] bg-[#042F2E] px-4 py-3 text-xs text-white shadow-lg lg:bottom-6"
+        >
+          <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#5EEAD4]" />
+          <p className="flex-1 leading-relaxed">{matrixSetToast}</p>
+          <button
+            type="button"
+            onClick={dismissMatrixSetToast}
+            aria-label={tr('סגור הודעה', 'Dismiss notification')}
+            className="rounded-lg p-1 text-white/75 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       )}
     </div>
   );

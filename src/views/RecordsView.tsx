@@ -12,10 +12,9 @@ import {
   StretchHorizontal,
   X,
 } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import { RecordViewMode } from '../types/contactWays';
 import {
-  getAxisShortLabel,
   getPillarColor,
   getSoftBalanceLabel,
   normalizeRecordAxes,
@@ -42,6 +41,7 @@ export const RecordsView: React.FC = () => {
     language,
     tr,
   } = useContactWays();
+  const { getAxisShortLabel } = useActiveMatrixSet();
 
   const isHe = language === 'he';
 
@@ -220,7 +220,7 @@ export const RecordsView: React.FC = () => {
                       {isHe ? param.title.he : param.title.en}
                     </div>
                     <div className="text-[11px] text-[#475569]">
-                      {getAxisShortLabel(param.axisId, language)} · {trend.dominantState.toUpperCase()}
+                      {getAxisShortLabel(param.axisId)} · {trend.dominantState.toUpperCase()}
                     </div>
                   </div>
                   {param.suggestedScoreId && (

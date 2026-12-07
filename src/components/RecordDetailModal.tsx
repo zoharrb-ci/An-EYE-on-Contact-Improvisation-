@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { Calendar, Clock, Layers, Sparkles, Trash2, UserCheck, X } from 'lucide-react';
 import { MovementRecord } from '../types/contactWays';
 import {
-  SOMATIC_AXES,
-  getAxisShortLabel,
   getPillarColor,
   getSoftBalanceLabel,
   normalizeRecordAxes,
 } from '../data/seedData';
-import { getAxisPoleFeedback, getMatrixParameterById } from '../data/matrixData';
-import { useContactWays } from '../context/ContactWaysContext';
+import { getAxisPoleFeedback } from '../data/matrixData';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 
 export const RecordDetailModal: React.FC<{
   record: MovementRecord;
@@ -17,6 +15,7 @@ export const RecordDetailModal: React.FC<{
   onDelete: (id: string) => Promise<void>;
 }> = ({ record, onClose, onDelete }) => {
   const { language, tr } = useContactWays();
+  const { activeAxes, getAxisShortLabel, getParameterById } = useActiveMatrixSet();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -104,17 +103,17 @@ export const RecordDetailModal: React.FC<{
             </div>
 
             <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-              {SOMATIC_AXES.map((axis) => {
+              {activeAxes.map((axis) => {
                 const val = normalizedBalances[axis.type];
                 const pct = ((val + 5) / 10) * 100;
                 const pole = getAxisPoleFeedback(axis.type, val, language);
                 return (
-                  <div key={axis.type} className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3">
+                  <div key={axis.slotId} className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-[#1E293B]">
-                        {getAxisShortLabel(axis.type, language)}
+                        {getAxisShortLabel(axis.type)}
                       </span>
-                      <span className="text-[11px] font-medium" style={{ color: axis.accentColor }}>
+                      <span className="text-[11px] font-medium" style={{ color: axis.slotColor }}>
                         {getSoftBalanceLabel(val, language)}
                       </span>
                     </div>
@@ -126,7 +125,7 @@ export const RecordDetailModal: React.FC<{
                         className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-xs"
                         style={{
                           left: `${Math.max(4, Math.min(96, pct))}%`,
-                          backgroundColor: Math.abs(val) <= 1 ? '#0F766E' : axis.accentColor,
+                          backgroundColor: Math.abs(val) <= 1 ? '#0F766E' : axis.slotColor,
                         }}
                       />
                     </div>
@@ -155,7 +154,7 @@ export const RecordDetailModal: React.FC<{
               </h3>
               <div className="mt-2 space-y-2">
                 {record.flaggedParameters.map((fp) => {
-                  const param = getMatrixParameterById(fp.paramId);
+                  const param = getParameterById(fp.paramId);
                   if (!param) return null;
                   const stateDesc =
                     fp.state === 'under'

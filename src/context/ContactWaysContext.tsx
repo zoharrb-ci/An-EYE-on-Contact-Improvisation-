@@ -16,10 +16,18 @@ import {
   HereAndNowTone,
   ManagerAccount,
   ManagerPrivileges,
+  MatrixDataBundle,
+  MatrixParameter,
+  MatrixSlotId,
   MovementRecord,
   PersonalJourney,
   RecordViewMode,
+  ReflectionAxisId,
+  ResolvedMatrixAxis,
+  ResolvedMatrixBundle,
+  ResolvedMatrixSet,
   SiteContentConfig,
+  SomaticAxisType,
   SomaticGuideTopic,
   SomaticGuideTopicId,
   SomaticProgress,
@@ -61,6 +69,7 @@ import {
   subscribeAuthState,
   subscribeCuratedCatalog,
   subscribeManagersRoster,
+  subscribeMatrixBundle,
   subscribeOwnFeedbacks,
   subscribeOwnManagerRole,
   subscribeSiteConfig,
@@ -68,6 +77,14 @@ import {
   submitUserFeedbackCloud,
   testFirestoreConnection,
 } from '../firebase/firebaseClient';
+import {
+  buildBuiltinMatrixBundle,
+  lookupUnifiedParameter,
+  normalizeToSlotId,
+  projectSetParameters,
+  resolveMatrixBundle,
+  selectActiveSet,
+} from '../utils/matrixSetResolver';
 
 const LS_KEYS = {
   records: 'ci_web_records_v1',
@@ -77,6 +94,8 @@ const LS_KEYS = {
   storageMode: 'ci_web_storage_mode_v1',
   storageExplained: 'ci_web_storage_explained_v1',
   paramNotes: 'ci_web_param_notes_v1',
+  selectedSetId: 'ci_web_selected_set_v2',
+  importedMatrixJson: 'ci_web_imported_matrix_bundle_v2',
 };
 
 interface StoredPrefs {
@@ -242,6 +261,34 @@ interface ContactWaysContextValue {
   simulatedGuestMode: boolean;
   setSimulatedGuestMode: React.Dispatch<React.SetStateAction<boolean>>;
   rawIsActiveManager: boolean;
+
+  // Schema v2 Multi-Set Matrix System
+  matrixBundle: ResolvedMatrixBundle;
+  matrixSets: ResolvedMatrixSet[];
+  defaultMatrixSetId: string;
+  selectedSetId: string | null;
+  activeMatrixSet: ResolvedMatrixSet;
+  activeAxes: ResolvedMatrixAxis[];
+  projectedParameters: MatrixParameter[];
+  projectedParametersByAxis: Record<ReflectionAxisId, MatrixParameter[]>;
+  unifiedParametersPool: Record<string, MatrixParameter>;
+  getParameterById: (id: string) => MatrixParameter | undefined;
+  getAxisMeta: (axisId: SomaticAxisType | MatrixSlotId | string) => ResolvedMatrixAxis;
+  getAxisTitleDynamic: (axisId: SomaticAxisType | MatrixSlotId | string) => string;
+  getAxisShortLabelDynamic: (axisId: SomaticAxisType | MatrixSlotId | string) => string;
+  selectMatrixSet: (setId: string | null) => Promise<void>;
+  resetToDefaultMatrixSet: () => Promise<void>;
+  importMatrixBundleJson: (
+    raw: MatrixDataBundle,
+    fileName?: string,
+  ) => { ok: boolean; setsCount: number; paramsCount: number; error?: string };
+  clearImportedMatrixJson: () => void;
+  importedMatrixFileName: string | null;
+  matrixSetToast: string | null;
+  dismissMatrixSetToast: () => void;
+  profileFocusSection: 'sets' | null;
+  openProfileSetSelector: () => void;
+  clearProfileFocusSection: () => void;
 }
 
 const ContactWaysContext = createContext<ContactWaysContextValue | null>(null);
@@ -313,6 +360,28 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [managerAccount, setManagerAccount] = useState<ManagerAccount | null>(null);
   const [managersRoster, setManagersRoster] = useState<ManagerAccount[]>([]);
 
+  // Schema v2 Matrix Bundle (Firestore matrices/eye_on_ci + optional local JSON import)
+  const [remoteMatrixBundle, setRemoteMatrixBundle] = useState<MatrixDataBundle | null>(null);
+  const [importedMatrixState, setImportedMatrixState] = useState<{
+    bundle: MatrixDataBundle;
+    fileName: string;
+  } | null>(() =>
+    readJsonStorage<{ bundle: MatrixDataBundle; fileName: string } | null>(
+      LS_KEYS.importedMatrixJson,
+      null,
+    ),
+  );
+  const [localSelectedSetId, setLocalSelectedSetId] = useState<string | null>(() => {
+    try {
+      const stored = localStorage.getItem(LS_KEYS.selectedSetId);
+      return stored && stored.trim() ? stored.trim() : null;
+    } catch {
+      return null;
+    }
+  });
+  const [matrixSetToast, setMatrixSetToast] = useState<string | null>(null);
+  const [profileFocusSection, setProfileFocusSection] = useState<'sets' | null>(null);
+
   // View Filters & Selections
   const [recordViewMode, setRecordViewModeState] = useState<RecordViewMode>(
     savedPrefs.recordMode || 'cards',
@@ -373,7 +442,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       });
   }, [savedPrefs.language]);
 
-  // Subscribe to shared curated catalog & global site_config in Firestore
+  // Subscribe to shared curated catalog, site_config, and matrices/eye_on_ci in Firestore
   useEffect(() => {
     const unsubCatalog = subscribeCuratedCatalog({
       onRecommendations: setCuratedRecommendations,
@@ -381,9 +450,11 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       onGuides: setCuratedGuideOverrides,
     });
     const unsubConfig = subscribeSiteConfig(setRemoteSiteConfig);
+    const unsubMatrix = subscribeMatrixBundle(setRemoteMatrixBundle);
     return () => {
       unsubCatalog();
       unsubConfig();
+      unsubMatrix();
     };
   }, []);
 
@@ -585,9 +656,109 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [inquiries, selectedInquiryId],
   );
 
+  // --- Schema v2 Multi-Set Matrix Resolution ---
+  const matrixBundle = useMemo<ResolvedMatrixBundle>(() => {
+    if (importedMatrixState?.bundle) {
+      return resolveMatrixBundle(importedMatrixState.bundle, 'json_file');
+    }
+    if (remoteMatrixBundle) {
+      return resolveMatrixBundle(remoteMatrixBundle, 'firestore');
+    }
+    return buildBuiltinMatrixBundle();
+  }, [importedMatrixState, remoteMatrixBundle]);
+
+  const effectiveSelectedSetId = useMemo<string | null>(() => {
+    const fromProfile =
+      typeof dancerProfile.selectedSetId === 'string' && dancerProfile.selectedSetId.trim()
+        ? dancerProfile.selectedSetId.trim()
+        : null;
+    return fromProfile ?? localSelectedSetId;
+  }, [dancerProfile.selectedSetId, localSelectedSetId]);
+
+  const setSelectionResult = useMemo(
+    () => selectActiveSet(matrixBundle, effectiveSelectedSetId),
+    [matrixBundle, effectiveSelectedSetId],
+  );
+
+  const activeMatrixSet = setSelectionResult.activeSet;
+  const activeAxes = activeMatrixSet.axes;
+
+  const projectedMatrix = useMemo(
+    () => projectSetParameters(activeMatrixSet, matrixBundle.unifiedPool),
+    [activeMatrixSet, matrixBundle.unifiedPool],
+  );
+
+  const getParameterById = useCallback(
+    (id: string): MatrixParameter | undefined =>
+      lookupUnifiedParameter(id, projectedMatrix.byId, matrixBundle.unifiedPool),
+    [projectedMatrix.byId, matrixBundle.unifiedPool],
+  );
+
+  const getAxisMeta = useCallback(
+    (axisId: SomaticAxisType | MatrixSlotId | string): ResolvedMatrixAxis => {
+      const slotId = normalizeToSlotId(axisId);
+      return activeAxes.find((a) => a.slotId === slotId) ?? activeAxes[0];
+    },
+    [activeAxes],
+  );
+
+  const getAxisTitleDynamic = useCallback(
+    (axisId: SomaticAxisType | MatrixSlotId | string): string => {
+      const meta = getAxisMeta(axisId);
+      return trLang(language, meta.titleHe, meta.titleEn);
+    },
+    [getAxisMeta, language],
+  );
+
+  const getAxisShortLabelDynamic = useCallback(
+    (axisId: SomaticAxisType | MatrixSlotId | string): string => {
+      const meta = getAxisMeta(axisId);
+      return trLang(language, meta.shortLabelHe, meta.shortLabelEn);
+    },
+    [getAxisMeta, language],
+  );
+
+  // Smooth fallback + gentle Toast when a previously chosen set was removed in an update
+  useEffect(() => {
+    if (!setSelectionResult.didFallbackFromMissingSelection) return;
+    const defaultSetName = trLang(
+      language,
+      activeMatrixSet.nameHe,
+      activeMatrixSet.nameEn,
+    );
+    setMatrixSetToast(
+      trLang(
+        language,
+        `הסט שבחרת בעבר אינו קיים עוד בעדכון החדש — עברנו אוטומטית לסט ברירת המחדל (${defaultSetName}). כל ההיסטוריה והיומנים שלך שמורים במלואם.`,
+        `Your previously selected set is no longer in the latest update — switched smoothly to the default set (${defaultSetName}). All your history and journals remain intact.`,
+      ),
+    );
+    setLocalSelectedSetId(null);
+    try {
+      localStorage.removeItem(LS_KEYS.selectedSetId);
+    } catch {
+      // ignore storage errors
+    }
+    setLocalProfile((prev) =>
+      prev.selectedSetId ? { ...prev, selectedSetId: null } : prev,
+    );
+  }, [
+    setSelectionResult.didFallbackFromMissingSelection,
+    activeMatrixSet.nameHe,
+    activeMatrixSet.nameEn,
+    language,
+  ]);
+
+  // Auto-dismiss gentle toast after 7 seconds
+  useEffect(() => {
+    if (!matrixSetToast) return;
+    const timer = window.setTimeout(() => setMatrixSetToast(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [matrixSetToast]);
+
   const somaticProgress = useMemo(
-    () => calculateSomaticProgress(records, dancerProfile),
-    [records, dancerProfile],
+    () => calculateSomaticProgress(records, dancerProfile, getParameterById),
+    [records, dancerProfile, getParameterById],
   );
 
   // Manager RBAC flags
@@ -1168,6 +1339,108 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [authUser, conversationViewMode, dancerProfile, effectiveStorageMode, language, recordViewMode],
   );
 
+  const selectMatrixSet = useCallback(
+    async (setId: string | null) => {
+      const cleaned = setId && setId.trim() ? setId.trim() : null;
+      setLocalSelectedSetId(cleaned);
+      try {
+        if (cleaned) {
+          localStorage.setItem(LS_KEYS.selectedSetId, cleaned);
+        } else {
+          localStorage.removeItem(LS_KEYS.selectedSetId);
+        }
+      } catch {
+        // ignore storage quota errors
+      }
+      const updatedProfile: DancerProfile = {
+        ...dancerProfile,
+        selectedSetId: cleaned,
+      };
+      setLocalProfile((prev) => ({ ...prev, selectedSetId: cleaned }));
+      if (effectiveStorageMode === 'cloud' && authUser) {
+        try {
+          await saveUserProfileCloud(authUser.uid, updatedProfile, {
+            recordMode: recordViewMode,
+            conversationMode: conversationViewMode,
+            language,
+          });
+        } catch (err) {
+          console.warn('Could not sync selectedSetId to Firestore profile:', err);
+        }
+      }
+    },
+    [authUser, conversationViewMode, dancerProfile, effectiveStorageMode, language, recordViewMode],
+  );
+
+  const resetToDefaultMatrixSet = useCallback(async () => {
+    await selectMatrixSet(null);
+  }, [selectMatrixSet]);
+
+  const importMatrixBundleJson = useCallback(
+    (
+      raw: MatrixDataBundle,
+      fileName = 'eye-on-ci-all-sets.json',
+    ): { ok: boolean; setsCount: number; paramsCount: number; error?: string } => {
+      try {
+        if (!raw || typeof raw !== 'object') {
+          return { ok: false, setsCount: 0, paramsCount: 0, error: 'Invalid JSON object' };
+        }
+        const hasValidStructure =
+          Array.isArray(raw.sets) ||
+          Array.isArray(raw.unifiedParameters) ||
+          Array.isArray(raw.parameters) ||
+          Array.isArray(raw.axes);
+        if (!hasValidStructure) {
+          return {
+            ok: false,
+            setsCount: 0,
+            paramsCount: 0,
+            error: 'JSON does not match Schema v2/v1 matrix bundle format',
+          };
+        }
+        const resolved = resolveMatrixBundle(raw, 'json_file');
+        const payload = { bundle: raw, fileName };
+        setImportedMatrixState(payload);
+        try {
+          localStorage.setItem(LS_KEYS.importedMatrixJson, JSON.stringify(payload));
+        } catch {
+          // ignore localStorage overflow for very large bundles; keep in memory
+        }
+        return {
+          ok: true,
+          setsCount: resolved.sets.length,
+          paramsCount: resolved.unifiedList.length,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          setsCount: 0,
+          paramsCount: 0,
+          error: err instanceof Error ? err.message : 'Failed to parse matrix JSON',
+        };
+      }
+    },
+    [],
+  );
+
+  const clearImportedMatrixJson = useCallback(() => {
+    setImportedMatrixState(null);
+    try {
+      localStorage.removeItem(LS_KEYS.importedMatrixJson);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const openProfileSetSelector = useCallback(() => {
+    setProfileFocusSection('sets');
+    setActiveTab('profile');
+  }, []);
+
+  const clearProfileFocusSection = useCallback(() => {
+    setProfileFocusSection(null);
+  }, []);
+
   const sendInquiryMessage = useCallback(
     async (inquiryId: string, text: string) => {
       const trimmed = text.trim();
@@ -1395,6 +1668,29 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     simulatedGuestMode,
     setSimulatedGuestMode,
     rawIsActiveManager,
+    matrixBundle,
+    matrixSets: matrixBundle.sets,
+    defaultMatrixSetId: matrixBundle.defaultSetId,
+    selectedSetId: effectiveSelectedSetId,
+    activeMatrixSet,
+    activeAxes,
+    projectedParameters: projectedMatrix.all,
+    projectedParametersByAxis: projectedMatrix.byAxis,
+    unifiedParametersPool: matrixBundle.unifiedPool,
+    getParameterById,
+    getAxisMeta,
+    getAxisTitleDynamic,
+    getAxisShortLabelDynamic,
+    selectMatrixSet,
+    resetToDefaultMatrixSet,
+    importMatrixBundleJson,
+    clearImportedMatrixJson,
+    importedMatrixFileName: importedMatrixState?.fileName ?? null,
+    matrixSetToast,
+    dismissMatrixSetToast: () => setMatrixSetToast(null),
+    profileFocusSection,
+    openProfileSetSelector,
+    clearProfileFocusSection,
   };
 
   return <ContactWaysContext.Provider value={value}>{children}</ContactWaysContext.Provider>;
@@ -1404,4 +1700,31 @@ export function useContactWays(): ContactWaysContextValue {
   const ctx = useContext(ContactWaysContext);
   if (!ctx) throw new Error('useContactWays must be used inside ContactWaysProvider');
   return ctx;
+}
+
+export function useActiveMatrixSet() {
+  const ctx = useContactWays();
+  return {
+    bundle: ctx.matrixBundle,
+    sets: ctx.matrixSets,
+    defaultSetId: ctx.defaultMatrixSetId,
+    selectedSetId: ctx.selectedSetId,
+    activeSet: ctx.activeMatrixSet,
+    activeAxes: ctx.activeAxes,
+    projectedParameters: ctx.projectedParameters,
+    projectedParametersByAxis: ctx.projectedParametersByAxis,
+    unifiedParametersPool: ctx.unifiedParametersPool,
+    getParameterById: ctx.getParameterById,
+    getAxisMeta: ctx.getAxisMeta,
+    getAxisTitle: ctx.getAxisTitleDynamic,
+    getAxisShortLabel: ctx.getAxisShortLabelDynamic,
+    selectMatrixSet: ctx.selectMatrixSet,
+    resetToDefaultMatrixSet: ctx.resetToDefaultMatrixSet,
+    importMatrixBundleJson: ctx.importMatrixBundleJson,
+    clearImportedMatrixJson: ctx.clearImportedMatrixJson,
+    importedMatrixFileName: ctx.importedMatrixFileName,
+    matrixSetToast: ctx.matrixSetToast,
+    dismissMatrixSetToast: ctx.dismissMatrixSetToast,
+    openProfileSetSelector: ctx.openProfileSetSelector,
+  };
 }

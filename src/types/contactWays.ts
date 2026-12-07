@@ -105,18 +105,157 @@ export interface GuidedScoreConfig {
   steps: GuidedScoreStep[];
 }
 
+export type MatrixSlotId = 'mechanics' | 'somatic' | 'relational' | 'creative';
+
+export interface MatrixSetThresholds {
+  tier1Max: number;
+  tier2Max: number;
+  tier3Max: number;
+}
+
 export interface MatrixParameter {
   id: string;
   axisId: ReflectionAxisId;
-  index: number; // 1..30
+  slotId?: MatrixSlotId;
+  index: number; // 1..N
+  order?: number; // 1..N in active set projection
+  recommendedOrder?: number;
+  originalIndex?: number;
   tier?: MatrixConceptTier;
+  tierLevel?: 1 | 2 | 3;
   title: LocalizedText;
   underDesc: LocalizedText;
   flowDesc: LocalizedText;
   overDesc: LocalizedText;
   reflectionPrompt: LocalizedText;
+  detailedExplanation?: LocalizedText;
   sourceReference?: string;
+  notes?: string;
+  isModified?: boolean;
   suggestedScoreId?: GuidedScoreId;
+}
+
+export interface RawSchemaMatrixParameter {
+  id: string;
+  axisId?: string;
+  order?: number;
+  index?: number;
+  recommendedOrder?: number;
+  originalIndex?: number;
+  titleHe?: string;
+  titleEn?: string;
+  title?: LocalizedText | string;
+  under?: string | LocalizedText;
+  flow?: string | LocalizedText;
+  over?: string | LocalizedText;
+  underEn?: string;
+  flowEn?: string;
+  overEn?: string;
+  underDesc?: LocalizedText | string;
+  flowDesc?: LocalizedText | string;
+  overDesc?: LocalizedText | string;
+  detailedExplanation?: string | LocalizedText;
+  detailedExplanationEn?: string;
+  reflectionPrompt?: LocalizedText | string;
+  sourceReference?: string;
+  notes?: string;
+  isModified?: boolean;
+  suggestedScoreId?: GuidedScoreId;
+}
+
+export interface MatrixSetAxisConfig {
+  id: MatrixSlotId | ReflectionAxisId | string;
+  letterHe?: string;
+  letterEn?: string;
+  titleHe?: string;
+  titleEn?: string;
+  shortLabelHe?: string;
+  shortLabelEn?: string;
+  description?: string;
+  descriptionHe?: string;
+  descriptionEn?: string;
+  parameterIds?: string[];
+  parameters?: RawSchemaMatrixParameter[];
+}
+
+export interface MatrixSet {
+  id: string;
+  nameHe: string;
+  nameEn: string;
+  descriptionHe?: string;
+  descriptionEn?: string;
+  isSystemDefault?: boolean;
+  isDefault?: boolean;
+  tier1Max?: number;
+  tier2Max?: number;
+  tier3Max?: number;
+  thresholds?: Partial<MatrixSetThresholds>;
+  axes: MatrixSetAxisConfig[];
+}
+
+export interface MatrixDataBundle {
+  schemaVersion?: number;
+  versionNumber?: number;
+  summary?: string;
+  updatedAt?: unknown;
+  defaultSetId?: string;
+  tier1Max?: number;
+  tier2Max?: number;
+  tier3Max?: number;
+  thresholds?: Partial<MatrixSetThresholds>;
+  sets?: MatrixSet[];
+  unifiedParameters?: RawSchemaMatrixParameter[];
+  parameters?: RawSchemaMatrixParameter[];
+  axes?: MatrixSetAxisConfig[];
+}
+
+export interface ResolvedMatrixAxis {
+  slotId: MatrixSlotId;
+  type: ReflectionAxisId;
+  letterHe: string;
+  letterEn: string;
+  titleHe: string;
+  titleEn: string;
+  shortLabelHe: string;
+  shortLabelEn: string;
+  subtitleHe: string;
+  subtitleEn: string;
+  underLabelHe: string;
+  underLabelEn: string;
+  flowLabelHe: string;
+  flowLabelEn: string;
+  overLabelHe: string;
+  overLabelEn: string;
+  accentColor: string;
+  borderColor: string;
+  bgColor: string;
+  badgeColor: string;
+  slotColor: string;
+  guideTopicId: SomaticGuideTopicId;
+  parameterIds: string[];
+}
+
+export interface ResolvedMatrixSet {
+  id: string;
+  nameHe: string;
+  nameEn: string;
+  descriptionHe: string;
+  descriptionEn: string;
+  isSystemDefault: boolean;
+  isDefault: boolean;
+  thresholds: MatrixSetThresholds;
+  axes: ResolvedMatrixAxis[];
+}
+
+export interface ResolvedMatrixBundle {
+  schemaVersion: 1 | 2;
+  versionNumber: number;
+  summary: string;
+  defaultSetId: string;
+  sets: ResolvedMatrixSet[];
+  unifiedPool: Record<string, MatrixParameter>;
+  unifiedList: MatrixParameter[];
+  source: 'builtin' | 'firestore' | 'json_file';
 }
 
 export interface CuratedParameterNote {
@@ -268,6 +407,7 @@ export interface DancerProfile {
   currentStreakWeeks: number;
   completedInquiriesCount: number;
   savedRecordsCount: number;
+  selectedSetId?: string | null;
   personalJourney?: PersonalJourney;
 }
 

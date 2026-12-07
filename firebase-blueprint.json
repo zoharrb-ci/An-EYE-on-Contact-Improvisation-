@@ -20,6 +20,7 @@
         "preferredRecordMode": { "type": "string", "enum": ["cards", "timeline", "categorized", "compact"] },
         "preferredConversationMode": { "type": "string", "enum": ["chat", "accordion", "insights", "flashcards"] },
         "preferredLanguage": { "type": "string", "maxLength": 10 },
+        "selectedSetId": { "type": "string", "maxLength": 128 },
         "personalJourney": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -229,6 +230,27 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "uid", "senderName", "senderEmail", "category", "message", "rating", "pageContext", "status", "managerNote", "createdAtMs", "createdAt", "updatedAt"]
+    },
+    "MatrixBundle": {
+      "title": "MatrixBundle",
+      "description": "Schema v2 unified Contact Improvisation matrix bundle containing multi-set 4-axis configurations and unified parameter pool.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "type": "integer" },
+        "versionNumber": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "defaultSetId": { "type": "string", "maxLength": 128 },
+        "tier1Max": { "type": "integer" },
+        "tier2Max": { "type": "integer" },
+        "tier3Max": { "type": "integer" },
+        "thresholds": { "type": "object" },
+        "sets": { "type": "array", "maxLength": 30 },
+        "unifiedParameters": { "type": "array", "maxLength": 300 },
+        "parameters": { "type": "array", "maxLength": 300 },
+        "axes": { "type": "array", "maxLength": 4 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionNumber", "summary"]
     }
   },
   "firestore": {
@@ -267,6 +289,10 @@
     "/user_feedback/{feedbackId}": {
       "schema": { "$ref": "#/entities/UserFeedback" },
       "description": "Authenticated user feedback submissions readable by the submitting user and active Managers."
+    },
+    "/matrices/{matrixId}": {
+      "schema": { "$ref": "#/entities/MatrixBundle" },
+      "description": "Publicly readable Schema v2 multi-set matrix bundle (matrices/eye_on_ci) writable only by Super Managers."
     }
   }
 }

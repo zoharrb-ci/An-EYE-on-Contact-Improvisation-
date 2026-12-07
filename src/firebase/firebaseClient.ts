@@ -38,6 +38,7 @@ import {
   IntentionHorizon,
   ManagerAccount,
   ManagerPrivileges,
+  MatrixDataBundle,
   MovementRecord,
   PersonalJourney,
   RecordViewMode,
@@ -283,6 +284,7 @@ export async function saveUserProfileCloud(
       preferredRecordMode: prefs.recordMode,
       preferredConversationMode: prefs.conversationMode,
       preferredLanguage: prefs.language.slice(0, 10),
+      selectedSetId: profile.selectedSetId ? String(profile.selectedSetId).slice(0, 128) : null,
       personalJourney: sanitizePersonalJourney(profile.personalJourney),
       createdAt: existingSnap.exists() ? existingSnap.data().createdAt : serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -423,6 +425,10 @@ export function subscribeUserCloudData(
           currentStreakWeeks: d.currentStreakWeeks,
           completedInquiriesCount: d.completedInquiriesCount,
           savedRecordsCount: d.savedRecordsCount,
+          selectedSetId:
+            typeof d.selectedSetId === 'string' && d.selectedSetId.trim()
+              ? d.selectedSetId.trim()
+              : null,
           personalJourney: d.personalJourney
             ? sanitizePersonalJourney(d.personalJourney)
             : INITIAL_PERSONAL_JOURNEY,
@@ -556,6 +562,29 @@ export async function migrateLocalDataToCloud(
     await saveUserProfileCloud(uid, localProfile, prefs);
   }
   return uploaded;
+}
+
+// --- Shared Live Matrix Bundle (matrices/eye_on_ci, Schema v2 with v1 compat) ---
+
+export function subscribeMatrixBundle(
+  onBundle: (bundle: MatrixDataBundle | null) => void,
+  onError?: (err: Error) => void,
+): Unsubscribe {
+  const ref = doc(db, 'matrices', 'eye_on_ci');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onBundle(null);
+        return;
+      }
+      onBundle(snap.data() as MatrixDataBundle);
+    },
+    (err) => {
+      console.warn('Could not listen to matrices/eye_on_ci:', err);
+      if (onError) onError(err as Error);
+    },
+  );
 }
 
 // --- Shared Live Catalog (Public Read, Verified Manager Write) ---

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, PlusCircle } from 'lucide-react';
+import { Compass, Layers, PlusCircle } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { PWAInstallShortcut } from '../components/PWAInstallShortcut';
@@ -70,6 +70,8 @@ export const HomeView: React.FC = () => {
     openGuideTopic,
     setOnboardingGuideOpen,
     siteConfig,
+    activeMatrixSet,
+    openProfileSetSelector,
     language,
     tr,
   } = useContactWays();
@@ -109,6 +111,17 @@ export const HomeView: React.FC = () => {
             )}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={openProfileSetSelector}
+          className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/90 px-3 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors"
+          title={tr('לחץ להחלפת סט הצירים והפרמטרים בפרופיל', 'Click to switch Axis & Parameter Set in Profile')}
+        >
+          <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+          <span className="truncate">
+            {tr('סט פעיל:', 'Active Set:')} {tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}
+          </span>
+        </button>
       </div>
 
       {/* Rotating Every-Minute "Here & Now" Topic + Soft Quote */}

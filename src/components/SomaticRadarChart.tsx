@@ -1,12 +1,7 @@
 import React from 'react';
-import { Info } from 'lucide-react';
-import {
-  DEFAULT_AXIS_BALANCES,
-  SOMATIC_AXES,
-  getAxisShortLabel,
-} from '../data/seedData';
+import { DEFAULT_AXIS_BALANCES } from '../data/seedData';
 import { getAxisPoleFeedback } from '../data/matrixData';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import { AxisBalances, SomaticProgress } from '../types/contactWays';
 import { InfoBubbleButton } from './InfoBubbleButton';
 
@@ -23,10 +18,11 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
   compact = false,
 }) => {
   const { language, tr, openGuideTopic } = useContactWays();
+  const { activeAxes, getAxisShortLabel } = useActiveMatrixSet();
 
   const sourceBalances = liveAxisBalances || progress?.axisBalances || DEFAULT_AXIS_BALANCES;
 
-  const balances = SOMATIC_AXES.map((axis) => {
+  const balances = activeAxes.map((axis) => {
     const raw = sourceBalances[axis.type] ?? 0;
     return Math.max(-5, Math.min(5, raw));
   });
@@ -42,7 +38,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
   const ringOver = 1.0;
 
   const getPoint = (index: number, factor: number) => {
-    const angle = -Math.PI / 2 + (index * (2 * Math.PI)) / SOMATIC_AXES.length;
+    const angle = -Math.PI / 2 + (index * (2 * Math.PI)) / activeAxes.length;
     return {
       x: cx + Math.cos(angle) * radius * factor,
       y: cy + Math.sin(angle) * radius * factor,
@@ -50,7 +46,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
   };
 
   const makeRingPolygon = (factor: number) =>
-    SOMATIC_AXES.map((_, i) => {
+    activeAxes.map((_, i) => {
       const p = getPoint(i, factor);
       return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
     }).join(' ');
@@ -135,11 +131,11 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           />
 
           {/* 4 Axis Spokes */}
-          {SOMATIC_AXES.map((axis, i) => {
+          {activeAxes.map((axis, i) => {
             const outer = getPoint(i, 1);
             return (
               <line
-                key={axis.type}
+                key={axis.slotId}
                 x1={cx}
                 y1={cy}
                 x2={outer.x}
@@ -161,17 +157,17 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           />
 
           {/* Vertices & Labels */}
-          {SOMATIC_AXES.map((axis, i) => {
+          {activeAxes.map((axis, i) => {
             const pt = getPoint(i, balanceToFactor(balances[i]));
             const labelPt = getPoint(i, 1.24);
-            const shortLabel = getAxisShortLabel(axis.type, language);
+            const shortLabel = getAxisShortLabel(axis.type);
             return (
-              <g key={axis.type}>
+              <g key={axis.slotId}>
                 <circle
                   cx={pt.x}
                   cy={pt.y}
                   r="4.5"
-                  fill={axis.accentColor}
+                  fill={axis.slotColor}
                   stroke="#FFFFFF"
                   strokeWidth="1.5"
                 />
@@ -194,11 +190,12 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
 
       {/* Soft Qualitative Axis Summary Grid (zero numbers or percentages) */}
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {SOMATIC_AXES.map((axis, idx) => {
+        {activeAxes.map((axis, idx) => {
           const pole = getAxisPoleFeedback(axis.type, balances[idx], language);
+          const axisLabel = getAxisShortLabel(axis.type);
           return (
             <div
-              key={axis.type}
+              key={axis.slotId}
               className="flex flex-col gap-0.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2"
             >
               <div className="flex items-center justify-between gap-1">
@@ -209,14 +206,14 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                 >
                   <span
                     className="inline-block h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: axis.accentColor }}
+                    style={{ backgroundColor: axis.slotColor }}
                   />
-                  <span className="truncate">{getAxisShortLabel(axis.type, language)}</span>
+                  <span className="truncate">{axisLabel}</span>
                 </button>
                 <InfoBubbleButton
                   size="sm"
                   align="end"
-                  title={getAxisShortLabel(axis.type, language)}
+                  title={axisLabel}
                   description={
                     language === 'he'
                       ? `${axis.subtitleHe} • מצב נוכחי: ${pole.label} — ${pole.description}`

@@ -8,8 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
-import { SOMATIC_AXES } from '../data/seedData';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 
 const TOTAL_STEPS = 3;
 
@@ -22,6 +21,7 @@ export const AppOnboardingGuideModal: React.FC = () => {
     language,
     tr,
   } = useContactWays();
+  const { activeSet, activeAxes } = useActiveMatrixSet();
 
   const [step, setStep] = useState(0);
   const isHe = language === 'he';
@@ -177,13 +177,13 @@ export const AppOnboardingGuideModal: React.FC = () => {
               </p>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {SOMATIC_AXES.map((axis) => {
+                {activeAxes.map((axis) => {
                   const cleanTitleHe = axis.titleHe
                     .replace(/^ציר\s+/, '')
                     .replace(/\s*\([^)]*\)\s*$/, '');
                   return (
                     <div
-                      key={axis.type}
+                      key={axis.slotId}
                       style={{
                         borderColor: axis.borderColor,
                         backgroundColor: axis.bgColor,
@@ -192,12 +192,14 @@ export const AppOnboardingGuideModal: React.FC = () => {
                     >
                       <div className="flex items-center gap-2">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: axis.accentColor }}
-                        />
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
+                          style={{ backgroundColor: axis.slotColor }}
+                        >
+                          {isHe ? axis.letterHe : axis.letterEn}
+                        </span>
                         <span
                           className="font-display text-sm font-bold"
-                          style={{ color: axis.accentColor }}
+                          style={{ color: axis.slotColor }}
                         >
                           {isHe ? cleanTitleHe : axis.titleEn}
                         </span>
@@ -215,8 +217,8 @@ export const AppOnboardingGuideModal: React.FC = () => {
                   {tr('מתחילים בקטן:', 'Start small:')}
                 </strong>{' '}
                 {tr(
-                  'בתוך כל ציר מחכות 3 רמות — היכרות (3 מושגים), מתקדם (5) וחקר (22). מספיק לפתוח רק את "היכרות", להזיז מחוון אחד או שניים, ולרשום תובנה קצרה.',
-                  'Inside each axis are 3 tiers — Intro (3 concepts), Advanced (5), and Research (22). Opening just Intro, sliding one or two concepts, and noting a single insight is plenty.',
+                  `בתוך כל ציר מחכות 3 רמות בהתאם לסט הפעיל (${activeSet.nameHe}): היכרות (עד ${activeSet.thresholds.tier1Max}), הרחבה (עד ${activeSet.thresholds.tier2Max}) וחקר (עד ${activeSet.thresholds.tier3Max}). ניתן להחליף סט בכל עת במסך הפרופיל מבלי לאבד היסטוריה.`,
+                  `Inside each axis are 3 tiers for the active set (${activeSet.nameEn}): Intro (1–${activeSet.thresholds.tier1Max}), Expansion (up to ${activeSet.thresholds.tier2Max}), and Research (up to ${activeSet.thresholds.tier3Max}). You can switch sets anytime in Profile without losing history.`,
                 )}
               </div>
             </div>

@@ -21,8 +21,7 @@ import {
   ReflectionAxisId,
   SomaticGuideTopicId,
 } from '../types/contactWays';
-import { getMatrixParametersByAxis } from '../data/matrixData';
-import { SOMATIC_AXES } from '../data/seedData';
+import { useActiveMatrixSet } from '../hooks/useActiveMatrixSet';
 import { SomaticAxisVisual } from './SomaticAxisVisual';
 
 type SectionFilter = 'all' | GuideSectionKey;
@@ -62,10 +61,14 @@ export const SomaticInfoGuideModal: React.FC = () => {
     activeTab,
     setActiveTab,
     setReflectionModePreset,
+    openProfileSetSelector,
     isActiveManager,
     language,
     tr,
   } = useContactWays();
+
+  const { activeSet, activeAxes, projectedParameters, projectedParametersByAxis } =
+    useActiveMatrixSet();
 
   const [hubMode, setHubMode] = useState<GuideHubMode>('landing');
   const [quickStartStep, setQuickStartStep] = useState(0);
@@ -505,13 +508,29 @@ export const SomaticInfoGuideModal: React.FC = () => {
               </div>
 
               <div className="rounded-2xl border border-[#E7E5E4] bg-[#F7FAF9] p-4 space-y-2.5">
-                <h4 className="font-display text-sm font-bold text-[#0C0A09]">
-                  {tr('המטריצה החדשה: 4 צירים × 30 מושגים = 120 מושגים', 'The Matrix: 4 Axes × 30 Concepts = 120 Concepts')}
-                </h4>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-display text-sm font-bold text-[#0C0A09]">
+                    {tr(
+                      `הסט הפעיל: ${activeSet.nameHe} (4 צירים · ${projectedParameters.length} פרמטרים)`,
+                      `Active Set: ${activeSet.nameEn} (4 Axes · ${projectedParameters.length} Concepts)`,
+                    )}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeGuideTopic();
+                      openProfileSetSelector();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#14B8A6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
+                  >
+                    <Layers className="h-3 w-3" />
+                    <span>{tr('החלף סט בפרופיל', 'Switch Set in Profile')}</span>
+                  </button>
+                </div>
                 <p className="text-xs leading-relaxed text-[#1C1917]">
                   {tr(
-                    'האפליקציה מבוססת על מטריצה היררכית של 4 צירי ליבה בצבעים קבועים. כדי למנוע עומס, במסך התיעוד מוצג בכל פעם ציר אחד בלבד, ובו 3 רמות פירוט שנפתחות לבחירתך: היכרות (3 מושגי יסוד), מתקדם (5 מושגים) וחקר (22 מושגים). בעת פתיחת פירוט, הרקע מתערפל בעדינות למיקוד הקשב.',
-                    'Built on a 4-axis Matrix with distinct axis colors. To prevent overwhelm, +Log shows one axis at a time with 3 progressive tiers opening on demand: Intro (3 concepts), Advanced (5), and Research (22), with gentle background blur for focus.',
+                    `האפליקציה תומכת בסטים מרובים של 4 צירים מתוך מאגר פרמטרים אחוד (Schema v2). בסט הפעיל כעת מכסות הרמות לכל ציר הן: היכרות (עד ${activeSet.thresholds.tier1Max}), הרחבה (עד ${activeSet.thresholds.tier2Max}) וחקר (עד ${activeSet.thresholds.tier3Max}). מעבר בין סטים בפרופיל שומר במלואו על כל ההיסטוריה והיומנים שלך.`,
+                    `The app supports multiple 4-axis sets drawn from a unified parameter pool (Schema v2). In the active set, tier quotas per axis are Intro (up to ${activeSet.thresholds.tier1Max}), Expansion (up to ${activeSet.thresholds.tier2Max}), and Research (up to ${activeSet.thresholds.tier3Max}). Switching sets in Profile preserves 100% of your journal history.`,
                   )}
                 </p>
               </div>
@@ -520,13 +539,14 @@ export const SomaticInfoGuideModal: React.FC = () => {
             {/* The 4 Matrix Axes at a Glance */}
             <div className="space-y-2.5">
               <h4 className="font-display text-sm font-bold text-[#0C0A09]">
-                {tr('4 צירי הליבה של המטריצה (לחץ על ציר לפירוט המלא במדריך):', 'The 4 Core Matrix Axes (tap any axis for its full guide chapter):')}
+                {tr('4 צירי הליבה בסט הפעיל (לחץ על ציר לפירוט המלא במדריך):', 'The 4 Core Axes in the Active Set (tap any axis for its guide chapter):')}
               </h4>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {SOMATIC_AXES.map((axis) => {
+                {activeAxes.map((axis) => {
                   const cleanTitleHe = axis.titleHe
                     .replace(/^ציר\s+/, '')
                     .replace(/\s*\([^)]*\)\s*$/, '');
+                  const axisCount = (projectedParametersByAxis[axis.type] || []).length;
                   return (
                     <button
                       key={axis.type}
@@ -539,22 +559,29 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       className="flex flex-col items-start rounded-xl border p-3.5 text-start transition-opacity hover:opacity-90 space-y-1"
                     >
                       <div className="flex w-full items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2">
+                        <span className="inline-flex items-center gap-2 min-w-0">
                           <span
-                            className="h-2.5 w-2.5 rounded-full shrink-0"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold text-white shrink-0"
                             style={{ backgroundColor: axis.accentColor }}
-                          />
+                          >
+                            {isHe ? axis.letterHe : axis.letterEn}
+                          </span>
                           <span
-                            className="font-display text-sm font-bold"
+                            className="font-display text-sm font-bold truncate"
                             style={{ color: axis.accentColor }}
                           >
                             {isHe ? cleanTitleHe : axis.titleEn}
                           </span>
                         </span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-                          style={{ color: axis.accentColor }}
-                        />
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                          <span className="font-mono-tabular text-[11px] font-semibold text-[#57534E]">
+                            {axisCount}
+                          </span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                            style={{ color: axis.accentColor }}
+                          />
+                        </span>
                       </div>
                       <p className="text-xs leading-relaxed text-[#57534E]">
                         {isHe ? axis.subtitleHe : axis.subtitleEn}
@@ -765,12 +792,12 @@ export const SomaticInfoGuideModal: React.FC = () => {
                 </div>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  {SOMATIC_AXES.map((axis) => {
+                  {activeAxes.map((axis) => {
                     const cleanTitleHe = axis.titleHe
                       .replace(/^ציר\s+/, '')
                       .replace(/\s*\([^)]*\)\s*$/, '');
-                    const introConcepts = getMatrixParametersByAxis(axis.type)
-                      .slice(0, 3)
+                    const introConcepts = (projectedParametersByAxis[axis.type] || [])
+                      .slice(0, Math.min(3, activeSet.thresholds.tier1Max))
                       .map((p) => (isHe ? p.title.he : p.title.en))
                       .join(' · ');
                     return (
@@ -784,9 +811,11 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 rounded-full shrink-0"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold text-white shrink-0"
                             style={{ backgroundColor: axis.accentColor }}
-                          />
+                          >
+                            {isHe ? axis.letterHe : axis.letterEn}
+                          </span>
                           <span
                             className="font-display text-sm font-bold"
                             style={{ color: axis.accentColor }}
@@ -962,7 +991,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       SECTION_TABS.find((s) => s.id === (t.guideSection || 'philosophy')) ||
                       SECTION_TABS[1];
                     const axisMeta = t.axisType
-                      ? SOMATIC_AXES.find((a) => a.type === t.axisType)
+                      ? activeAxes.find((a) => a.type === t.axisType)
                       : undefined;
                     return (
                       <button
@@ -1028,7 +1057,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
               {/* Topic Heading */}
               {(() => {
                 const activeAxisMeta = topic.axisType
-                  ? SOMATIC_AXES.find((a) => a.type === topic.axisType)
+                  ? activeAxes.find((a) => a.type === topic.axisType)
                   : undefined;
                 return (
                   <div className="flex items-start gap-3.5 border-b border-[#E7E5E4] pb-4">
@@ -1112,11 +1141,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                 ) &&
                 (() => {
                   const axisId = topic.axisType as ReflectionAxisId;
-                  const axisMeta = SOMATIC_AXES.find((a) => a.type === axisId);
-                  const axisParams = getMatrixParametersByAxis(axisId);
-                  const introParams = axisParams.slice(0, 3);
-                  const advancedParams = axisParams.slice(3, 8);
-                  const researchParams = axisParams.slice(8, 16);
+                  const axisMeta = activeAxes.find((a) => a.type === axisId);
+                  const axisParams = projectedParametersByAxis[axisId] || [];
+                  const introParams = axisParams.filter((p) => p.tierLevel === 1);
+                  const expansionParams = axisParams.filter((p) => p.tierLevel === 2);
+                  const researchAllParams = axisParams.filter((p) => p.tierLevel === 3);
+                  const researchSample = researchAllParams.slice(0, 10);
+                  const researchRemaining = Math.max(0, researchAllParams.length - researchSample.length);
                   return (
                     <div
                       className="rounded-xl border p-4 space-y-3"
@@ -1125,22 +1156,28 @@ export const SomaticInfoGuideModal: React.FC = () => {
                         backgroundColor: axisMeta?.bgColor || '#F7FAF9',
                       }}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4
                           className="text-xs font-bold"
                           style={{ color: axisMeta?.accentColor || '#0F766E' }}
                         >
-                          {tr('מושגי הציר לפי רמות המטריצה', 'Axis Concepts by Matrix Tier')}
+                          {tr(
+                            `מושגי הציר בסט "${activeSet.nameHe}" לפי רמות`,
+                            `Axis Concepts in "${activeSet.nameEn}" by Tier`,
+                          )}
                         </h4>
                         <span className="font-mono-tabular text-[11px] text-[#57534E]">
-                          {tr('30 מושגים', '30 Concepts')}
+                          {tr(`${axisParams.length} מושגים`, `${axisParams.length} Concepts`)}
                         </span>
                       </div>
 
                       <div className="space-y-2.5 text-xs">
                         <div>
                           <div className="font-semibold text-[#0C0A09] mb-1">
-                            {tr('היכרות (3 מושגי יסוד)', 'Intro (3 Foundation Concepts)')}
+                            {tr(
+                              `רמה 1 · היכרות (${introParams.length} מושגים · עד ${activeSet.thresholds.tier1Max})`,
+                              `Tier 1 · Intro (${introParams.length} concepts · up to ${activeSet.thresholds.tier1Max})`,
+                            )}
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {introParams.map((p) => (
@@ -1155,40 +1192,52 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="border-t border-[#E7E5E4]/80 pt-2">
-                          <div className="font-semibold text-[#0C0A09] mb-1">
-                            {tr('מתקדם (5 מושגים)', 'Advanced (5 Concepts)')}
+                        {expansionParams.length > 0 && (
+                          <div className="border-t border-[#E7E5E4]/80 pt-2">
+                            <div className="font-semibold text-[#0C0A09] mb-1">
+                              {tr(
+                                `רמה 2 · הרחבה (${expansionParams.length} מושגים · עד ${activeSet.thresholds.tier2Max})`,
+                                `Tier 2 · Expansion (${expansionParams.length} concepts · up to ${activeSet.thresholds.tier2Max})`,
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {expansionParams.map((p) => (
+                                <span
+                                  key={p.id}
+                                  className="rounded-lg border border-[#E7E5E4] bg-white/90 px-2 py-0.5 text-[11px] text-[#57534E]"
+                                >
+                                  {isHe ? p.title.he : p.title.en}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {advancedParams.map((p) => (
-                              <span
-                                key={p.id}
-                                className="rounded-lg border border-[#E7E5E4] bg-white/90 px-2 py-0.5 text-[11px] text-[#57534E]"
-                              >
-                                {isHe ? p.title.he : p.title.en}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
+                        )}
 
-                        <div className="border-t border-[#E7E5E4]/80 pt-2">
-                          <div className="font-semibold text-[#0C0A09] mb-1">
-                            {tr('חקר (22 מושגי עומק · דוגמאות)', 'Research (22 Deep Concepts · Sample)')}
+                        {researchAllParams.length > 0 && (
+                          <div className="border-t border-[#E7E5E4]/80 pt-2">
+                            <div className="font-semibold text-[#0C0A09] mb-1">
+                              {tr(
+                                `רמה 3 · חקר (${researchAllParams.length} מושגים · עד ${activeSet.thresholds.tier3Max})`,
+                                `Tier 3 · Research (${researchAllParams.length} concepts · up to ${activeSet.thresholds.tier3Max})`,
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {researchSample.map((p) => (
+                                <span
+                                  key={p.id}
+                                  className="rounded-lg border border-[#E7E5E4] bg-white/80 px-2 py-0.5 text-[11px] text-[#57534E]"
+                                >
+                                  {isHe ? p.title.he : p.title.en}
+                                </span>
+                              ))}
+                              {researchRemaining > 0 && (
+                                <span className="px-1.5 py-0.5 text-[11px] font-medium text-[#57534E]">
+                                  {tr(`+ עוד ${researchRemaining} בחקר`, `+ ${researchRemaining} more in Research`)}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {researchParams.map((p) => (
-                              <span
-                                key={p.id}
-                                className="rounded-lg border border-[#E7E5E4] bg-white/80 px-2 py-0.5 text-[11px] text-[#57534E]"
-                              >
-                                {isHe ? p.title.he : p.title.en}
-                              </span>
-                            ))}
-                            <span className="px-1.5 py-0.5 text-[11px] font-medium text-[#57534E]">
-                              {tr('+ עוד 14 בחקר', '+ 14 more in Research')}
-                            </span>
-                          </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   );

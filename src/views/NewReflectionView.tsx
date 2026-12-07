@@ -16,19 +16,14 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import {
   DEFAULT_AXIS_BALANCES,
-  SOMATIC_AXES,
-  getAxisShortLabel,
-  getAxisTitle,
   getSoftBalanceLabel,
 } from '../data/seedData';
 import {
   GUIDED_SCORES,
   getAxisPoleFeedback,
-  getMatrixParameterById,
-  getMatrixParametersByAxis,
 } from '../data/matrixData';
 import {
   AxisBalances,
@@ -36,7 +31,9 @@ import {
   FlaggedParameter,
   MatrixConceptTier,
   MatrixParameter,
+  MatrixSetThresholds,
   ReflectionAxisId,
+  ResolvedMatrixAxis,
 } from '../types/contactWays';
 import { SomaticRadarChart } from '../components/SomaticRadarChart';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
@@ -46,31 +43,16 @@ import { InfoBubbleButton } from '../components/InfoBubbleButton';
 type ReflectionSectionKey = ReflectionAxisId | 'session_insights';
 
 interface TierQuotas {
-  intro: number; // default 3 -> +3 (סה״כ 3)
-  expansion: number; // default 5 -> +5 (סה״כ 8)
-  research: number; // default 22 -> +22 (סה״כ 30)
+  intro: number;
+  expansion: number;
+  research: number;
 }
 
-const DEFAULT_TIER_QUOTAS: TierQuotas = {
-  intro: 3,
-  expansion: 5,
-  research: 22,
-};
-
-const TIER_QUOTAS_STORAGE_KEY = 'cw_v2_axis_tier_quotas';
-
-function loadSavedTierQuotas(): TierQuotas {
-  try {
-    const raw = localStorage.getItem(TIER_QUOTAS_STORAGE_KEY);
-    if (!raw) return DEFAULT_TIER_QUOTAS;
-    const parsed = JSON.parse(raw);
-    const intro = Math.max(1, Math.min(15, Number(parsed.intro) || 3));
-    const expansion = Math.max(1, Math.min(28 - intro, Number(parsed.expansion) || 5));
-    const research = Math.max(1, 30 - intro - expansion);
-    return { intro, expansion, research };
-  } catch {
-    return DEFAULT_TIER_QUOTAS;
-  }
+function thresholdsToQuotas(thresholds: MatrixSetThresholds): TierQuotas {
+  const intro = Math.max(1, thresholds.tier1Max);
+  const expansion = Math.max(0, thresholds.tier2Max - thresholds.tier1Max);
+  const research = Math.max(0, thresholds.tier3Max - thresholds.tier2Max);
+  return { intro, expansion, research };
 }
 
 const AXIS_ORDER: ReflectionAxisId[] = [
@@ -78,48 +60,6 @@ const AXIS_ORDER: ReflectionAxisId[] = [
   'perception',
   'behavior',
   'ethics',
-];
-
-const PILLAR_OPTIONS: Array<{
-  axisId: ReflectionAxisId;
-  he: string;
-  en: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
-}> = [
-  {
-    axisId: 'mechanics',
-    he: 'המכניקה והפיזיקה',
-    en: 'Advanced Mechanics & Physics',
-    color: '#0F766E',
-    bgColor: '#F0FDFA',
-    borderColor: '#14B8A6',
-  },
-  {
-    axisId: 'perception',
-    he: 'המגע, התכווננות ותפיסה',
-    en: 'Touch, Attunement & Perception',
-    color: '#0369A1',
-    bgColor: '#F0F9FF',
-    borderColor: '#0EA5E9',
-  },
-  {
-    axisId: 'behavior',
-    he: 'הזמן, התפתחות ולמידה',
-    en: 'Time, Evolution & Behavioral Learning',
-    color: '#B45309',
-    bgColor: '#FFFBEB',
-    borderColor: '#F59E0B',
-  },
-  {
-    axisId: 'ethics',
-    he: 'האתיקה, גבולות, רגש ומבני כוח',
-    en: 'Ethics, Boundaries, Emotion & Power Dynamics',
-    color: '#BE123C',
-    bgColor: '#FFF1F2',
-    borderColor: '#F43F5E',
-  },
 ];
 
 const CONTACT_POINT_OPTIONS = [
@@ -155,7 +95,30 @@ export const NewReflectionView: React.FC = () => {
     tr,
   } = useContactWays();
 
+  const {
+    activeSet,
+    activeAxes,
+    projectedParameters,
+    projectedParametersByAxis,
+    getParameterById,
+    getAxisTitle,
+    getAxisShortLabel,
+  } = useActiveMatrixSet();
+
   const isHe = language === 'he';
+
+  const pillarOptions = useMemo(
+    () =>
+      activeAxes.map((ax) => ({
+        axisId: ax.type,
+        he: ax.shortLabelHe,
+        en: ax.shortLabelEn,
+        color: ax.slotColor,
+        bgColor: ax.bgColor,
+        borderColor: ax.borderColor,
+      })),
+    [activeAxes],
+  );
 
   const [mode, setMode] = useState<'quick' | 'deep'>(reflectionModePreset);
   useEffect(() => {
@@ -180,9 +143,18 @@ export const NewReflectionView: React.FC = () => {
     ethics: false,
   });
 
-  // Editable quotas for the 3 levels per axis: היכרות +3 (סה״כ 3), הרחבה +5 (סה״כ 8), חקר +22 (סה״כ 30)
-  const [tierQuotas, setTierQuotas] = useState<TierQuotas>(() => loadSavedTierQuotas());
+  // Tier quotas derived dynamically from activeSet.thresholds (tier1Max / tier2Max / tier3Max)
+  const defaultSetQuotas = useMemo(
+    () => thresholdsToQuotas(activeSet.thresholds),
+    [activeSet.thresholds],
+  );
+  const [tierQuotas, setTierQuotas] = useState<TierQuotas>(defaultSetQuotas);
   const [isEditingQuotas, setIsEditingQuotas] = useState(false);
+
+  // Automatically sync tier quotas whenever user switches active matrix set
+  useEffect(() => {
+    setTierQuotas(defaultSetQuotas);
+  }, [activeSet.id, defaultSetQuotas]);
 
   // Each of the 3 detail levels per axis opens on request ("פתח לפי בקשה")
   const [openTiersByAxis, setOpenTiersByAxis] = useState<
@@ -210,7 +182,7 @@ export const NewReflectionView: React.FC = () => {
   const [jamName, setJamName] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [pillarCategory, setPillarCategory] = useState(
-    isHe ? PILLAR_OPTIONS[0].he : PILLAR_OPTIONS[0].en,
+    isHe ? pillarOptions[0].he : pillarOptions[0].en,
   );
   const [contactPoints, setContactPoints] = useState<string[]>([
     isHe ? 'אגן ומרכז' : 'Pelvis & Center',
@@ -219,8 +191,8 @@ export const NewReflectionView: React.FC = () => {
 
   useEffect(() => {
     setPillarCategory((prev) => {
-      const matched = PILLAR_OPTIONS.find((opt) => opt.he === prev || opt.en === prev);
-      if (!matched) return isHe ? PILLAR_OPTIONS[0].he : PILLAR_OPTIONS[0].en;
+      const matched = pillarOptions.find((opt) => opt.he === prev || opt.en === prev);
+      if (!matched) return isHe ? pillarOptions[0].he : pillarOptions[0].en;
       return isHe ? matched.he : matched.en;
     });
     setContactPoints((prev) =>
@@ -230,7 +202,7 @@ export const NewReflectionView: React.FC = () => {
         return isHe ? matched.he : matched.en;
       }),
     );
-  }, [isHe]);
+  }, [isHe, pillarOptions]);
 
   const [axisBalances, setAxisBalances] = useState<AxisBalances>({ ...DEFAULT_AXIS_BALANCES });
   const [flaggedMap, setFlaggedMap] = useState<Record<string, AxisRegulationState>>({});
@@ -242,30 +214,30 @@ export const NewReflectionView: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
+  const maxAxisParamCount = useMemo(() => {
+    const maxLen = Math.max(
+      activeSet.thresholds.tier3Max,
+      ...activeAxes.map((ax) => (projectedParametersByAxis[ax.type] || []).length),
+    );
+    return Math.max(3, maxLen);
+  }, [activeAxes, activeSet.thresholds.tier3Max, projectedParametersByAxis]);
+
   const updateTierQuotas = (nextIntro: number, nextExpansion: number) => {
-    const safeIntro = Math.max(1, Math.min(15, Math.round(nextIntro)));
-    const safeExpansion = Math.max(1, Math.min(28 - safeIntro, Math.round(nextExpansion)));
-    const safeResearch = Math.max(1, 30 - safeIntro - safeExpansion);
-    const updated: TierQuotas = {
+    const safeIntro = Math.max(1, Math.min(Math.max(1, maxAxisParamCount - 2), Math.round(nextIntro)));
+    const safeExpansion = Math.max(
+      0,
+      Math.min(Math.max(0, maxAxisParamCount - safeIntro - 1), Math.round(nextExpansion)),
+    );
+    const safeResearch = Math.max(0, maxAxisParamCount - safeIntro - safeExpansion);
+    setTierQuotas({
       intro: safeIntro,
       expansion: safeExpansion,
       research: safeResearch,
-    };
-    setTierQuotas(updated);
-    try {
-      localStorage.setItem(TIER_QUOTAS_STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore storage errors
-    }
+    });
   };
 
   const resetTierQuotas = () => {
-    setTierQuotas(DEFAULT_TIER_QUOTAS);
-    try {
-      localStorage.removeItem(TIER_QUOTAS_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    setTierQuotas(defaultSetQuotas);
   };
 
   const focusParameter = (paramId: string, shouldScroll = false) => {
@@ -350,7 +322,7 @@ export const NewReflectionView: React.FC = () => {
     setParamSliderValues((prev) => {
       const nextValues = { ...prev, [paramId]: clamped };
       // Sync axis balance gently to the average of touched parameters in this axis
-      const axisParams = getMatrixParametersByAxis(axisId);
+      const axisParams = projectedParametersByAxis[axisId] || [];
       const touchedInAxis = axisParams
         .map((p) => nextValues[p.id])
         .filter((v): v is number => typeof v === 'number');
@@ -482,12 +454,13 @@ export const NewReflectionView: React.FC = () => {
 
   const introTotal = tierQuotas.intro;
   const expansionTotal = tierQuotas.intro + tierQuotas.expansion;
-  const researchTotal = 30;
+  const researchTotal = Math.max(expansionTotal, tierQuotas.intro + tierQuotas.expansion + tierQuotas.research);
   const isAxisOpen = AXIS_ORDER.includes(openSection as ReflectionAxisId);
   const isSessionInsightsOpen = openSection === 'session_insights';
   const isAnySectionOpen = openSection !== null;
   const activeAxisMeta =
-    SOMATIC_AXES.find((a) => a.type === activeAxisId) || SOMATIC_AXES[0];
+    activeAxes.find((a) => a.type === activeAxisId) || activeAxes[0];
+  const totalActiveConcepts = projectedParameters.length;
   const dimmedBlurClass = isAnySectionOpen
     ? 'ci-bg-dim-blur'
     : 'transition-all duration-300';
@@ -500,15 +473,21 @@ export const NewReflectionView: React.FC = () => {
       >
         <div className="flex items-center gap-2 min-w-0">
           <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
-            {tr('תיעוד וחקירת 4 הצירים (120 מושגים)', '4-Axis Session Reflection (120 Concepts)')}
+            {tr(
+              `תיעוד וחקירת 4 הצירים (${totalActiveConcepts} מושגים)`,
+              `4-Axis Session Reflection (${totalActiveConcepts} Concepts)`,
+            )}
           </h1>
           <InfoBubbleButton
             size="md"
             align="start"
-            title={tr('תיעוד וחקירת 4 הצירים (120 מושגים)', '4-Axis Session Reflection')}
+            title={tr(
+              `תיעוד וחקירת 4 הצירים (${totalActiveConcepts} מושגים)`,
+              '4-Axis Session Reflection',
+            )}
             description={tr(
-              'דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים הסומטיים (מכניקה ופיזיקה · מגע, התכווננות ותפיסה · זמן, התפתחות ולמידה · אתיקה, גבולות, רגש ומבני כוח) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, מתקדם וחקר, עם סליידר אישי בכל פרמטר.',
-              'Reflect on your session across the 4 somatic axes (Under ↔ Flow ↔ Over). Each axis organizes its 30 concepts into Intro, Advanced, and Research, with a slider inside every parameter.',
+              `דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים של הסט הפעיל (${activeSet.nameHe}) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, הרחבה וחקר, עם סליידר אישי בכל פרמטר.`,
+              `Reflect on your session across the 4 axes of your active set (${activeSet.nameEn}) on a tri-polar scale (Under ↔ Flow ↔ Over). Each axis organizes concepts into Intro, Expansion, and Research with a slider per parameter.`,
             )}
             prompt={tr(
               'אין צורך למלא את כל הצירים — פתח רק את מה שנגע בך במפגש.',
@@ -554,7 +533,7 @@ export const NewReflectionView: React.FC = () => {
                   : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
               }`}
             >
-              {tr('עומק (120)', 'Deep (120)')}
+              {tr(`עומק (${totalActiveConcepts})`, `Deep (${totalActiveConcepts})`)}
             </button>
           </div>
 
@@ -664,10 +643,10 @@ export const NewReflectionView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {SOMATIC_AXES.map((ax) => {
+            {activeAxes.map((ax) => {
               const isSelected = activeAxisId === ax.type;
               const isThisOpen = openSection === ax.type;
-              const axParams = getMatrixParametersByAxis(ax.type);
+              const axParams = projectedParametersByAxis[ax.type] || [];
               const axTouched =
                 touchedAxes[ax.type] ||
                 axisBalances[ax.type] !== 0 ||
@@ -675,21 +654,21 @@ export const NewReflectionView: React.FC = () => {
 
               return (
                 <button
-                  key={ax.type}
+                  key={ax.slotId}
                   type="button"
                   onClick={() => selectAxis(ax.type)}
                   style={
                     isSelected
                       ? {
-                          backgroundColor: ax.badgeColor,
-                          borderColor: ax.accentColor,
+                          backgroundColor: ax.slotColor,
+                          borderColor: ax.slotColor,
                           color: '#FFFFFF',
-                          boxShadow: `0 6px 16px -4px ${ax.badgeColor}66`,
+                          boxShadow: `0 6px 16px -4px ${ax.slotColor}66`,
                         }
                       : {
                           backgroundColor: ax.bgColor,
                           borderColor: ax.borderColor,
-                          color: ax.accentColor,
+                          color: ax.slotColor,
                         }
                   }
                   className={`flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2.5 text-start text-xs font-bold transition-all duration-300 ${
@@ -700,12 +679,15 @@ export const NewReflectionView: React.FC = () => {
                 >
                   <span className="flex items-center gap-1.5 truncate">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] font-bold"
                       style={{
-                        backgroundColor: isSelected ? '#FFFFFF' : ax.badgeColor,
+                        backgroundColor: isSelected ? 'rgba(255,255,255,0.22)' : ax.slotColor,
+                        color: '#FFFFFF',
                       }}
-                    />
-                    <span className="truncate">{getAxisShortLabel(ax.type, language)}</span>
+                    >
+                      {isHe ? ax.letterHe : ax.letterEn}
+                    </span>
+                    <span className="truncate">{getAxisShortLabel(ax.type)}</span>
                   </span>
                   {axTouched && (
                     <span
@@ -720,11 +702,11 @@ export const NewReflectionView: React.FC = () => {
           </div>
         </div>
 
-        {SOMATIC_AXES.filter((a) => a.type === activeAxisId).map((axis) => {
+        {activeAxes.filter((a) => a.type === activeAxisId).map((axis) => {
           const isOpen = openSection === axis.type;
           const val = axisBalances[axis.type];
           const pole = getAxisPoleFeedback(axis.type, val, language);
-          const allParams = getMatrixParametersByAxis(axis.type);
+          const allParams = projectedParametersByAxis[axis.type] || [];
           const query = (axisSearchByAxis[axis.type] || '').trim().toLowerCase();
 
           const filterFn = (p: MatrixParameter) =>
@@ -733,11 +715,17 @@ export const NewReflectionView: React.FC = () => {
               .toLowerCase()
               .includes(query);
 
-          // Slice axis parameters according to the 3 detail level quotas:
-          // היכרות: +3 (סה״כ 3), הרחבה: +5 (סה״כ 8), חקר: +22 (סה״כ 30)
-          const introParams = allParams.slice(0, introTotal).filter(filterFn);
-          const expansionParams = allParams.slice(introTotal, expansionTotal).filter(filterFn);
-          const researchParams = allParams.slice(expansionTotal, researchTotal).filter(filterFn);
+          const effectiveIntroEnd = Math.min(introTotal, allParams.length);
+          const effectiveExpansionEnd = Math.min(expansionTotal, allParams.length);
+          const effectiveResearchEnd = Math.max(researchTotal, allParams.length);
+
+          const introParams = allParams.slice(0, effectiveIntroEnd).filter(filterFn);
+          const expansionParams = allParams
+            .slice(effectiveIntroEnd, effectiveExpansionEnd)
+            .filter(filterFn);
+          const researchParams = allParams
+            .slice(effectiveExpansionEnd, effectiveResearchEnd)
+            .filter(filterFn);
 
           const tierConfigs: Array<{
             id: MatrixConceptTier;
@@ -755,22 +743,22 @@ export const NewReflectionView: React.FC = () => {
               id: 'intro',
               titleHe: 'היכרות',
               titleEn: 'Intro',
-              quotaTextHe: `+${tierQuotas.intro} (סה״כ ${introTotal})`,
-              quotaTextEn: `+${tierQuotas.intro} (Total ${introTotal})`,
-              descHe: `היכרות (מושגים 1–${introTotal}): מושגי הליבה המיידיים בציר זה לכניסה מהירה ובהירה.`,
-              descEn: `Intro (Concepts 1–${introTotal}): Core primary concepts in this axis.`,
+              quotaTextHe: `+${introParams.length} (1–${effectiveIntroEnd})`,
+              quotaTextEn: `+${introParams.length} (1–${effectiveIntroEnd})`,
+              descHe: `היכרות (מושגים 1–${effectiveIntroEnd}): מושגי הליבה המיידיים בציר זה לכניסה מהירה ובהירה.`,
+              descEn: `Intro (Concepts 1–${effectiveIntroEnd}): Core primary concepts in this axis.`,
               params: introParams,
               badgeBg: 'bg-[#F0FDFA] text-[#0F766E] border-[#14B8A6]/45',
               accentBorder: 'border-[#14B8A6]',
             },
             {
               id: 'expansion',
-              titleHe: 'מתקדם',
-              titleEn: 'Advanced',
-              quotaTextHe: `+${tierQuotas.expansion} (סה״כ ${expansionTotal})`,
-              quotaTextEn: `+${tierQuotas.expansion} (Total ${expansionTotal})`,
-              descHe: `מתקדם (מושגים ${introTotal + 1}–${expansionTotal}): הרחבת המנעד התנועתי, הקשב והדיאלוג הדיאדי.`,
-              descEn: `Advanced (Concepts ${introTotal + 1}–${expansionTotal}): Expanding range and dyadic listening.`,
+              titleHe: 'הרחבה',
+              titleEn: 'Expansion',
+              quotaTextHe: `+${expansionParams.length} (${effectiveIntroEnd + 1}–${effectiveExpansionEnd})`,
+              quotaTextEn: `+${expansionParams.length} (${effectiveIntroEnd + 1}–${effectiveExpansionEnd})`,
+              descHe: `הרחבה (מושגים ${effectiveIntroEnd + 1}–${effectiveExpansionEnd}): הרחבת המנעד התנועתי, הקשב והדיאלוג הדיאדי.`,
+              descEn: `Expansion (Concepts ${effectiveIntroEnd + 1}–${effectiveExpansionEnd}): Expanding range and dyadic listening.`,
               params: expansionParams,
               badgeBg: 'bg-[#F0F9FF] text-[#0369A1] border-[#0EA5E9]/45',
               accentBorder: 'border-[#0EA5E9]',
@@ -779,13 +767,13 @@ export const NewReflectionView: React.FC = () => {
               id: 'research',
               titleHe: 'חקר',
               titleEn: 'Research',
-              quotaTextHe: `+${tierQuotas.research} (סה״כ ${researchTotal})`,
-              quotaTextEn: `+${tierQuotas.research} (Total ${researchTotal})`,
-              descHe: `חקר (מושגים ${expansionTotal + 1}–${researchTotal}): מושגי עומק, מיקרו-מכניקה ואינטגרציה מחקרית.`,
-              descEn: `Research (Concepts ${expansionTotal + 1}–${researchTotal}): Advanced micro-mechanics and research concepts.`,
+              quotaTextHe: `+${researchParams.length} (${effectiveExpansionEnd + 1}–${allParams.length})`,
+              quotaTextEn: `+${researchParams.length} (${effectiveExpansionEnd + 1}–${allParams.length})`,
+              descHe: `חקר (מושגים ${effectiveExpansionEnd + 1}–${allParams.length}): מושגי עומק, מיקרו-מכניקה ואינטגרציה מחקרית.`,
+              descEn: `Research (Concepts ${effectiveExpansionEnd + 1}–${allParams.length}): Advanced micro-mechanics and research concepts.`,
               params: researchParams,
-              badgeBg: 'bg-[#FFFBEB] text-[#B45309] border-[#F59E0B]/45',
-              accentBorder: 'border-[#F59E0B]',
+              badgeBg: 'bg-[#F5F3FF] text-[#6D28D9] border-[#8B5CF6]/45',
+              accentBorder: 'border-[#8B5CF6]',
             },
           ];
 
@@ -799,11 +787,11 @@ export const NewReflectionView: React.FC = () => {
 
           return (
             <MinimalDisclosureBox
-              key={axis.type}
-              title={getAxisTitle(axis.type, language)}
+              key={axis.slotId}
+              title={`${isHe ? axis.letterHe : axis.letterEn}. ${getAxisTitle(axis.type)}`}
               isOpen={isOpen}
               onToggle={() => toggleSection(axis.type)}
-              infoTitle={getAxisTitle(axis.type, language)}
+              infoTitle={getAxisTitle(axis.type)}
               infoText={
                 isHe
                   ? `${axis.subtitleHe} • מצב Under: ${axis.underLabelHe} | מצב Flow: ${axis.flowLabelHe} | מצב Over: ${axis.overLabelHe}.`
@@ -930,7 +918,10 @@ export const NewReflectionView: React.FC = () => {
                   <div className="rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold text-[#0F766E]">
-                        {tr('עריכת מכסות: היכרות · מתקדם · חקר (סה״כ 30)', 'Edit Quotas: Intro · Advanced · Research (Total 30)')}
+                        {tr(
+                          `עריכת מכסות: היכרות · הרחבה · חקר (סט: ${activeSet.thresholds.tier1Max}/${activeSet.thresholds.tier2Max}/${activeSet.thresholds.tier3Max})`,
+                          `Edit Quotas: Intro · Expansion · Research (Set: ${activeSet.thresholds.tier1Max}/${activeSet.thresholds.tier2Max}/${activeSet.thresholds.tier3Max})`,
+                        )}
                       </span>
                       <button
                         type="button"
@@ -938,7 +929,12 @@ export const NewReflectionView: React.FC = () => {
                         className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] hover:underline"
                       >
                         <RotateCcw className="h-3 w-3" />
-                        <span>{tr('אפס לברירת מחדל (+3 / +5 / +22)', 'Reset Default (+3 / +5 / +22)')}</span>
+                        <span>
+                          {tr(
+                            `אפס למכסות הסט (${defaultSetQuotas.intro} / +${defaultSetQuotas.expansion} / +${defaultSetQuotas.research})`,
+                            `Reset to Set Quotas (${defaultSetQuotas.intro} / +${defaultSetQuotas.expansion} / +${defaultSetQuotas.research})`,
+                          )}
+                        </span>
                       </button>
                     </div>
 
@@ -951,50 +947,50 @@ export const NewReflectionView: React.FC = () => {
                           <input
                             type="number"
                             min={1}
-                            max={15}
+                            max={Math.max(1, maxAxisParamCount - 2)}
                             value={tierQuotas.intro}
                             onChange={(e) =>
-                              updateTierQuotas(Number(e.target.value) || 3, tierQuotas.expansion)
+                              updateTierQuotas(Number(e.target.value) || defaultSetQuotas.intro, tierQuotas.expansion)
                             }
                             className="font-mono-tabular w-16 rounded-lg border border-[#E7E5E4] px-2 py-1 text-xs font-bold text-[#0C0A09]"
                           />
                           <span className="text-[11px] text-[#57534E]">
-                            +{tierQuotas.intro} ({tr(`סה״כ ${introTotal}`, `Total ${introTotal}`)})
+                            +{tierQuotas.intro} ({tr(`עד ${introTotal}`, `Up to ${introTotal}`)})
                           </span>
                         </div>
                       </div>
 
                       <div className="rounded-lg border border-[#E7E5E4] bg-white p-2.5">
                         <label className="block font-semibold text-[#0369A1]">
-                          {tr('מתקדם (תוספת)', 'Advanced (+Count)')}
+                          {tr('הרחבה (תוספת)', 'Expansion (+Count)')}
                         </label>
                         <div className="mt-1 flex items-center justify-between gap-2">
                           <input
                             type="number"
-                            min={1}
-                            max={28 - tierQuotas.intro}
+                            min={0}
+                            max={Math.max(0, maxAxisParamCount - tierQuotas.intro - 1)}
                             value={tierQuotas.expansion}
                             onChange={(e) =>
-                              updateTierQuotas(tierQuotas.intro, Number(e.target.value) || 5)
+                              updateTierQuotas(tierQuotas.intro, Number(e.target.value) || 0)
                             }
                             className="font-mono-tabular w-16 rounded-lg border border-[#DCE8F5] px-2 py-1 text-xs font-bold text-[#1E293B]"
                           />
                           <span className="text-[11px] text-[#475569]">
-                            +{tierQuotas.expansion} ({tr(`סה״כ ${expansionTotal}`, `Total ${expansionTotal}`)})
+                            +{tierQuotas.expansion} ({tr(`עד ${expansionTotal}`, `Up to ${expansionTotal}`)})
                           </span>
                         </div>
                       </div>
 
                       <div className="rounded-lg border border-[#DCE8F5] bg-white p-2.5">
-                        <label className="block font-semibold text-[#D97706]">
-                          {tr('חקר (השלמה ל-30)', 'Research (Remaining to 30)')}
+                        <label className="block font-semibold text-[#6D28D9]">
+                          {tr(`חקר (השלמה ל-${maxAxisParamCount})`, `Research (Up to ${maxAxisParamCount})`)}
                         </label>
                         <div className="mt-1 flex items-center justify-between gap-2">
-                          <span className="font-mono-tabular rounded-lg bg-[#FFF7ED] px-2.5 py-1 text-xs font-bold text-[#D97706]">
+                          <span className="font-mono-tabular rounded-lg bg-[#F5F3FF] px-2.5 py-1 text-xs font-bold text-[#6D28D9]">
                             +{tierQuotas.research}
                           </span>
                           <span className="text-[11px] text-[#475569]">
-                            +{tierQuotas.research} ({tr(`סה״כ ${researchTotal}`, `Total ${researchTotal}`)})
+                            +{tierQuotas.research} ({tr(`עד ${researchTotal}`, `Up to ${researchTotal}`)})
                           </span>
                         </div>
                       </div>
@@ -1542,15 +1538,15 @@ export const NewReflectionView: React.FC = () => {
           >
             {(() => {
               const selectedPillarOption =
-                PILLAR_OPTIONS.find(
+                pillarOptions.find(
                   (opt) => (isHe ? opt.he : opt.en) === pillarCategory,
-                ) || PILLAR_OPTIONS[0];
+                ) || pillarOptions[0];
               const touchedAxisList = AXIS_ORDER.filter((id) => touchedAxes[id]);
               const resolvedFlagged = flaggedList
                 .map((item) => {
-                  const param = getMatrixParameterById(item.paramId);
+                  const param = getParameterById(item.paramId);
                   if (!param) return null;
-                  const axisMeta = SOMATIC_AXES.find((a) => a.type === param.axisId);
+                  const axisMeta = activeAxes.find((a) => a.type === param.axisId);
                   return {
                     ...item,
                     param,
@@ -1565,12 +1561,12 @@ export const NewReflectionView: React.FC = () => {
                     state: AxisRegulationState;
                     value: number | undefined;
                     param: MatrixParameter;
-                    axisMeta: (typeof SOMATIC_AXES)[number] | undefined;
+                    axisMeta: ResolvedMatrixAxis | undefined;
                   } => Boolean(entry),
                 );
-              const quickAxisIntroParams = getMatrixParametersByAxis(
-                selectedPillarOption.axisId,
-              ).slice(0, 3);
+              const quickAxisIntroParams = (
+                projectedParametersByAxis[selectedPillarOption.axisId] || []
+              ).slice(0, Math.min(3, activeSet.thresholds.tier1Max));
 
               const appendTermToNotes = (term: string) => {
                 setReflectionNotes((prev) => {
@@ -1587,7 +1583,10 @@ export const NewReflectionView: React.FC = () => {
                   <div className="rounded-xl border border-[#E7E5E4] bg-white p-3.5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#0C0A09]">
-                        {tr('צירים ופרמטרים מהמטריצה החדשה', 'Axes & Parameters from the Matrix')}
+                        {tr(
+                          `צירים ופרמטרים מהסט הפעיל (${activeSet.nameHe})`,
+                          `Axes & Parameters from Active Set (${activeSet.nameEn})`,
+                        )}
                       </span>
                       <span className="text-[11px] text-[#57534E]">
                         {tr(
@@ -1599,7 +1598,7 @@ export const NewReflectionView: React.FC = () => {
 
                     {/* 4 Exact Matrix Axis Selector Pills */}
                     <div className="flex flex-wrap gap-1.5">
-                      {PILLAR_OPTIONS.map((opt) => {
+                      {pillarOptions.map((opt) => {
                         const label = isHe ? opt.he : opt.en;
                         const isPrimary = pillarCategory === label;
                         const isTouched = touchedAxes[opt.axisId];
@@ -1790,7 +1789,7 @@ export const NewReflectionView: React.FC = () => {
                         onChange={(e) => setPillarCategory(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
                       >
-                        {PILLAR_OPTIONS.map((opt) => {
+                        {pillarOptions.map((opt) => {
                           const val = isHe ? opt.he : opt.en;
                           return (
                             <option key={opt.axisId} value={val}>
