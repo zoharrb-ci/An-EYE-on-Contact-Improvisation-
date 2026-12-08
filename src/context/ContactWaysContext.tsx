@@ -333,9 +333,20 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [localRecords, setLocalRecords] = useState<MovementRecord[]>(() =>
     readJsonStorage<MovementRecord[]>(LS_KEYS.records, INITIAL_RECORDS),
   );
-  const [localProfile, setLocalProfile] = useState<DancerProfile>(() =>
-    readJsonStorage<DancerProfile>(LS_KEYS.profile, INITIAL_DANCER_PROFILE),
-  );
+  const [localProfile, setLocalProfile] = useState<DancerProfile>(() => {
+    const stored = readJsonStorage<DancerProfile>(LS_KEYS.profile, INITIAL_DANCER_PROFILE);
+    const legacyName = stored.name === 'זוהר בר-און' || stored.name === 'Dancer';
+    const legacyTouch =
+      stored.touchPreference === 'מגע הדרגתי וקשוב, שימוש בהרמת אמה ("המתן") ובקילוף עדין';
+    if (!legacyName && !legacyTouch) return stored;
+    return {
+      ...stored,
+      name: legacyName ? '' : stored.name,
+      touchPreference: legacyTouch
+        ? INITIAL_DANCER_PROFILE.touchPreference
+        : stored.touchPreference,
+    };
+  });
   const [localInquiryAddons, setLocalInquiryAddons] = useState<Record<string, InquiryAddons>>(() =>
     readJsonStorage<Record<string, InquiryAddons>>(LS_KEYS.inquiryAdds, {}),
   );
@@ -941,7 +952,8 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
       return submitUserFeedbackCloud({
         uid: authUser.uid,
-        senderName: input.senderName?.trim() || authUser.displayName || dancerProfile.name,
+        senderName:
+          input.senderName?.trim() || authUser.displayName || dancerProfile.name || 'Dancer',
         senderEmail: authUser.email || '',
         category: input.category,
         message: input.message,
@@ -1295,7 +1307,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }) => {
       const updated: DancerProfile = {
         ...dancerProfile,
-        name: input.name.trim() || dancerProfile.name,
+        name: input.name.trim(),
         bio: input.bio.trim(),
         primaryRole: input.primaryRole.trim(),
         touchPreference: input.touchPreference.trim(),
@@ -1450,7 +1462,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       const userMsg: ConversationInquiry['messages'][number] = {
         id: `msg-${Date.now()}-u`,
-        senderName: dancerProfile.name,
+        senderName: dancerProfile.name || authUser?.displayName || tr('אני', 'Me'),
         isGuide: false,
         text: trimmed,
         timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

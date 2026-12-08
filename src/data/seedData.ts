@@ -427,12 +427,13 @@ export function mapPillarToAxis(pillar: string): ReflectionAxisId {
 }
 
 export const INITIAL_DANCER_PROFILE: DancerProfile = {
-  name: 'זוהר בר-און',
+  name: '',
   levelTitle: 'בהקשבה פתוחה לכאן ועכשיו',
   bio: 'רקדן/ית ומתרגל/ת אימפרוביזציה במגע (CI). חוקר/ת את הדיאלוג בין מרכז הכובד, 4 צירי ויסות Under↔Flow↔Over (120 מושגים) וגבולות בהירים.',
   yearsDanced: 3.5,
   primaryRole: 'מתרגל/ת ומטפח/ת מרחב ג׳אם',
-  touchPreference: 'מגע הדרגתי וקשוב, שימוש בהרמת אמה ("המתן") ובקילוף עדין',
+  touchPreference:
+    'מגע הדרגתי וקשוב, עצירה ואמירת לא בעזרת קרקוע, ארגון שלדי ("המתן") והבהרה מילולית בעת הצורך',
   activeIntentions: [
     'בדיקת איכות Flow בציר המכניקה והפיזיקה (העברת משקל ונקודה מתגלגלת)',
     'שימוש במודל שני הנהרות ו״מטאפורת הדלת״ בציר האתיקה, גבולות ורגש',

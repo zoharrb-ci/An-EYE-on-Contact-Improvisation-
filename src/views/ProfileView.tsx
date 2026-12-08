@@ -499,6 +499,7 @@ export const ProfileView: React.FC = () => {
               </label>
               <input
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B]"
@@ -519,13 +520,13 @@ export const ProfileView: React.FC = () => {
 
           <div>
             <label className="block text-xs font-medium text-[#475569]">
-              {tr('העדפת מגע ותקשורת גבולות', 'Touch & Boundary Preference')}
+              {tr('העדפות מגע ותקשורת גבולות', 'Touch & Boundary Preferences')}
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={touchPreference}
               onChange={(e) => setTouchPreference(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B]"
+              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B]"
             />
           </div>
 

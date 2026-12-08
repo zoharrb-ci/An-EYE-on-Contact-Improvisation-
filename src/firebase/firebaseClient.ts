@@ -414,12 +414,15 @@ export function subscribeUserCloudData(
       const d = snap.data();
       handlers.onProfile(
         {
-          name: d.name,
+          name: d.name === 'זוהר בר-און' || d.name === 'Dancer' ? '' : (d.name ?? ''),
           levelTitle: d.levelTitle,
           bio: d.bio,
           yearsDanced: d.yearsDanced,
           primaryRole: d.primaryRole,
-          touchPreference: d.touchPreference,
+          touchPreference:
+            d.touchPreference === 'מגע הדרגתי וקשוב, שימוש בהרמת אמה ("המתן") ובקילוף עדין'
+              ? 'מגע הדרגתי וקשוב, עצירה ואמירת לא בעזרת קרקוע, ארגון שלדי ("המתן") והבהרה מילולית בעת הצורך'
+              : d.touchPreference,
           activeIntentions: d.activeIntentions ?? [],
           totalJamHours: d.totalJamHours,
           currentStreakWeeks: d.currentStreakWeeks,
