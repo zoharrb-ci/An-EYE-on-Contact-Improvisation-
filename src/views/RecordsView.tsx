@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ChevronDown,
   Home,
-  Info,
   Layers,
   LayoutGrid,
   List,
@@ -78,116 +78,139 @@ export const RecordsView: React.FC = () => {
   const recurringTrends = somaticProgress.topRecurringParameters || [];
   const visibleRecords = filteredRecords.slice(0, visibleCount);
   const anyDetailOpen = filtersOpen || trendsOpen || expandedRecordId !== null;
+  const hasActiveSearchOrFilter =
+    Boolean(searchQuery.trim()) || pillarFilter !== 'ALL' || recordViewMode !== 'cards';
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 pb-24">
-      {/* Compact Header */}
+      {/* Unified Header + Integrated Search, Filter & View Mode Menu */}
       <section
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
-          anyDetailOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        className={`rounded-2xl border bg-white transition-all duration-300 ${
+          filtersOpen
+            ? 'border-[#0EA5E9] shadow-sm relative z-10'
+            : anyDetailOpen
+              ? 'border-[#E7E5E4] ci-bg-dim-blur'
+              : 'border-[#E7E5E4]'
         }`}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
-            {tr('יומן התנועה', 'Movement Journal')}
-          </h1>
-          <InfoBubbleButton
-            size="md"
-            align="start"
-            title={tr('יומן התנועה', 'Movement Journal')}
-            description={tr(
-              'כאן נשמרים כל מפגשי התרגול והרפלקציות שלך. לחץ על סמל ה-i ליד כל רשומה כדי לפתוח בועת הסבר מהירה עם תקציר המפגש ותובנת המפתח, או לחץ על שורת הרשומה לפתיחתה.',
-              'All your movement logs and reflections are stored here. Click the i icon next to any record for a quick summary bubble, or click the row to expand.',
-            )}
-            onOpenFullGuide={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-          />
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3.5 sm:px-5">
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
+              {tr('יומן התנועה', 'Movement Journal')}
+            </h1>
+            <InfoBubbleButton
+              size="md"
+              align="start"
+              title={tr('יומן התנועה', 'Movement Journal')}
+              description={tr(
+                'כאן נשמרים כל מפגשי התרגול והרפלקציות שלך. לחץ על סמל ה-i ליד כל רשומה כדי לפתוח בועת הסבר מהירה עם תקציר המפגש ותובנת המפתח, או לחץ על שורת הרשומה לפתיחתה.',
+                'All your movement logs and reflections are stored here. Click the i icon next to any record for a quick summary bubble, or click the row to expand.',
+              )}
+              onOpenFullGuide={() => openGuideTopic('GUIDE_RECORDS_MODES')}
+            />
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('reflection')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
-        >
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span>{tr('תיעוד חדש', 'New Log')}</span>
-        </button>
-      </section>
-
-      {/* Collapsed Search, Filter & View Mode Box */}
-      <MinimalDisclosureBox
-        title={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
-        isOpen={filtersOpen}
-        onToggle={() => setFiltersOpen((o) => !o)}
-        infoTitle={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
-        infoText={tr(
-          'אפשרות לחפש רשומות לפי מילת מפתח, שם פרטנר או מסגרת ג׳אם, לסנן לפי הציר המרכזי, ולהחליף בין 4 מצבי תצוגה (כרטיסיות, ציר זמן, לפי ציר או טבלה).',
-          'Search records by keyword, partner, or jam, filter by primary axis, and switch between 4 view modes.',
-        )}
-        onInfoClick={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-        accentColor="#0369A1"
-        accentBgColor="#F0F9FF"
-        accentBorderColor="#0EA5E9"
-        dimmed={anyDetailOpen && !filtersOpen}
-      >
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={tr('חפש כותרת, פרטנר או ג׳אם...', 'Search title, partner, or jam...')}
-            className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-2 ps-9 pe-8 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-          />
-          {searchQuery && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute top-1/2 end-2.5 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]"
+              onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
+              title={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                filtersOpen
+                  ? 'border-[#0369A1] bg-[#0369A1] text-white'
+                  : hasActiveSearchOrFilter
+                    ? 'border-[#0EA5E9] bg-[#F0F9FF] text-[#0369A1] hover:bg-[#E0F2FE]'
+                    : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#0369A1] hover:border-[#0EA5E9]/60 hover:bg-[#F0F9FF]'
+              }`}
             >
-              <X className="h-3.5 w-3.5" />
+              <Search className="h-3.5 w-3.5" />
+              <span>{tr('חיפוש', 'Search')}</span>
+              {hasActiveSearchOrFilter && !filtersOpen && (
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" />
+              )}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  filtersOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('reflection')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            >
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span>{tr('תיעוד חדש', 'New Log')}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-1 w-fit">
-          {modes.map(({ id, labelHe, labelEn, Icon }) => {
-            const active = recordViewMode === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setRecordViewMode(id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  active ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white hover:text-[#1E293B]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tr(labelHe, labelEn)}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Integrated Expandable Search, Filter & View Mode Panel */}
+        {filtersOpen && (
+          <div className="space-y-3 border-t border-[#E7E5E4] bg-[#FBFDFF] px-4 py-3.5 sm:px-5 rounded-b-2xl">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={tr('חפש כותרת, פרטנר או ג׳אם...', 'Search title, partner, or jam...')}
+                className="w-full rounded-xl border border-[#DCE8F5] bg-white py-2 ps-9 pe-8 text-sm text-[#1E293B] focus:border-[#0369A1] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute top-1/2 end-2.5 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {distinctPillars.map((pillar) => {
-            const active = pillarFilter === pillar;
-            return (
-              <button
-                key={pillar}
-                type="button"
-                onClick={() => setPillarFilter(pillar)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                    : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
-                }`}
-              >
-                {pillar === 'ALL' ? tr('הכל', 'All') : pillar}
-              </button>
-            );
-          })}
-        </div>
-      </MinimalDisclosureBox>
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-white p-1 w-fit">
+              {modes.map(({ id, labelHe, labelEn, Icon }) => {
+                const active = recordViewMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setRecordViewMode(id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      active ? 'bg-[#0369A1] text-white' : 'text-[#475569] hover:bg-[#F0F9FF] hover:text-[#1E293B]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{tr(labelHe, labelEn)}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {distinctPillars.map((pillar) => {
+                const active = pillarFilter === pillar;
+                return (
+                  <button
+                    key={pillar}
+                    type="button"
+                    onClick={() => setPillarFilter(pillar)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-[#0369A1] bg-[#0369A1] text-white'
+                        : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F9FF]'
+                    }`}
+                  >
+                    {pillar === 'ALL' ? tr('הכל', 'All') : pillar}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Collapsed Top 3 Recurring Trends Box */}
       {recurringTrends.length > 0 && (

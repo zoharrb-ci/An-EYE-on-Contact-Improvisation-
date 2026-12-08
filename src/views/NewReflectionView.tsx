@@ -50,10 +50,16 @@ interface TierQuotas {
   research: number;
 }
 
+const DEFAULT_VISIBLE_INTRO_MAX = 3;
+
 function thresholdsToQuotas(thresholds: MatrixSetThresholds): TierQuotas {
-  const intro = Math.max(1, thresholds.tier1Max);
-  const expansion = Math.max(0, thresholds.tier2Max - thresholds.tier1Max);
-  const research = Math.max(0, thresholds.tier3Max - thresholds.tier2Max);
+  const intro = Math.min(DEFAULT_VISIBLE_INTRO_MAX, Math.max(1, thresholds.tier1Max));
+  const expansionEnd = Math.max(
+    intro,
+    thresholds.tier2Max > intro ? thresholds.tier2Max : Math.min(8, thresholds.tier3Max),
+  );
+  const expansion = Math.max(0, expansionEnd - intro);
+  const research = Math.max(0, thresholds.tier3Max - expansionEnd);
   return { intro, expansion, research };
 }
 
@@ -1038,9 +1044,12 @@ export const NewReflectionView: React.FC = () => {
                           'עריכת מכסות: היכרות · הרחבה · חקר (סט: {t1}/{t2}/{t3})',
                           'Edit Quotas: Intro · Expansion · Research (Set: {t1}/{t2}/{t3})',
                           {
-                            t1: activeSet.thresholds.tier1Max,
-                            t2: activeSet.thresholds.tier2Max,
-                            t3: activeSet.thresholds.tier3Max,
+                            t1: defaultSetQuotas.intro,
+                            t2: defaultSetQuotas.intro + defaultSetQuotas.expansion,
+                            t3:
+                              defaultSetQuotas.intro +
+                              defaultSetQuotas.expansion +
+                              defaultSetQuotas.research,
                           },
                         )}
                       </span>
@@ -1579,7 +1588,11 @@ export const NewReflectionView: React.FC = () => {
                                           >
                                             <ArrowDown className="h-3.5 w-3.5" />
                                           </button>
-                                        ) : nextTierConf && nextTierFirstParam ? (
+                                        ) : nextTierConf &&
+                                          nextTierFirstParam &&
+                                          visibleTierConfigs.some(
+                                            (v) => v.id === nextTierConf.id,
+                                          ) ? (
                                           <button
                                             type="button"
                                             onClick={(e) => {

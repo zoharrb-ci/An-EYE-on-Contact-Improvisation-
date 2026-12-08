@@ -301,14 +301,14 @@ export function resolveSetThresholds(
       set?.tier1Max ??
       bundle?.thresholds?.tier1Max ??
       bundle?.tier1Max,
-    10,
+    3,
   );
   const rawTier2 = clampPositiveInt(
     set?.thresholds?.tier2Max ??
       set?.tier2Max ??
       bundle?.thresholds?.tier2Max ??
       bundle?.tier2Max,
-    20,
+    8,
   );
   const tier2Max = Math.max(tier1Max, rawTier2);
   const rawTier3 = clampPositiveInt(
@@ -723,7 +723,7 @@ export function buildBuiltinMatrixBundle(): ResolvedMatrixBundle {
     description: defaultDesc,
     isSystemDefault: true,
     isDefault: true,
-    thresholds: { tier1Max: 10, tier2Max: 20, tier3Max: 30 },
+    thresholds: { tier1Max: 3, tier2Max: 8, tier3Max: 30 },
     axes,
     availableLanguages: ['he', 'en'],
   };
