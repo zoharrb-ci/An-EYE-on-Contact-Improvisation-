@@ -32,12 +32,10 @@ export const InteractiveScoreTimerModal: React.FC = () => {
     personalJourney,
     setReflectionModePreset,
     setActiveTab,
-    language,
     tr,
   } = useContactWays();
   const { getAxisShortLabel } = useActiveMatrixSet();
 
-  const isHe = language === 'he';
   const [stepIndex, setStepIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(45);
   const [isRunning, setIsRunning] = useState(true);
@@ -203,7 +201,7 @@ export const InteractiveScoreTimerModal: React.FC = () => {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-3 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label={isHe ? scoreConfig.titleHe : scoreConfig.titleEn}
+      aria-label={tr(scoreConfig.titleHe, scoreConfig.titleEn)}
       onClick={closeScoreTimer}
     >
       <div
@@ -222,13 +220,13 @@ export const InteractiveScoreTimerModal: React.FC = () => {
                 {getAxisShortLabel(scoreConfig.axisId)}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{isHe ? scoreConfig.authorHe : scoreConfig.authorEn}</span>
+              <span>{tr(scoreConfig.authorHe, scoreConfig.authorEn)}</span>
             </div>
             <h2 className="font-display mt-1 text-base font-bold text-[#0C0A09] sm:text-lg">
-              {isHe ? scoreConfig.titleHe : scoreConfig.titleEn}
+              {tr(scoreConfig.titleHe, scoreConfig.titleEn)}
             </h2>
             <p className="mt-0.5 text-xs text-[#57534E]">
-              {isHe ? scoreConfig.subtitleHe : scoreConfig.subtitleEn}
+              {tr(scoreConfig.subtitleHe, scoreConfig.subtitleEn)}
             </p>
           </div>
 
@@ -343,10 +341,10 @@ export const InteractiveScoreTimerModal: React.FC = () => {
                   >
                     <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: sig.color }}>
                       <Hand className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{isHe ? sig.labelHe : sig.labelEn}</span>
+                      <span className="truncate">{tr(sig.labelHe, sig.labelEn)}</span>
                     </div>
                     <p className="mt-1 text-[11px] text-[#475569]">
-                      {isHe ? sig.iconDescHe : sig.iconDescEn}
+                      {tr(sig.iconDescHe, sig.iconDescEn)}
                     </p>
                   </button>
                 );
@@ -400,7 +398,10 @@ export const InteractiveScoreTimerModal: React.FC = () => {
             <div className="mt-4 w-full max-w-sm">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#475569]">
                 <span className="font-mono-tabular">
-                  {tr(`פעימה ${stepIndex + 1} מתוך ${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`)}
+                  {tr('פעימה {step} מתוך {total}', 'Step {step} of {total}', {
+                    step: stepIndex + 1,
+                    total: steps.length,
+                  })}
                 </span>
                 <span className="font-mono-tabular">
                   {formatClock(completedSec)} / {formatClock(totalSec)}
@@ -418,15 +419,15 @@ export const InteractiveScoreTimerModal: React.FC = () => {
           {/* Active Step Card */}
           <div className="rounded-xl border border-[#DCE8F5] bg-white p-4">
             <h3 className="text-sm font-semibold text-[#1E293B]">
-              {isHe ? activeStep.titleHe : activeStep.titleEn}
+              {tr(activeStep.titleHe, activeStep.titleEn)}
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
-              {isHe ? activeStep.instructionHe : activeStep.instructionEn}
+              {tr(activeStep.instructionHe, activeStep.instructionEn)}
             </p>
-            {(isHe ? activeStep.cuePromptHe : activeStep.cuePromptEn) && (
+            {(activeStep.cuePromptHe || activeStep.cuePromptEn) && (
               <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#F0F7FF] p-3 text-xs text-[#1E293B]">
                 <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
-                <span>{isHe ? activeStep.cuePromptHe : activeStep.cuePromptEn}</span>
+                <span>{tr(activeStep.cuePromptHe || '', activeStep.cuePromptEn || '')}</span>
               </div>
             )}
           </div>

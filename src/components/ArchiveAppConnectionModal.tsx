@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
+import { appendLangQuery } from '../i18n/languages';
 import { MovementRecord } from '../types/contactWays';
 
 const LS_ARCHIVE_URL_KEY = 'ci_web_archive_app_url_v1';
@@ -68,7 +69,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
 
   if (!isArchiveModalOpen) return null;
 
-  const isHe = language === 'he';
+  const archiveLaunchUrl = appendLangQuery(archiveUrl, language);
 
   const handleSaveUrl = (nextUrl: string) => {
     const cleaned = nextUrl.trim() || DEFAULT_ARCHIVE_APP_URL;
@@ -158,8 +159,9 @@ export const ArchiveAppConnectionModal: React.FC = () => {
       setImportFeedback({
         type: 'success',
         text: tr(
-          `סונכרנו בהצלחה ${importedCount} רשומות מאפליקציית הארכיון אל היומן שלך!`,
-          `Successfully synced ${importedCount} records from the Archive App into your journal!`,
+          'סונכרנו בהצלחה {count} רשומות מאפליקציית הארכיון אל היומן שלך!',
+          'Successfully synced {count} records from the Archive App into your journal!',
+          { count: importedCount },
         ),
       });
       setImportJsonDraft('');
@@ -239,12 +241,14 @@ export const ArchiveAppConnectionModal: React.FC = () => {
                 <span>{tr('כניסה ישירה לאפליקציית הארכיון', 'Direct Archive App Launch')}</span>
               </span>
               <span className="font-mono tabular-nums text-[11px] text-[#64748B]">
-                {tr(`${records.length} רשומות מוכנות לסנכרון`, `${records.length} records ready`)}
+                {tr('{count} רשומות מוכנות לסנכרון', '{count} records ready', {
+                  count: records.length,
+                })}
               </span>
             </div>
 
             <a
-              href={archiveUrl}
+              href={archiveLaunchUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#312E81] whitespace-nowrap"
@@ -314,7 +318,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
                           : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]'
                       }`}
                     >
-                      {isHe ? preset.labelHe : preset.labelEn}
+                      {tr(preset.labelHe, preset.labelEn)}
                     </button>
                   );
                 })}

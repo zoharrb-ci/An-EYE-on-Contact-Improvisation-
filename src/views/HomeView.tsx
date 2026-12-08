@@ -76,7 +76,10 @@ export const HomeView: React.FC = () => {
     tr,
   } = useContactWays();
 
-  const isHe = language === 'he';
+  const activeSetLabel =
+    language !== 'he' && language !== 'en' && activeMatrixSet.name?.[language]
+      ? activeMatrixSet.name[language]!
+      : tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn);
 
   const [quoteIndex, setQuoteIndex] = useState<number>(
     () => Math.floor(Date.now() / 60000) % HERE_AND_NOW_QUOTES.length,
@@ -119,7 +122,7 @@ export const HomeView: React.FC = () => {
         >
           <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
           <span className="truncate">
-            {tr('סט פעיל:', 'Active Set:')} {tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}
+            {tr('סט פעיל:', 'Active Set:')} {activeSetLabel}
           </span>
         </button>
       </div>
@@ -136,18 +139,18 @@ export const HomeView: React.FC = () => {
               'בכל דקה מתחלפת כאן תזכורת סומטית רכה מתוך עקרונות הקונטקט אימפרוביזציה (כבידה, הריקוד הקטן, חישת עור 360°, שני הנהרות וקילוף התפוז) כדי לתמוך בנוכחות קשובה לפני או אחרי תנועה.',
               'Every minute, a gentle somatic reminder rotates here to support mindful presence before or after movement.',
             )}
-            prompt={isHe ? currentQuote.quoteHe : currentQuote.quoteEn}
+            prompt={tr(currentQuote.quoteHe, currentQuote.quoteEn)}
             onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
             fullGuideLabel={tr('למדריך המלא ←', 'Open Full Guide →')}
           />
         </div>
 
         <h1 className="font-display text-lg font-bold text-[#0C0A09] sm:text-xl">
-          {isHe ? currentQuote.titleHe : currentQuote.titleEn}
+          {tr(currentQuote.titleHe, currentQuote.titleEn)}
         </h1>
 
         <blockquote className="text-xl font-normal italic leading-relaxed text-[#1C1917] sm:text-2xl">
-          “{isHe ? currentQuote.quoteHe : currentQuote.quoteEn}”
+          “{tr(currentQuote.quoteHe, currentQuote.quoteEn)}”
         </blockquote>
       </div>
 

@@ -40,10 +40,9 @@ export const RecordsView: React.FC = () => {
     somaticProgress,
     language,
     tr,
+    pickText,
   } = useContactWays();
   const { getAxisShortLabel } = useActiveMatrixSet();
-
-  const isHe = language === 'he';
 
   // Everything collapsed cleanly to Title + Info icon initially
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -217,7 +216,7 @@ export const RecordsView: React.FC = () => {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-semibold text-[#1E293B]">
-                      {isHe ? param.title.he : param.title.en}
+                      {pickText(param.title)}
                     </div>
                     <div className="text-[11px] text-[#475569]">
                       {getAxisShortLabel(param.axisId)} · {trend.dominantState.toUpperCase()}

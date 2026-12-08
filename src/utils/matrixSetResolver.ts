@@ -1,4 +1,5 @@
 import {
+  AppLanguageCode,
   LocalizedText,
   MatrixConceptTier,
   MatrixDataBundle,
@@ -19,6 +20,131 @@ import { MATRIX_PARAMETERS } from '../data/matrixData';
 import { SOMATIC_AXES, SomaticAxisMeta } from '../data/seedData';
 
 export const DEFAULT_MATRIX_SET_ID = 'contact_ways_default';
+
+export const ALL_APP_LANGUAGE_CODES: AppLanguageCode[] = [
+  'he',
+  'en',
+  'it',
+  'de',
+  'es',
+  'uk',
+  'pt',
+  'ru',
+  'ko',
+  'ja',
+];
+
+export const EXTRA_LANG_CODES: Exclude<AppLanguageCode, 'he' | 'en'>[] = [
+  'it',
+  'de',
+  'es',
+  'uk',
+  'pt',
+  'ru',
+  'ko',
+  'ja',
+];
+
+const LANG_CODE_SUFFIX: Record<AppLanguageCode, string> = {
+  he: 'He',
+  en: 'En',
+  it: 'It',
+  de: 'De',
+  es: 'Es',
+  uk: 'Uk',
+  pt: 'Pt',
+  ru: 'Ru',
+  ko: 'Ko',
+  ja: 'Ja',
+};
+
+/**
+ * Picks the best localized string from a LocalizedText object for the active language.
+ * Fallback chain:
+ * - Hebrew ('he'): he -> en -> fallback
+ * - English ('en'): en -> fallback -> he (only if en is completely empty)
+ * - Any other language (it/de/es/uk/pt/ru/ko/ja): activeLang -> en -> fallback
+ *   (Never leaks Hebrew into non-Hebrew UI languages when English is available.)
+ */
+export function pickLocalized(
+  text: LocalizedText | string | null | undefined,
+  lang: AppLanguageCode,
+  fallback = '',
+): string {
+  if (!text) return fallback;
+  if (typeof text === 'string') return text.trim() || fallback;
+  if (lang === 'he') {
+    const he = typeof text.he === 'string' ? text.he.trim() : '';
+    const en = typeof text.en === 'string' ? text.en.trim() : '';
+    return he || en || fallback;
+  }
+  const target = typeof text[lang] === 'string' ? text[lang]!.trim() : '';
+  if (target) return target;
+  const en = typeof text.en === 'string' ? text.en.trim() : '';
+  if (en) return en;
+  if (fallback) return fallback;
+  const he = typeof text.he === 'string' ? text.he.trim() : '';
+  return he;
+}
+
+function collectExtraLangsFromRecord(
+  target: LocalizedText,
+  record?: Record<string, unknown>,
+  baseFieldNames: string[] = [],
+  translationsMap?: Partial<Record<AppLanguageCode, Record<string, unknown>>>,
+  translationFieldKeys?: string[],
+): void {
+  for (const code of EXTRA_LANG_CODES) {
+    // 1. Check translations[code][fieldKey]
+    if (translationsMap && translationFieldKeys && !target[code]) {
+      const langObj = translationsMap[code];
+      if (langObj && typeof langObj === 'object') {
+        for (const key of translationFieldKeys) {
+          const val = langObj[key];
+          if (typeof val === 'string' && val.trim()) {
+            target[code] = val.trim();
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Check suffixed fields like titleEs, underDescDe, nameIt, etc.
+    if (record && baseFieldNames.length > 0 && !target[code]) {
+      const suffix = LANG_CODE_SUFFIX[code];
+      for (const base of baseFieldNames) {
+        const val = record[`${base}${suffix}`];
+        if (typeof val === 'string' && val.trim()) {
+          target[code] = val.trim();
+          break;
+        }
+      }
+    }
+  }
+}
+
+function detectAvailableLanguages(
+  texts: Array<LocalizedText | undefined>,
+  declared?: AppLanguageCode[],
+): AppLanguageCode[] {
+  const found = new Set<AppLanguageCode>(['he', 'en']);
+  if (Array.isArray(declared)) {
+    for (const code of declared) {
+      if (ALL_APP_LANGUAGE_CODES.includes(code)) {
+        found.add(code);
+      }
+    }
+  }
+  for (const text of texts) {
+    if (!text) continue;
+    for (const code of EXTRA_LANG_CODES) {
+      if (typeof text[code] === 'string' && text[code]!.trim()) {
+        found.add(code);
+      }
+    }
+  }
+  return ALL_APP_LANGUAGE_CODES.filter((code) => found.has(code));
+}
 
 export const FIXED_SLOT_ORDER: MatrixSlotId[] = [
   'mechanics',
@@ -200,21 +326,79 @@ function toLocalizedText(
   primary: string | LocalizedText | undefined,
   explicitEn?: string,
   fallback?: LocalizedText,
+  extra?: {
+    record?: Record<string, unknown>;
+    baseFieldNames?: string[];
+    translationsMap?: Partial<Record<AppLanguageCode, Record<string, unknown>>>;
+    translationFieldKeys?: string[];
+  },
 ): LocalizedText {
+  let result: LocalizedText;
   if (primary && typeof primary === 'object') {
     const he = String(primary.he ?? '').trim();
     const en = String(primary.en ?? '').trim();
-    return {
+    result = {
       he: he || fallback?.he || en,
       en: en || explicitEn?.trim() || fallback?.en || he,
     };
+    // Preserve any nested multilingual keys on the LocalizedText object itself
+    for (const code of EXTRA_LANG_CODES) {
+      const nestedVal = primary[code];
+      if (typeof nestedVal === 'string' && nestedVal.trim()) {
+        result[code] = nestedVal.trim();
+      } else if (fallback && typeof fallback[code] === 'string' && fallback[code]?.trim()) {
+        result[code] = fallback[code]!.trim();
+      }
+    }
+  } else {
+    const strPrimary = typeof primary === 'string' ? primary.trim() : '';
+    const strEn = typeof explicitEn === 'string' ? explicitEn.trim() : '';
+    result = {
+      he: strPrimary || fallback?.he || strEn,
+      en: strEn || fallback?.en || strPrimary,
+    };
+    if (fallback) {
+      for (const code of EXTRA_LANG_CODES) {
+        if (typeof fallback[code] === 'string' && fallback[code]?.trim()) {
+          result[code] = fallback[code]!.trim();
+        }
+      }
+    }
   }
-  const strPrimary = typeof primary === 'string' ? primary.trim() : '';
-  const strEn = typeof explicitEn === 'string' ? explicitEn.trim() : '';
-  return {
-    he: strPrimary || fallback?.he || strEn,
-    en: strEn || fallback?.en || strPrimary,
-  };
+
+  if (extra) {
+    collectExtraLangsFromRecord(
+      result,
+      extra.record,
+      extra.baseFieldNames || [],
+      extra.translationsMap,
+      extra.translationFieldKeys,
+    );
+  }
+
+  // Also absorb explicit he/en overrides from translations map if primary lacked them
+  if (extra?.translationsMap && extra.translationFieldKeys) {
+    const heObj = extra.translationsMap.he;
+    const enObj = extra.translationsMap.en;
+    if (heObj && !result.he) {
+      for (const k of extra.translationFieldKeys) {
+        if (typeof heObj[k] === 'string' && (heObj[k] as string).trim()) {
+          result.he = (heObj[k] as string).trim();
+          break;
+        }
+      }
+    }
+    if (enObj && (!result.en || result.en === result.he)) {
+      for (const k of extra.translationFieldKeys) {
+        if (typeof enObj[k] === 'string' && (enObj[k] as string).trim()) {
+          result.en = (enObj[k] as string).trim();
+          break;
+        }
+      }
+    }
+  }
+
+  return result;
 }
 
 function findBuiltinFallbackParam(rawId: string): MatrixParameter | undefined {
@@ -244,43 +428,67 @@ export function normalizeMatrixParameter(
   const internalAxisId = slotIdToInternalAxis(slotId);
   const order = clampPositiveInt(raw.order ?? raw.index ?? builtin?.index, fallbackOrder);
 
+  const rawRecord = raw as Record<string, unknown>;
+  const rawTranslations = raw.translations as
+    | Partial<Record<AppLanguageCode, Record<string, unknown>>>
+    | undefined;
+
   const title: LocalizedText =
     raw.title && typeof raw.title === 'object'
-      ? toLocalizedText(raw.title, raw.titleEn, builtin?.title)
-      : {
-          he:
-            (typeof raw.titleHe === 'string' && raw.titleHe.trim()) ||
+      ? toLocalizedText(raw.title, raw.titleEn, builtin?.title, {
+          record: rawRecord,
+          baseFieldNames: ['title'],
+          translationsMap: rawTranslations,
+          translationFieldKeys: ['title'],
+        })
+      : toLocalizedText(
+          (typeof raw.titleHe === 'string' && raw.titleHe.trim()) ||
             (typeof raw.title === 'string' && raw.title.trim()) ||
             builtin?.title.he ||
             raw.titleEn?.trim() ||
             id,
-          en:
-            (typeof raw.titleEn === 'string' && raw.titleEn.trim()) ||
+          (typeof raw.titleEn === 'string' && raw.titleEn.trim()) ||
             builtin?.title.en ||
             (typeof raw.titleHe === 'string' && raw.titleHe.trim()) ||
             (typeof raw.title === 'string' && raw.title.trim()) ||
             id,
-        };
+          builtin?.title,
+          {
+            record: rawRecord,
+            baseFieldNames: ['title'],
+            translationsMap: rawTranslations,
+            translationFieldKeys: ['title'],
+          },
+        );
 
-  const underDesc = toLocalizedText(
-    raw.underDesc ?? raw.under,
-    raw.underEn,
-    builtin?.underDesc,
-  );
-  const flowDesc = toLocalizedText(
-    raw.flowDesc ?? raw.flow,
-    raw.flowEn,
-    builtin?.flowDesc,
-  );
-  const overDesc = toLocalizedText(
-    raw.overDesc ?? raw.over,
-    raw.overEn,
-    builtin?.overDesc,
-  );
+  const underDesc = toLocalizedText(raw.underDesc ?? raw.under, raw.underEn, builtin?.underDesc, {
+    record: rawRecord,
+    baseFieldNames: ['under', 'underDesc'],
+    translationsMap: rawTranslations,
+    translationFieldKeys: ['under', 'underDesc'],
+  });
+  const flowDesc = toLocalizedText(raw.flowDesc ?? raw.flow, raw.flowEn, builtin?.flowDesc, {
+    record: rawRecord,
+    baseFieldNames: ['flow', 'flowDesc'],
+    translationsMap: rawTranslations,
+    translationFieldKeys: ['flow', 'flowDesc'],
+  });
+  const overDesc = toLocalizedText(raw.overDesc ?? raw.over, raw.overEn, builtin?.overDesc, {
+    record: rawRecord,
+    baseFieldNames: ['over', 'overDesc'],
+    translationsMap: rawTranslations,
+    translationFieldKeys: ['over', 'overDesc'],
+  });
   const detailed = toLocalizedText(
     raw.detailedExplanation ?? raw.reflectionPrompt,
     raw.detailedExplanationEn,
     builtin?.reflectionPrompt,
+    {
+      record: rawRecord,
+      baseFieldNames: ['detailedExplanation', 'reflectionPrompt'],
+      translationsMap: rawTranslations,
+      translationFieldKeys: ['detailedExplanation', 'reflectionPrompt'],
+    },
   );
 
   const sourceReference =
@@ -320,34 +528,105 @@ function buildResolvedAxis(
   const slotCfg = SLOT_CONFIG_BY_SLOT[slotId];
   const builtinMeta = BUILTIN_AXIS_MAP[slotCfg.internalAxisId];
 
+  const rawAxisRecord = (rawAxis || {}) as Record<string, unknown>;
+  const axisTranslations = rawAxis?.translations as
+    | Partial<Record<AppLanguageCode, Record<string, unknown>>>
+    | undefined;
+
   const titleHe =
-    (rawAxis?.titleHe && rawAxis.titleHe.trim()) || builtinMeta.titleHe;
+    (rawAxis?.titleHe && rawAxis.titleHe.trim()) ||
+    (typeof rawAxis?.title === 'object' && rawAxis.title?.he?.trim()) ||
+    builtinMeta.titleHe;
   const titleEn =
-    (rawAxis?.titleEn && rawAxis.titleEn.trim()) || builtinMeta.titleEn;
+    (rawAxis?.titleEn && rawAxis.titleEn.trim()) ||
+    (typeof rawAxis?.title === 'object' && rawAxis.title?.en?.trim()) ||
+    builtinMeta.titleEn;
+
+  const title = toLocalizedText(
+    typeof rawAxis?.title === 'object' ? rawAxis.title : titleHe,
+    titleEn,
+    { he: builtinMeta.titleHe, en: builtinMeta.titleEn },
+    {
+      record: rawAxisRecord,
+      baseFieldNames: ['title'],
+      translationsMap: axisTranslations,
+      translationFieldKeys: ['title'],
+    },
+  );
+
+  const rawShortLabelObj =
+    rawAxisRecord.shortLabel && typeof rawAxisRecord.shortLabel === 'object'
+      ? (rawAxisRecord.shortLabel as Partial<LocalizedText>)
+      : undefined;
 
   const shortLabelHe =
     (rawAxis?.shortLabelHe && rawAxis.shortLabelHe.trim()) ||
+    (rawShortLabelObj?.he && rawShortLabelObj.he.trim()) ||
     (rawAxis?.titleHe && rawAxis.titleHe.trim().replace(/^ציר\s+/, '').split('(')[0].trim()) ||
     builtinMeta.shortLabelHe;
 
   const shortLabelEn =
     (rawAxis?.shortLabelEn && rawAxis.shortLabelEn.trim()) ||
+    (rawShortLabelObj?.en && rawShortLabelObj.en.trim()) ||
     (rawAxis?.titleEn && rawAxis.titleEn.trim().split('(')[0].trim()) ||
     builtinMeta.shortLabelEn;
 
+  const shortLabel = toLocalizedText(
+    rawShortLabelObj ? { ...rawShortLabelObj, he: shortLabelHe, en: shortLabelEn } : shortLabelHe,
+    shortLabelEn,
+    { he: builtinMeta.shortLabelHe, en: builtinMeta.shortLabelEn },
+    {
+      record: rawAxisRecord,
+      baseFieldNames: ['shortLabel', 'title'],
+      translationsMap: axisTranslations,
+      translationFieldKeys: ['shortLabel', 'title'],
+    },
+  );
+
+  const rawDescStr = typeof rawAxis?.description === 'string' ? rawAxis.description.trim() : '';
   const subtitleHe =
     (rawAxis?.descriptionHe && rawAxis.descriptionHe.trim()) ||
-    (rawAxis?.description && rawAxis.description.trim()) ||
+    (typeof rawAxis?.description === 'object' && rawAxis.description?.he?.trim()) ||
+    rawDescStr ||
     builtinMeta.subtitleHe;
 
   const subtitleEn =
     (rawAxis?.descriptionEn && rawAxis.descriptionEn.trim()) ||
+    (typeof rawAxis?.description === 'object' && rawAxis.description?.en?.trim()) ||
     builtinMeta.subtitleEn;
 
+  const subtitle = toLocalizedText(
+    typeof rawAxis?.description === 'object' ? rawAxis.description : subtitleHe,
+    subtitleEn,
+    { he: builtinMeta.subtitleHe, en: builtinMeta.subtitleEn },
+    {
+      record: rawAxisRecord,
+      baseFieldNames: ['description'],
+      translationsMap: axisTranslations,
+      translationFieldKeys: ['description'],
+    },
+  );
+
   const letterHe =
-    (rawAxis?.letterHe && rawAxis.letterHe.trim()) || slotCfg.letterHe;
+    (rawAxis?.letterHe && rawAxis.letterHe.trim()) ||
+    (typeof rawAxis?.letter === 'object' && rawAxis.letter?.he?.trim()) ||
+    slotCfg.letterHe;
   const letterEn =
-    (rawAxis?.letterEn && rawAxis.letterEn.trim()) || slotCfg.letterEn;
+    (rawAxis?.letterEn && rawAxis.letterEn.trim()) ||
+    (typeof rawAxis?.letter === 'object' && rawAxis.letter?.en?.trim()) ||
+    slotCfg.letterEn;
+
+  const letter = toLocalizedText(
+    typeof rawAxis?.letter === 'object' ? rawAxis.letter : letterHe,
+    letterEn,
+    { he: slotCfg.letterHe, en: slotCfg.letterEn },
+    {
+      record: rawAxisRecord,
+      baseFieldNames: ['letter'],
+      translationsMap: axisTranslations,
+      translationFieldKeys: ['letter'],
+    },
+  );
 
   let parameterIds: string[] = [];
   if (Array.isArray(rawAxis?.parameterIds) && rawAxis.parameterIds.length > 0) {
@@ -365,20 +644,27 @@ function buildResolvedAxis(
   return {
     slotId,
     type: slotCfg.internalAxisId,
-    letterHe,
-    letterEn,
-    titleHe,
-    titleEn,
-    shortLabelHe,
-    shortLabelEn,
-    subtitleHe,
-    subtitleEn,
+    letterHe: letter.he,
+    letterEn: letter.en,
+    letter,
+    titleHe: title.he,
+    titleEn: title.en,
+    title,
+    shortLabelHe: shortLabel.he,
+    shortLabelEn: shortLabel.en,
+    shortLabel,
+    subtitleHe: subtitle.he,
+    subtitleEn: subtitle.en,
+    subtitle,
     underLabelHe: builtinMeta.underLabelHe,
     underLabelEn: builtinMeta.underLabelEn,
+    underLabel: { he: builtinMeta.underLabelHe, en: builtinMeta.underLabelEn },
     flowLabelHe: builtinMeta.flowLabelHe,
     flowLabelEn: builtinMeta.flowLabelEn,
+    flowLabel: { he: builtinMeta.flowLabelHe, en: builtinMeta.flowLabelEn },
     overLabelHe: builtinMeta.overLabelHe,
     overLabelEn: builtinMeta.overLabelEn,
+    overLabel: { he: builtinMeta.overLabelHe, en: builtinMeta.overLabelEn },
     accentColor: slotCfg.accentColor,
     borderColor: slotCfg.borderColor,
     bgColor: slotCfg.bgColor,
@@ -418,18 +704,28 @@ export function buildBuiltinMatrixBundle(): ResolvedMatrixBundle {
     buildResolvedAxis(slotId, null, idsBySlot[slotId]),
   );
 
+  const defaultName: LocalizedText = {
+    he: 'מטריצת Contact Ways הקלאסית (ברירת מחדל)',
+    en: 'Contact Ways Classic Matrix (Default)',
+  };
+  const defaultDesc: LocalizedText = {
+    he: 'סט 4 הצירים הקלאסי עם 120 מושגי קונטקט אימפרוביזציה — מכניקה, תפיסה, התפתחות ואתיקה.',
+    en: 'The classic 4-axis Contact Improvisation matrix with 120 concepts across Mechanics, Perception, Learning, and Ethics.',
+  };
+
   const defaultSet: ResolvedMatrixSet = {
     id: DEFAULT_MATRIX_SET_ID,
-    nameHe: 'מטריצת Contact Ways הקלאסית (ברירת מחדל)',
-    nameEn: 'Contact Ways Classic Matrix (Default)',
-    descriptionHe:
-      'סט 4 הצירים הקלאסי עם 120 מושגי קונטקט אימפרוביזציה — מכניקה, תפיסה, התפתחות ואתיקה.',
-    descriptionEn:
-      'The classic 4-axis Contact Improvisation matrix with 120 concepts across Mechanics, Perception, Learning, and Ethics.',
+    nameHe: defaultName.he,
+    nameEn: defaultName.en,
+    name: defaultName,
+    descriptionHe: defaultDesc.he,
+    descriptionEn: defaultDesc.en,
+    description: defaultDesc,
     isSystemDefault: true,
     isDefault: true,
     thresholds: { tier1Max: 10, tier2Max: 20, tier3Max: 30 },
     axes,
+    availableLanguages: ['he', 'en'],
   };
 
   return {
@@ -440,6 +736,7 @@ export function buildBuiltinMatrixBundle(): ResolvedMatrixBundle {
     sets: [defaultSet],
     unifiedPool,
     unifiedList: Object.values(unifiedPool),
+    availableLanguages: ['he', 'en'],
     source: 'builtin',
   };
 }
@@ -544,16 +841,66 @@ export function resolveMatrixBundle(
         buildResolvedAxis(slotId, axisBySlot.get(slotId), poolIdsBySlot[slotId]),
       );
 
+      const rawSetRecord = rawSet as Record<string, unknown>;
+      const setTranslations = rawSet.translations as
+        | Partial<Record<AppLanguageCode, Record<string, unknown>>>
+        | undefined;
+
+      const setName = toLocalizedText(
+        typeof rawSet.name === 'object' ? rawSet.name : rawSet.nameHe || rawSet.nameEn || rawSet.id,
+        rawSet.nameEn || rawSet.nameHe || rawSet.id,
+        undefined,
+        {
+          record: rawSetRecord,
+          baseFieldNames: ['name'],
+          translationsMap: setTranslations,
+          translationFieldKeys: ['name'],
+        },
+      );
+
+      const setDesc = toLocalizedText(
+        typeof rawSet.description === 'object'
+          ? rawSet.description
+          : rawSet.descriptionHe || rawSet.descriptionEn || '',
+        rawSet.descriptionEn || rawSet.descriptionHe || '',
+        undefined,
+        {
+          record: rawSetRecord,
+          baseFieldNames: ['description'],
+          translationsMap: setTranslations,
+          translationFieldKeys: ['description'],
+        },
+      );
+
+      const setParamTexts: Array<LocalizedText | undefined> = [
+        setName,
+        setDesc,
+        ...axes.flatMap((ax) => [
+          ax.title,
+          ax.shortLabel,
+          ax.subtitle,
+          ...ax.parameterIds.flatMap((pid) => {
+            const p = unifiedPool[pid];
+            return p
+              ? [p.title, p.underDesc, p.flowDesc, p.overDesc, p.detailedExplanation]
+              : [];
+          }),
+        ]),
+      ];
+
       resolvedSets.push({
         id: String(rawSet.id).trim(),
-        nameHe: (rawSet.nameHe || rawSet.nameEn || rawSet.id).trim(),
-        nameEn: (rawSet.nameEn || rawSet.nameHe || rawSet.id).trim(),
-        descriptionHe: (rawSet.descriptionHe || rawSet.descriptionEn || '').trim(),
-        descriptionEn: (rawSet.descriptionEn || rawSet.descriptionHe || '').trim(),
+        nameHe: setName.he,
+        nameEn: setName.en,
+        name: setName,
+        descriptionHe: setDesc.he,
+        descriptionEn: setDesc.en,
+        description: setDesc,
         isSystemDefault: Boolean(rawSet.isSystemDefault),
         isDefault: Boolean(rawSet.isDefault || rawSet.id === rawDefaultId),
         thresholds,
         axes,
+        availableLanguages: detectAvailableLanguages(setParamTexts, rawSet.availableLanguages),
       });
     });
   }
@@ -573,20 +920,48 @@ export function resolveMatrixBundle(
       buildResolvedAxis(slotId, v1AxisBySlot.get(slotId), poolIdsBySlot[slotId]),
     );
 
-    resolvedSets.push({
-      id: DEFAULT_MATRIX_SET_ID,
-      nameHe: 'מטריצת Contact Ways (ברירת מחדל)',
-      nameEn: 'Contact Ways Matrix (Default)',
-      descriptionHe:
+    const v1Name: LocalizedText = {
+      he: 'מטריצת Contact Ways (ברירת מחדל)',
+      en: 'Contact Ways Matrix (Default)',
+    };
+    const v1Desc: LocalizedText = {
+      he:
         rawBundle.summary?.trim() ||
         'סט ברירת המחדל שהופק אוטומטית מהמטריצה האחודה (תאימות v1).',
-      descriptionEn:
+      en:
         rawBundle.summary?.trim() ||
         'Default matrix set automatically constructed from unified data (v1 compatibility).',
+    };
+
+    const v1Texts: Array<LocalizedText | undefined> = [
+      v1Name,
+      v1Desc,
+      ...axes.flatMap((ax) => [
+        ax.title,
+        ax.shortLabel,
+        ax.subtitle,
+        ...ax.parameterIds.flatMap((pid) => {
+          const p = unifiedPool[pid];
+          return p
+            ? [p.title, p.underDesc, p.flowDesc, p.overDesc, p.detailedExplanation]
+            : [];
+        }),
+      ]),
+    ];
+
+    resolvedSets.push({
+      id: DEFAULT_MATRIX_SET_ID,
+      nameHe: v1Name.he,
+      nameEn: v1Name.en,
+      name: v1Name,
+      descriptionHe: v1Desc.he,
+      descriptionEn: v1Desc.en,
+      description: v1Desc,
       isSystemDefault: true,
       isDefault: true,
       thresholds,
       axes,
+      availableLanguages: detectAvailableLanguages(v1Texts, rawBundle.availableLanguages),
     });
   }
 
@@ -604,6 +979,13 @@ export function resolveMatrixBundle(
     s.isDefault = s.id === defaultSetId;
   });
 
+  const bundleLangs = ALL_APP_LANGUAGE_CODES.filter(
+    (code) =>
+      resolvedSets.some((s) => s.availableLanguages.includes(code)) ||
+      (Array.isArray(rawBundle.availableLanguages) &&
+        rawBundle.availableLanguages.includes(code)),
+  );
+
   return {
     schemaVersion: hasV2Sets ? 2 : 1,
     versionNumber:
@@ -615,6 +997,7 @@ export function resolveMatrixBundle(
     sets: resolvedSets,
     unifiedPool,
     unifiedList: Object.values(unifiedPool),
+    availableLanguages: bundleLangs.length > 0 ? bundleLangs : ['he', 'en'],
     source,
   };
 }

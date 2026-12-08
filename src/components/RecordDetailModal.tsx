@@ -14,12 +14,11 @@ export const RecordDetailModal: React.FC<{
   onClose: () => void;
   onDelete: (id: string) => Promise<void>;
 }> = ({ record, onClose, onDelete }) => {
-  const { language, tr } = useContactWays();
+  const { language, tr, pickText } = useContactWays();
   const { activeAxes, getAxisShortLabel, getParameterById } = useActiveMatrixSet();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const isHe = language === 'he';
   const normalizedBalances = normalizeRecordAxes(record);
 
   const handleConfirmDelete = async () => {
@@ -148,8 +147,9 @@ export const RecordDetailModal: React.FC<{
               <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5]">
                 <Sparkles className="h-3.5 w-3.5" />
                 {tr(
-                  `פרמטרים ממופים מהמטריצה (${record.flaggedParameters.length})`,
-                  `Mapped Matrix Parameters (${record.flaggedParameters.length})`,
+                  'פרמטרים ממופים מהמטריצה ({count})',
+                  'Mapped Matrix Parameters ({count})',
+                  { count: record.flaggedParameters.length },
                 )}
               </h3>
               <div className="mt-2 space-y-2">
@@ -197,7 +197,7 @@ export const RecordDetailModal: React.FC<{
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="font-semibold text-[#0C0A09]">
-                          {isHe ? param.title.he : param.title.en}
+                          {pickText(param.title)}
                         </span>
                         <span className="font-semibold" style={{ color: stateColor }}>
                           {stateLabel}
@@ -216,7 +216,7 @@ export const RecordDetailModal: React.FC<{
                       </div>
 
                       <p className="text-xs text-[#475569]">
-                        {isHe ? stateDesc.he : stateDesc.en}
+                        {pickText(stateDesc)}
                       </p>
                     </div>
                   );

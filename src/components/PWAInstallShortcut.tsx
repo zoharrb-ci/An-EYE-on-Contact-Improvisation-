@@ -39,8 +39,7 @@ export const APP_SHORTCUT_URL = getCurrentAppUrl();
 
 export const PWAInstallShortcut: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, isInIframe, install } = usePWAInstall();
-  const { language, tr } = useContactWays();
-  const isHe = language === 'he';
+  const { dir, tr } = useContactWays();
   const [showModal, setShowModal] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
@@ -120,7 +119,7 @@ export const PWAInstallShortcut: React.FC = () => {
         >
           <div
             className={`bg-white border-2 border-[#D6D3D1] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4 ${
-              isHe ? 'text-right' : 'text-left'
+              dir === 'rtl' ? 'text-right' : 'text-left'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -288,17 +287,10 @@ export const PWAInstallShortcut: React.FC = () => {
                     )}
                   </p>
                   <p>
-                    {isHe ? (
-                      <>
-                        2. בחר <strong>&quot;התקן אפליקציה&quot;</strong> או{' '}
-                        <strong>&quot;הוסף למסך הבית&quot;</strong>.
-                      </>
-                    ) : (
-                      <>
-                        2. Select <strong>&quot;Install app&quot;</strong> or{' '}
-                        <strong>&quot;Add to Home screen&quot;</strong>.
-                      </>
-                    )}
+                    {tr('2. בחר', '2. Select')}{' '}
+                    <strong>&quot;{tr('התקן אפליקציה', 'Install app')}&quot;</strong>{' '}
+                    {tr('או', 'or')}{' '}
+                    <strong>&quot;{tr('הוסף למסך הבית', 'Add to Home screen')}&quot;</strong>.
                   </p>
                 </div>
               )}

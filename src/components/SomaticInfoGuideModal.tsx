@@ -22,6 +22,7 @@ import {
   SomaticGuideTopicId,
 } from '../types/contactWays';
 import { useActiveMatrixSet } from '../hooks/useActiveMatrixSet';
+import { appendLangQuery, pickCuratedList, pickCuratedString } from '../i18n/languages';
 import { SomaticAxisVisual } from './SomaticAxisVisual';
 
 type SectionFilter = 'all' | GuideSectionKey;
@@ -64,6 +65,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
     openProfileSetSelector,
     isActiveManager,
     language,
+    pickText,
     tr,
   } = useContactWays();
 
@@ -136,7 +138,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
   if (!activeGuideTopic) return null;
 
   const topic = guideTopics.find((t) => t.id === activeGuideTopic) || guideTopics[0];
-  const activeScreenLabel = isHe ? TAB_LABELS[activeTab].he : TAB_LABELS[activeTab].en;
+  const activeScreenLabel = tr(TAB_LABELS[activeTab].he, TAB_LABELS[activeTab].en);
   const activeSectionMeta =
     SECTION_TABS.find((s) => s.id === (topic.guideSection || 'philosophy')) || SECTION_TABS[1];
 
@@ -210,7 +212,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                   </span>
                   <span aria-hidden="true">·</span>
                   <a
-                    href={MASTER_MATRIX_APP_URL}
+                    href={appendLangQuery(MASTER_MATRIX_APP_URL, language)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
@@ -254,7 +256,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{isHe ? labelHe : labelEn}</span>
+                  <span>{tr(labelHe, labelEn)}</span>
                 </button>
               );
             })}
@@ -302,7 +304,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA]'
                       }`}
                     >
-                      <span>{isHe ? sec.labelHe : sec.labelEn}</span>
+                      <span>{tr(sec.labelHe, sec.labelEn)}</span>
                       <span className="font-mono-tabular text-[11px] opacity-80">({count})</span>
                     </button>
                   );
@@ -415,7 +417,9 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       <ListTree className="h-5 w-5" />
                     </span>
                     <span className="font-mono-tabular rounded-lg bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">
-                      {tr(`אפשרות 3 · ${guideTopics.length} פרקים`, `Option 3 · ${guideTopics.length} Topics`)}
+                      {tr('אפשרות 3 · {count} פרקים', 'Option 3 · {count} Topics', {
+                        count: guideTopics.length,
+                      })}
                     </span>
                   </div>
                   <h4 className="font-display text-base font-bold text-[#0C0A09]">
@@ -511,8 +515,12 @@ export const SomaticInfoGuideModal: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-display text-sm font-bold text-[#0C0A09]">
                     {tr(
-                      `הסט הפעיל: ${activeSet.nameHe} (4 צירים · ${projectedParameters.length} פרמטרים)`,
-                      `Active Set: ${activeSet.nameEn} (4 Axes · ${projectedParameters.length} Concepts)`,
+                      'הסט הפעיל: {setName} (4 צירים · {count} פרמטרים)',
+                      'Active Set: {setName} (4 Axes · {count} Concepts)',
+                      {
+                        setName: pickText(activeSet.name),
+                        count: projectedParameters.length,
+                      },
                     )}
                   </h4>
                   <button
@@ -529,8 +537,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                 </div>
                 <p className="text-xs leading-relaxed text-[#1C1917]">
                   {tr(
-                    `האפליקציה תומכת בסטים מרובים של 4 צירים מתוך מאגר פרמטרים אחוד (Schema v2). בסט הפעיל כעת מכסות הרמות לכל ציר הן: היכרות (עד ${activeSet.thresholds.tier1Max}), הרחבה (עד ${activeSet.thresholds.tier2Max}) וחקר (עד ${activeSet.thresholds.tier3Max}). מעבר בין סטים בפרופיל שומר במלואו על כל ההיסטוריה והיומנים שלך.`,
-                    `The app supports multiple 4-axis sets drawn from a unified parameter pool (Schema v2). In the active set, tier quotas per axis are Intro (up to ${activeSet.thresholds.tier1Max}), Expansion (up to ${activeSet.thresholds.tier2Max}), and Research (up to ${activeSet.thresholds.tier3Max}). Switching sets in Profile preserves 100% of your journal history.`,
+                    'האפליקציה תומכת בסטים מרובים של 4 צירים מתוך מאגר פרמטרים אחוד (Schema v2). בסט הפעיל כעת מכסות הרמות לכל ציר הן: היכרות (עד {tier1}), הרחבה (עד {tier2}) וחקר (עד {tier3}). מעבר בין סטים בפרופיל שומר במלואו על כל ההיסטוריה והיומנים שלך.',
+                    'The app supports multiple 4-axis sets drawn from a unified parameter pool (Schema v2). In the active set, tier quotas per axis are Intro (up to {tier1}), Expansion (up to {tier2}), and Research (up to {tier3}). Switching sets in Profile preserves 100% of your journal history.',
+                    {
+                      tier1: activeSet.thresholds.tier1Max,
+                      tier2: activeSet.thresholds.tier2Max,
+                      tier3: activeSet.thresholds.tier3Max,
+                    },
                   )}
                 </p>
               </div>
@@ -564,13 +577,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                             className="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold text-white shrink-0"
                             style={{ backgroundColor: axis.accentColor }}
                           >
-                            {isHe ? axis.letterHe : axis.letterEn}
+                            {pickText(axis.letter)}
                           </span>
                           <span
                             className="font-display text-sm font-bold truncate"
                             style={{ color: axis.accentColor }}
                           >
-                            {isHe ? cleanTitleHe : axis.titleEn}
+                            {isHe ? cleanTitleHe : pickText(axis.title)}
                           </span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 shrink-0">
@@ -584,7 +597,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-[#57534E]">
-                        {isHe ? axis.subtitleHe : axis.subtitleEn}
+                        {pickText(axis.subtitle)}
                       </p>
                     </button>
                   );
@@ -798,7 +811,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                       .replace(/\s*\([^)]*\)\s*$/, '');
                     const introConcepts = (projectedParametersByAxis[axis.type] || [])
                       .slice(0, Math.min(3, activeSet.thresholds.tier1Max))
-                      .map((p) => (isHe ? p.title.he : p.title.en))
+                      .map((p) => pickText(p.title))
                       .join(' · ');
                     return (
                       <div
@@ -814,13 +827,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                             className="inline-flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold text-white shrink-0"
                             style={{ backgroundColor: axis.accentColor }}
                           >
-                            {isHe ? axis.letterHe : axis.letterEn}
+                            {pickText(axis.letter)}
                           </span>
                           <span
                             className="font-display text-sm font-bold"
                             style={{ color: axis.accentColor }}
                           >
-                            {isHe ? cleanTitleHe : axis.titleEn}
+                            {isHe ? cleanTitleHe : pickText(axis.title)}
                           </span>
                         </div>
                         <div className="text-xs font-semibold text-[#0C0A09]">
@@ -950,7 +963,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
               >
                 {(filteredTopics.length > 0 ? filteredTopics : guideTopics).map((t) => (
                   <option key={t.id} value={t.id}>
-                    {isHe ? t.titleHe : t.titleEn}
+                    {pickCuratedString(language, t.titleHe, t.titleEn, t.translations, 'title')}
                   </option>
                 ))}
               </select>
@@ -1027,7 +1040,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                                 style={{ backgroundColor: axisMeta.accentColor }}
                               />
                             )}
-                            <span>{isHe ? secMeta.labelHe : secMeta.labelEn}</span>
+                            <span>{tr(secMeta.labelHe, secMeta.labelEn)}</span>
                           </span>
                           {t.quickActions && t.quickActions.length > 0 && (
                             <span className="font-mono-tabular text-[10px] text-[#0F766E]">
@@ -1040,10 +1053,10 @@ export const SomaticInfoGuideModal: React.FC = () => {
                             active ? 'text-[#042F2E]' : 'text-[#0C0A09]'
                           }`}
                         >
-                          {isHe ? t.titleHe : t.titleEn}
+                          {pickCuratedString(language, t.titleHe, t.titleEn, t.translations, 'title')}
                         </div>
                         <div className="mt-0.5 line-clamp-1 text-[11px] text-[#57534E]">
-                          {isHe ? t.subtitleHe : t.subtitleEn}
+                          {pickCuratedString(language, t.subtitleHe, t.subtitleEn, t.translations, 'subtitle')}
                         </div>
                       </button>
                     );
@@ -1075,7 +1088,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           style={{ color: activeAxisMeta?.accentColor || '#0F766E' }}
                         >
                           <Layers className="h-3.5 w-3.5" />
-                          {isHe ? activeSectionMeta.labelHe : activeSectionMeta.labelEn}
+                          {tr(activeSectionMeta.labelHe, activeSectionMeta.labelEn)}
                         </span>
                         {topic.isCurated && (
                           <>
@@ -1090,10 +1103,10 @@ export const SomaticInfoGuideModal: React.FC = () => {
                         className="font-display mt-1 text-lg font-bold sm:text-xl"
                         style={{ color: activeAxisMeta?.accentColor || '#0C0A09' }}
                       >
-                        {isHe ? topic.titleHe : topic.titleEn}
+                        {pickCuratedString(language, topic.titleHe, topic.titleEn, topic.translations, 'title')}
                       </h3>
                       <p className="mt-0.5 text-xs text-[#57534E]">
-                        {isHe ? topic.subtitleHe : topic.subtitleEn}
+                        {pickCuratedString(language, topic.subtitleHe, topic.subtitleEn, topic.translations, 'subtitle')}
                       </p>
                     </div>
                   </div>
@@ -1101,37 +1114,41 @@ export const SomaticInfoGuideModal: React.FC = () => {
               })()}
 
               {/* Goal -> Mechanism Rationale Strip */}
-              {((isHe ? topic.goalHe : topic.goalEn) ||
-                (isHe ? topic.mechanismHe : topic.mechanismEn)) && (
-                <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4">
-                  {(isHe ? topic.goalHe : topic.goalEn) && (
-                    <div>
-                      <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        {tr('המטרה והרעיון', 'Goal & Rationale')}
+              {(() => {
+                const goalText = pickCuratedString(language, topic.goalHe, topic.goalEn, topic.translations, 'goal');
+                const mechanismText = pickCuratedString(language, topic.mechanismHe, topic.mechanismEn, topic.translations, 'mechanism');
+                if (!goalText && !mechanismText) return null;
+                return (
+                  <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4">
+                    {goalText && (
+                      <div>
+                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          {tr('המטרה והרעיון', 'Goal & Rationale')}
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-[#1C1917]">
+                          {goalText}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#1C1917]">
-                        {isHe ? topic.goalHe : topic.goalEn}
-                      </p>
-                    </div>
-                  )}
-                  {(isHe ? topic.mechanismHe : topic.mechanismEn) && (
-                    <div className="sm:border-s sm:border-[#E7E5E4] sm:ps-3">
-                      <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0369A1]">
-                        <Info className="h-3.5 w-3.5" />
-                        {tr('איך זה בנוי במטריצה', 'How It Works in the Matrix')}
+                    )}
+                    {mechanismText && (
+                      <div className="sm:border-s sm:border-[#E7E5E4] sm:ps-3">
+                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0369A1]">
+                          <Info className="h-3.5 w-3.5" />
+                          {tr('איך זה בנוי במטריצה', 'How It Works in the Matrix')}
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-[#1C1917]">
+                          {mechanismText}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#1C1917]">
-                        {isHe ? topic.mechanismHe : topic.mechanismEn}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Main Explanation */}
               <div className="text-sm leading-relaxed text-[#1C1917] whitespace-pre-line">
-                {isHe ? topic.explanationHe : topic.explanationEn}
+                {pickCuratedString(language, topic.explanationHe, topic.explanationEn, topic.translations, 'explanation')}
               </div>
 
               {/* Live Matrix Tier Breakdown for Axis Topics */}
@@ -1162,12 +1179,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           style={{ color: axisMeta?.accentColor || '#0F766E' }}
                         >
                           {tr(
-                            `מושגי הציר בסט "${activeSet.nameHe}" לפי רמות`,
-                            `Axis Concepts in "${activeSet.nameEn}" by Tier`,
+                            'מושגי הציר בסט "{setName}" לפי רמות',
+                            'Axis Concepts in "{setName}" by Tier',
+                            { setName: pickText(activeSet.name) },
                           )}
                         </h4>
                         <span className="font-mono-tabular text-[11px] text-[#57534E]">
-                          {tr(`${axisParams.length} מושגים`, `${axisParams.length} Concepts`)}
+                          {tr('{count} מושגים', '{count} Concepts', { count: axisParams.length })}
                         </span>
                       </div>
 
@@ -1175,8 +1193,9 @@ export const SomaticInfoGuideModal: React.FC = () => {
                         <div>
                           <div className="font-semibold text-[#0C0A09] mb-1">
                             {tr(
-                              `רמה 1 · היכרות (${introParams.length} מושגים · עד ${activeSet.thresholds.tier1Max})`,
-                              `Tier 1 · Intro (${introParams.length} concepts · up to ${activeSet.thresholds.tier1Max})`,
+                              'רמה 1 · היכרות ({count} מושגים · עד {max})',
+                              'Tier 1 · Intro ({count} concepts · up to {max})',
+                              { count: introParams.length, max: activeSet.thresholds.tier1Max },
                             )}
                           </div>
                           <div className="flex flex-wrap gap-1.5">
@@ -1186,7 +1205,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                                 className="rounded-lg border bg-white px-2.5 py-1 text-[11px] font-medium text-[#1C1917]"
                                 style={{ borderColor: axisMeta?.borderColor || '#E7E5E4' }}
                               >
-                                {isHe ? p.title.he : p.title.en}
+                                {pickText(p.title)}
                               </span>
                             ))}
                           </div>
@@ -1196,8 +1215,9 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           <div className="border-t border-[#E7E5E4]/80 pt-2">
                             <div className="font-semibold text-[#0C0A09] mb-1">
                               {tr(
-                                `רמה 2 · הרחבה (${expansionParams.length} מושגים · עד ${activeSet.thresholds.tier2Max})`,
-                                `Tier 2 · Expansion (${expansionParams.length} concepts · up to ${activeSet.thresholds.tier2Max})`,
+                                'רמה 2 · הרחבה ({count} מושגים · עד {max})',
+                                'Tier 2 · Expansion ({count} concepts · up to {max})',
+                                { count: expansionParams.length, max: activeSet.thresholds.tier2Max },
                               )}
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -1206,7 +1226,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                                   key={p.id}
                                   className="rounded-lg border border-[#E7E5E4] bg-white/90 px-2 py-0.5 text-[11px] text-[#57534E]"
                                 >
-                                  {isHe ? p.title.he : p.title.en}
+                                  {pickText(p.title)}
                                 </span>
                               ))}
                             </div>
@@ -1217,8 +1237,9 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           <div className="border-t border-[#E7E5E4]/80 pt-2">
                             <div className="font-semibold text-[#0C0A09] mb-1">
                               {tr(
-                                `רמה 3 · חקר (${researchAllParams.length} מושגים · עד ${activeSet.thresholds.tier3Max})`,
-                                `Tier 3 · Research (${researchAllParams.length} concepts · up to ${activeSet.thresholds.tier3Max})`,
+                                'רמה 3 · חקר ({count} מושגים · עד {max})',
+                                'Tier 3 · Research ({count} concepts · up to {max})',
+                                { count: researchAllParams.length, max: activeSet.thresholds.tier3Max },
                               )}
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -1227,12 +1248,14 @@ export const SomaticInfoGuideModal: React.FC = () => {
                                   key={p.id}
                                   className="rounded-lg border border-[#E7E5E4] bg-white/80 px-2 py-0.5 text-[11px] text-[#57534E]"
                                 >
-                                  {isHe ? p.title.he : p.title.en}
+                                  {pickText(p.title)}
                                 </span>
                               ))}
                               {researchRemaining > 0 && (
                                 <span className="px-1.5 py-0.5 text-[11px] font-medium text-[#57534E]">
-                                  {tr(`+ עוד ${researchRemaining} בחקר`, `+ ${researchRemaining} more in Research`)}
+                                  {tr('+ עוד {count} בחקר', '+ {count} more in Research', {
+                                    count: researchRemaining,
+                                  })}
                                 </span>
                               )}
                             </div>
@@ -1265,10 +1288,10 @@ export const SomaticInfoGuideModal: React.FC = () => {
                           {lvl.range}
                         </span>
                         <div className="mt-1 text-xs font-semibold text-[#0C0A09]">
-                          {isHe ? lvl.labelHe : lvl.labelEn}
+                          {tr(lvl.labelHe, lvl.labelEn)}
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
-                          {isHe ? lvl.descriptionHe : lvl.descriptionEn}
+                          {tr(lvl.descriptionHe, lvl.descriptionEn)}
                         </p>
                       </div>
                     ))}
@@ -1277,13 +1300,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
               )}
 
               {/* Practical Prompts */}
-              {(isHe ? topic.practicalTipsHe : topic.practicalTipsEn).length > 0 && (
+              {pickCuratedList(language, topic.practicalTipsHe, topic.practicalTipsEn, topic.translations, 'practicalTips').length > 0 && (
                 <div>
                   <h4 className="text-xs font-semibold text-[#57534E]">
                     {tr('עקרונות ונקודות מפתח לעבודה', 'Practical Prompts & Key Notes')}
                   </h4>
                   <ul className="mt-2 space-y-1.5 text-sm text-[#1C1917]">
-                    {(isHe ? topic.practicalTipsHe : topic.practicalTipsEn).map((tip, idx) => (
+                    {pickCuratedList(language, topic.practicalTipsHe, topic.practicalTipsEn, topic.translations, 'practicalTips').map((tip, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D9488]" />
                         <span>{tip}</span>
@@ -1294,13 +1317,13 @@ export const SomaticInfoGuideModal: React.FC = () => {
               )}
 
               {/* Reflection Question */}
-              {(isHe ? topic.reflectionQuestionHe : topic.reflectionQuestionEn) && (
+              {pickCuratedString(language, topic.reflectionQuestionHe, topic.reflectionQuestionEn, topic.translations, 'reflectionQuestion') && (
                 <div className="rounded-xl border border-[#E7E5E4] bg-[#F0FDFA]/70 p-4">
                   <div className="text-xs font-semibold text-[#0F766E]">
                     {tr('שאלת התבוננות', 'Reflection Question')}
                   </div>
                   <p className="mt-1 text-sm font-medium text-[#0C0A09]">
-                    {isHe ? topic.reflectionQuestionHe : topic.reflectionQuestionEn}
+                    {pickCuratedString(language, topic.reflectionQuestionHe, topic.reflectionQuestionEn, topic.translations, 'reflectionQuestion')}
                   </p>
                 </div>
               )}
@@ -1334,7 +1357,7 @@ export const SomaticInfoGuideModal: React.FC = () => {
                         }
                         className="inline-flex items-center gap-1.5 rounded-xl border border-[#0D9488] bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap"
                       >
-                        <span>{isHe ? action.labelHe : action.labelEn}</span>
+                        <span>{tr(action.labelHe, action.labelEn)}</span>
                         <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                       </button>
                     ))}

@@ -11,6 +11,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'IL',
     flagEmoji: '🇮🇱',
     dir: 'rtl',
+    localeTag: 'he-IL',
     israelOnlyByDefault: true,
   },
   {
@@ -21,6 +22,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'GB',
     flagEmoji: '🇬🇧',
     dir: 'ltr',
+    localeTag: 'en-US',
     israelOnlyByDefault: false,
   },
   {
@@ -31,6 +33,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'IT',
     flagEmoji: '🇮🇹',
     dir: 'ltr',
+    localeTag: 'it-IT',
     israelOnlyByDefault: false,
   },
   {
@@ -41,6 +44,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'DE',
     flagEmoji: '🇩🇪',
     dir: 'ltr',
+    localeTag: 'de-DE',
     israelOnlyByDefault: false,
   },
   {
@@ -51,6 +55,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'ES',
     flagEmoji: '🇪🇸',
     dir: 'ltr',
+    localeTag: 'es-ES',
     israelOnlyByDefault: false,
   },
   {
@@ -61,6 +66,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'UA',
     flagEmoji: '🇺🇦',
     dir: 'ltr',
+    localeTag: 'uk-UA',
     israelOnlyByDefault: false,
   },
   {
@@ -71,6 +77,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'PT',
     flagEmoji: '🇵🇹',
     dir: 'ltr',
+    localeTag: 'pt-PT',
     israelOnlyByDefault: false,
   },
   {
@@ -81,6 +88,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'RU',
     flagEmoji: '🇷🇺',
     dir: 'ltr',
+    localeTag: 'ru-RU',
     israelOnlyByDefault: false,
   },
   {
@@ -91,6 +99,7 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'KO',
     flagEmoji: '🇰🇷',
     dir: 'ltr',
+    localeTag: 'ko-KR',
     israelOnlyByDefault: false,
   },
   {
@@ -101,9 +110,51 @@ export const APP_LANGUAGES: LanguageMeta[] = [
     toggleBadge: 'JA',
     flagEmoji: '🇯🇵',
     dir: 'ltr',
+    localeTag: 'ja-JP',
     israelOnlyByDefault: false,
   },
 ];
+
+const SUPPORTED_LANG_SET = new Set<string>(APP_LANGUAGES.map((l) => l.code));
+
+export function isValidAppLanguageCode(raw: string | null | undefined): raw is AppLanguageCode {
+  if (!raw) return false;
+  return SUPPORTED_LANG_SET.has(raw.trim().toLowerCase());
+}
+
+/**
+ * Reads an optional incoming `?lang=<code>` URL query parameter for cross-app handoff
+ * (e.g. arriving from Somatic Matrix or Contact Ways Knowledge Archive).
+ */
+export function getUrlLangOverride(): AppLanguageCode | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('lang')?.trim().toLowerCase();
+    if (!raw) return null;
+    const normalized = raw === 'iw' ? 'he' : raw.split(/[-_]/)[0];
+    return isValidAppLanguageCode(normalized) ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Safely appends or updates `?lang=<activeLang>` on outgoing external links
+ * (e.g. Contact Ways Knowledge Archive and Somatic Matrix apps).
+ */
+export function appendLangQuery(url: string, lang: AppLanguageCode): string {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    parsed.searchParams.set('lang', lang);
+    return parsed.toString();
+  } catch {
+    const sep = trimmed.includes('?') ? '&' : '?';
+    return `${trimmed}${sep}lang=${encodeURIComponent(lang)}`;
+  }
+}
 
 const ISRAEL_TIMEZONES = new Set([
   'Asia/Jerusalem',
@@ -701,10 +752,126 @@ const BY_ENGLISH_KEY: Record<string, LangPack> = {
   },
 };
 
-export function trLang(lang: AppLanguageCode, he: string, en: string): string {
-  if (lang === 'he') return he;
-  if (lang === 'en') return en;
-  const entry = BY_ENGLISH_KEY[en];
-  if (entry && entry[lang]) return entry[lang];
-  return en;
+export type LocaleDictionary = Record<string, string>;
+export type TrVars = Record<string, string | number>;
+
+const LOCALE_CACHE = new Map<AppLanguageCode, LocaleDictionary>();
+
+/**
+ * Lazy-loads the UI translation dictionary for any of the 8 additional languages.
+ * Hebrew ('he') and English ('en') are inline in tr(he, en) calls and require no chunk.
+ */
+export async function loadLocalePack(lang: AppLanguageCode): Promise<LocaleDictionary> {
+  if (lang === 'he' || lang === 'en') return {};
+  const cached = LOCALE_CACHE.get(lang);
+  if (cached) return cached;
+
+  let dict: LocaleDictionary = {};
+  switch (lang) {
+    case 'it':
+      dict = (await import('./locales/it')).default;
+      break;
+    case 'de':
+      dict = (await import('./locales/de')).default;
+      break;
+    case 'es':
+      dict = (await import('./locales/es')).default;
+      break;
+    case 'uk':
+      dict = (await import('./locales/uk')).default;
+      break;
+    case 'pt':
+      dict = (await import('./locales/pt')).default;
+      break;
+    case 'ru':
+      dict = (await import('./locales/ru')).default;
+      break;
+    case 'ko':
+      dict = (await import('./locales/ko')).default;
+      break;
+    case 'ja':
+      dict = (await import('./locales/ja')).default;
+      break;
+    default:
+      dict = {};
+  }
+  LOCALE_CACHE.set(lang, dict);
+  return dict;
+}
+
+export function getCachedLocalePack(lang: AppLanguageCode): LocaleDictionary | null {
+  if (lang === 'he' || lang === 'en') return null;
+  return LOCALE_CACHE.get(lang) ?? null;
+}
+
+export function interpolateTemplate(template: string, vars?: TrVars): string {
+  if (!vars) return template;
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) => {
+    const val = vars[key];
+    return val !== undefined && val !== null ? String(val) : match;
+  });
+}
+
+export function trLang(
+  lang: AppLanguageCode,
+  he: string,
+  en: string,
+  vars?: TrVars,
+  activeDict?: LocaleDictionary | null,
+): string {
+  if (lang === 'he') return interpolateTemplate(he, vars);
+  if (lang === 'en') return interpolateTemplate(en, vars);
+  const packDict = activeDict ?? LOCALE_CACHE.get(lang);
+  const translated = packDict?.[en] || BY_ENGLISH_KEY[en]?.[lang] || en;
+  return interpolateTemplate(translated, vars);
+}
+
+/**
+ * Picks a localized string from curated content (Recommendation / Inquiry / GuideTopic)
+ * that optionally carries a `translations?: Partial<Record<AppLanguageCode, Record<string, unknown>>>` map.
+ * Fallback chain:
+ * - Hebrew ('he'): translations.he[field] -> heVal -> enVal
+ * - Any other language: translations[lang][field] -> enVal (never leaks Hebrew when English exists)
+ */
+export function pickCuratedString(
+  lang: AppLanguageCode,
+  heVal: string | undefined,
+  enVal: string | undefined,
+  translations?: Partial<Record<AppLanguageCode, Record<string, unknown>>>,
+  fieldKey?: string,
+): string {
+  if (translations && fieldKey) {
+    const langObj = translations[lang];
+    const candidate = langObj?.[fieldKey];
+    if (typeof candidate === 'string' && candidate.trim()) {
+      return candidate.trim();
+    }
+  }
+  if (lang === 'he') {
+    return (heVal || '').trim() || (enVal || '').trim();
+  }
+  return (enVal || '').trim() || (heVal || '').trim();
+}
+
+export function pickCuratedList(
+  lang: AppLanguageCode,
+  heList: string[] | undefined,
+  enList: string[] | undefined,
+  translations?: Partial<Record<AppLanguageCode, Record<string, unknown>>>,
+  fieldKey?: string,
+): string[] {
+  if (translations && fieldKey) {
+    const langObj = translations[lang];
+    const candidate = langObj?.[fieldKey];
+    if (Array.isArray(candidate) && candidate.length > 0) {
+      const cleaned = candidate
+        .filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+        .map((x) => x.trim());
+      if (cleaned.length > 0) return cleaned;
+    }
+  }
+  if (lang === 'he') {
+    return heList && heList.length > 0 ? heList : enList || [];
+  }
+  return enList && enList.length > 0 ? enList : heList || [];
 }

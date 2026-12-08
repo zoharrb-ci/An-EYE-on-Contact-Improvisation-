@@ -62,6 +62,7 @@ export const ProfileView: React.FC = () => {
     importedMatrixFileName,
     profileFocusSection,
     clearProfileFocusSection,
+    pickText,
     tr,
   } = useContactWays();
 
@@ -107,12 +108,13 @@ export const ProfileView: React.FC = () => {
     try {
       await selectMatrixSet(setId);
       const chosen = matrixSets.find((s) => s.id === setId);
-      const chosenName = chosen ? tr(chosen.nameHe, chosen.nameEn) : setId;
+      const chosenName = chosen ? pickText(chosen.name) : setId;
       setSetStatusMsg({
         type: 'ok',
         text: tr(
-          `הסט "${chosenName}" הופעל ונשמר בפרופיל שלך. כל המסכים עודכנו מיידית.`,
-          `Set "${chosenName}" is now active and saved to your profile. All views updated immediately.`,
+          'הסט "{name}" הופעל ונשמר בפרופיל שלך. כל המסכים עודכנו מיידית.',
+          'Set "{name}" is now active and saved to your profile. All views updated immediately.',
+          { name: chosenName },
         ),
       });
     } finally {
@@ -150,8 +152,13 @@ export const ProfileView: React.FC = () => {
           setSetStatusMsg({
             type: 'ok',
             text: tr(
-              `נטען קובץ "${file.name}" בהצלחה (${result.setsCount} סטים · ${result.paramsCount} פרמטרים במאגר האחוד).`,
-              `Loaded "${file.name}" successfully (${result.setsCount} sets · ${result.paramsCount} unified parameters).`,
+              'נטען קובץ "{fileName}" בהצלחה ({setsCount} סטים · {paramsCount} פרמטרים במאגר האחוד).',
+              'Loaded "{fileName}" successfully ({setsCount} sets · {paramsCount} unified parameters).',
+              {
+                fileName: file.name,
+                setsCount: result.setsCount,
+                paramsCount: result.paramsCount,
+              },
             ),
           });
         } else {
@@ -225,7 +232,7 @@ export const ProfileView: React.FC = () => {
           title={tr('סט צירים ופרמטרים פעיל', 'Active Axis & Parameter Set')}
         >
           <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
-          <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+          <span className="truncate">{pickText(activeMatrixSet.name)}</span>
         </button>
       </section>
 
@@ -256,12 +263,29 @@ export const ProfileView: React.FC = () => {
             </p>
           </div>
 
+          {language !== 'he' &&
+            language !== 'en' &&
+            !activeMatrixSet.availableLanguages.includes(language) && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] p-3 text-xs text-[#0369A1]">
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
+                <p className="leading-relaxed">
+                  {tr(
+                    'ממשק האפליקציה מוצג בשפה שבחרת ({langName}). מושגי המטריצה בסט זה מוצגים כרגע באנגלית כגיבוי עד שיתורגמו באפליקציית המטריצה (Schema v2).',
+                    'The app interface is shown in {langName}. Matrix concepts in this set currently fall back to English until translations are added in the Somatic Matrix app (Schema v2).',
+                    { langName: langMeta.displayLabel },
+                  )}
+                </p>
+              </div>
+            )}
+
           {/* Active Data Source + Quick Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] px-3 py-2.5 text-[11px]">
             <div className="flex flex-wrap items-center gap-2 text-[#57534E]">
               <span className="font-semibold text-[#1C1917]">
                 {matrixBundle.source === 'json_file'
-                  ? tr(`קובץ JSON מקומי: ${importedMatrixFileName || 'ייצוא'}`, `Local JSON: ${importedMatrixFileName || 'export'}`)
+                  ? tr('קובץ JSON מקומי: {fileName}', 'Local JSON: {fileName}', {
+                      fileName: importedMatrixFileName || tr('ייצוא', 'export'),
+                    })
                   : matrixBundle.source === 'firestore'
                     ? tr('מסונכרן חי (Firestore matrices/eye_on_ci)', 'Live Sync (Firestore matrices/eye_on_ci)')
                     : tr('מאגר מובנה (ברירת מחדל)', 'Built-in Matrix Bundle')}
@@ -269,8 +293,13 @@ export const ProfileView: React.FC = () => {
               <span className="text-[#D6D3D1]">·</span>
               <span>
                 {tr(
-                  `${matrixSets.length} סטים · ${matrixBundle.unifiedList.length} פרמטרים במאגר האחוד · v${matrixBundle.versionNumber}`,
-                  `${matrixSets.length} sets · ${matrixBundle.unifiedList.length} unified parameters · v${matrixBundle.versionNumber}`,
+                  '{setsCount} סטים · {paramsCount} פרמטרים במאגר האחוד · v{version}',
+                  '{setsCount} sets · {paramsCount} unified parameters · v{version}',
+                  {
+                    setsCount: matrixSets.length,
+                    paramsCount: matrixBundle.unifiedList.length,
+                    version: matrixBundle.versionNumber,
+                  },
                 )}
               </span>
             </div>
@@ -378,7 +407,7 @@ export const ProfileView: React.FC = () => {
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <h3 className="font-display text-sm font-bold text-[#0C0A09] sm:text-base">
-                          {tr(setItem.nameHe, setItem.nameEn)}
+                          {pickText(setItem.name)}
                         </h3>
                         {isActive && (
                           <span className="inline-flex items-center gap-1 rounded-md bg-[#0D9488] px-2 py-0.5 text-[10px] font-bold text-white">
@@ -391,10 +420,19 @@ export const ProfileView: React.FC = () => {
                             {tr('ברירת מחדל', 'Default')}
                           </span>
                         )}
+                        {setItem.availableLanguages.length > 0 && (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E7E5E4] bg-[#FAF9F6] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#57534E]"
+                            title={tr('שפות תוכן זמינות בסט זה', 'Content languages available in this set')}
+                          >
+                            <Globe className="h-2.5 w-2.5 text-[#0D9488]" />
+                            {setItem.availableLanguages.map((code) => code.toUpperCase()).join(' · ')}
+                          </span>
+                        )}
                       </div>
                       {(setItem.descriptionHe || setItem.descriptionEn) && (
                         <p className="text-xs leading-relaxed text-[#57534E]">
-                          {tr(setItem.descriptionHe, setItem.descriptionEn)}
+                          {pickText(setItem.description)}
                         </p>
                       )}
                     </div>
@@ -432,14 +470,14 @@ export const ProfileView: React.FC = () => {
                             className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
                             style={{ backgroundColor: ax.slotColor }}
                           >
-                            {tr(ax.letterHe, ax.letterEn)}
+                            {pickText(ax.letter)}
                           </span>
                           <span
                             className="truncate font-semibold"
                             style={{ color: ax.slotColor }}
-                            title={tr(ax.titleHe, ax.titleEn)}
+                            title={pickText(ax.title)}
                           >
-                            {tr(ax.shortLabelHe, ax.shortLabelEn)}
+                            {pickText(ax.shortLabel)}
                           </span>
                         </div>
                         <span className="font-mono-tabular shrink-0 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-[#44403C]">
@@ -466,7 +504,7 @@ export const ProfileView: React.FC = () => {
                       </span>
                     </div>
                     <span className="font-mono-tabular text-[11px] font-semibold text-[#44403C]">
-                      {tr(`סה״כ ${totalSetParams} פרמטרים`, `${totalSetParams} total params`)}
+                      {tr('סה״כ {count} פרמטרים', '{count} total params', { count: totalSetParams })}
                     </span>
                   </div>
                 </div>
@@ -656,8 +694,8 @@ export const ProfileView: React.FC = () => {
         onToggle={() => setOpenSection((prev) => (prev === 'language' ? null : 'language'))}
         infoTitle={tr('שפה ומקומיות', 'Language & Locality')}
         infoText={tr(
-          'בחירת שפת הממשק וכיוון התצוגה (עברית RTL או אנגלית LTR). השינוי חל מיד על כל המסכים והמדריכים.',
-          'Select interface language and layout direction (Hebrew RTL or English LTR).',
+          'בחירת שפת הממשק מבין 10 שפות וכיוון התצוגה (עברית RTL או LTR לשאר השפות). השינוי חל מיד על כל המסכים ומועבר גם בקישורים למטריצה ולארכיון.',
+          'Select your interface language from 10 supported languages and layout direction (Hebrew RTL or LTR for all other languages). Changes apply immediately and carry over to Matrix & Archive links.',
         )}
         fullGuideLabel={tr('פתח בורר שפות ←', 'Open Language Selector →')}
         onInfoClick={() => setLanguageSearchOpen(true)}
@@ -779,9 +817,54 @@ export const ProfileView: React.FC = () => {
         accentBorderColor="#14B8A6"
         dimmed={anySectionOpen && openSection !== 'about'}
       >
-        <p className="text-xs text-[#57534E]">
-          {siteConfig.developerName} · {siteConfig.developerEmail}
-        </p>
+        <div className="space-y-3.5 text-sm leading-relaxed text-[#1C1917]">
+          <p>
+            {tr(
+              'אפליקציה זו נוצרה ברוח הקונטאקט, עם כוונה ללוות ולקדם למידה אישית תוך אפשור בחירה והתאמה של איך ומתי. מטרתה ליצור בסיס ידע נגיש מתרומה של ניסיון וזווית ראייה של תורמי התוכן. הממשק זמין כרגע ב־10 שפות, והמטריצה ובסיס הידע תומכים בתרגומים רב-לשוניים (Schema v2) עם גיבוי אוטומטי לאנגלית. ההתנסות ואופן היישום פתוחים לכם להתאמה. המשוב שלכם חשוב לבנייה המשותפת.',
+              'This app was created in the spirit of Contact Improvisation, intended to accompany and support personal learning while enabling choice and adaptation of how and when you practice. Its goal is to build an accessible knowledge base enriched by the lived experience and perspectives of its contributors. The interface is currently available in 10 languages, and the Matrix supports multilingual Schema v2 translations with automatic English fallback. Your exploration and way of applying it are open for you to shape, and your feedback is vital to this shared creation.',
+            )}
+          </p>
+
+          <div className="rounded-xl border border-[#14B8A6]/35 bg-[#F0FDFA]/60 p-3.5 space-y-2 text-xs leading-relaxed text-[#1C1917]">
+            <p className="font-semibold text-[#0F766E]">
+              {tr(
+                'זוהר רבינוביץ׳ – הרפתקן, מכור לאתגרים. היום אני בוחר אותם ברכות ומודה בנימוס לאלה שלא נבחרו. מנחה אלתור וקונטקט משנת 1994. רוקד חלקים בי וחי חלקים ממה שרוקד.',
+                'Zohar Rabinovitch — Adventurer and challenge enthusiast; today I choose them gently and politely thank the ones left unchosen. Facilitating improvisation and Contact Improvisation since 1994. Dancing parts of myself and living parts of what I dance.',
+              )}
+            </p>
+            <p>
+              {tr(
+                'האתגר שלי היום הוא להביא למפגש מיצוי — חליטה של מינימום הנחיות שתניע אצל הרוקדים תהליך משמעותי המאפשר התקדמות אישית מהמקום בו האדם נמצא.',
+                'My challenge today is to bring a distillation to each encounter — an infusion of minimal prompts that sparks a meaningful process for dancers, enabling personal growth right from where each person stands.',
+              )}
+            </p>
+            <p className="text-[#57534E]">
+              {tr(
+                'בוגר החוג לתנועה ב־JAMD, השתתף בהפקות מחול שונות, השתלם בטיפול בתנועה, מגע וגשטלט. כיום מלמד ומטפל בקליניקה פרטית, לצד עיסוק בהוראה ובטכנולוגיות למידה.',
+                'Graduate of the Movement Department at JAMD, performed in various dance productions, and trained in movement therapy, touch work, and Gestalt. Today teaching and practicing in a private clinic alongside work in education and learning technologies.',
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1 text-xs text-[#57534E]">
+            <p>
+              {tr(
+                'מוזמנים ליצור קשר דרך המשוב באפליקציה או ישירות למייל:',
+                'You are welcome to reach out via the in-app feedback or directly by email:',
+              )}
+            </p>
+            <p className="font-semibold text-[#0C0A09]">
+              {siteConfig.developerName} ·{' '}
+              <a
+                href={`mailto:${siteConfig.developerEmail}`}
+                className="text-[#0F766E] underline decoration-[#14B8A6]/60 underline-offset-2 hover:text-[#0D9488]"
+              >
+                {siteConfig.developerEmail}
+              </a>
+            </p>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

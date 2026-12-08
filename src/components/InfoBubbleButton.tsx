@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Info, X, Sparkles } from 'lucide-react';
+import { useContactWays } from '../context/ContactWaysContext';
 
 interface InfoBubbleButtonProps {
   title: string;
@@ -28,11 +29,13 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
   description,
   prompt,
   onOpenFullGuide,
-  fullGuideLabel = 'למדריך המורחב ←',
+  fullGuideLabel,
   align = 'end',
   size = 'md',
   className = '',
 }) => {
+  const { tr } = useContactWays();
+  const resolvedFullGuideLabel = fullGuideLabel || tr('למדריך המורחב ←', 'Open Full Guide →');
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState<PopoverPosition | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -125,8 +128,8 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
           e.stopPropagation();
           setIsOpen((prev) => !prev);
         }}
-        title={`הסבר: ${title}`}
-        aria-label={`הסבר על ${title}`}
+        title={tr('הסבר: {title}', 'Info: {title}', { title })}
+        aria-label={tr('הסבר על {title}', 'Info about {title}', { title })}
         aria-expanded={isOpen}
         className={`relative ${isOpen ? 'z-[9995]' : ''} ${buttonSizeClasses} rounded-lg border transition-colors flex items-center justify-center shrink-0 ${
           isOpen
@@ -194,7 +197,7 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                     setIsOpen(false);
                   }}
                   className="w-6 h-6 rounded-md text-[#57534E] hover:text-[#0C0A09] hover:bg-[#FAF9F6] flex items-center justify-center shrink-0"
-                  aria-label="סגור בועת הסבר"
+                  aria-label={tr('סגור בועת הסבר', 'Close info popover')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -224,7 +227,7 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0D9488] hover:text-[#0F766E] transition-colors"
                     >
                       <Sparkles className="w-3 h-3" />
-                      <span>{fullGuideLabel}</span>
+                      <span>{resolvedFullGuideLabel}</span>
                     </button>
                   </div>
                 )}

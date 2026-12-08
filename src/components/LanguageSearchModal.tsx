@@ -114,7 +114,10 @@ export const LanguageSearchModal: React.FC = () => {
             placeholder={
               locality.isIsraelDeviceLocality
                 ? tr('חפש שפה (עברית, English, Italiano...)', 'Search languages...')
-                : 'Search languages... (type "עברית" for Hebrew)'
+                : tr(
+                    'חפש שפה... (הקלד "עברית" להצגת עברית)',
+                    'Search languages... (type "עברית" for Hebrew)',
+                  )
             }
             className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-2.5 ps-10 pe-9 text-sm text-[#1E293B] placeholder:text-[#94A3B8] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
           />
@@ -123,7 +126,7 @@ export const LanguageSearchModal: React.FC = () => {
               type="button"
               onClick={() => setQuery('')}
               className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-1 text-[#94A3B8] hover:text-[#1E293B]"
-              aria-label="Clear search"
+              aria-label={tr('נקה חיפוש', 'Clear search')}
             >
               <X className="h-3.5 w-3.5" />
             </button>

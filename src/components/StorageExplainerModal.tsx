@@ -64,8 +64,9 @@ export const StorageExplainerModal: React.FC = () => {
     const count = await migrateLocalRecordsNow();
     setMigrationMessage(
       tr(
-        `${count} רשומות מקומיות גובו לחשבון הענן שלך.`,
-        `${count} local reflection(s) synced to your cloud account.`,
+        '{count} רשומות מקומיות גובו לחשבון הענן שלך.',
+        '{count} local reflection(s) synced to your cloud account.',
+        { count },
       ),
     );
   };
@@ -244,8 +245,9 @@ export const StorageExplainerModal: React.FC = () => {
             <div className="text-xs text-[#1E293B]">
               <p className="font-semibold">
                 {tr(
-                  `נמצאו ${pendingMigrationCount} רשומות מקומיות בדפדפן זה`,
-                  `Found ${pendingMigrationCount} local reflection(s) in this browser`,
+                  'נמצאו {count} רשומות מקומיות בדפדפן זה',
+                  'Found {count} local reflection(s) in this browser',
+                  { count: pendingMigrationCount },
                 )}
               </p>
               <p className="mt-0.5 text-[#475569]">

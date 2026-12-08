@@ -18,6 +18,7 @@ export interface LanguageMeta {
   toggleBadge: string;
   flagEmoji: string;
   dir: 'rtl' | 'ltr';
+  localeTag: string;
   israelOnlyByDefault: boolean;
 }
 
@@ -66,9 +67,30 @@ export interface FlaggedParameter {
   value?: number; // -5 .. +5 parameter slider value
 }
 
-export interface LocalizedText {
+export type LocalizedText = {
   he: string;
   en: string;
+} & Partial<Record<AppLanguageCode, string>>;
+
+export interface MatrixParameterTranslation {
+  title?: string;
+  under?: string;
+  flow?: string;
+  over?: string;
+  detailedExplanation?: string;
+  reflectionPrompt?: string;
+}
+
+export interface MatrixAxisTranslation {
+  letter?: string;
+  title?: string;
+  shortLabel?: string;
+  description?: string;
+}
+
+export interface MatrixSetTranslation {
+  name?: string;
+  description?: string;
 }
 
 export type GuidedScoreId =
@@ -161,29 +183,37 @@ export interface RawSchemaMatrixParameter {
   notes?: string;
   isModified?: boolean;
   suggestedScoreId?: GuidedScoreId;
+  translations?: Partial<Record<AppLanguageCode, MatrixParameterTranslation>>;
+  [key: string]: unknown;
 }
 
 export interface MatrixSetAxisConfig {
   id: MatrixSlotId | ReflectionAxisId | string;
   letterHe?: string;
   letterEn?: string;
+  letter?: LocalizedText | string;
   titleHe?: string;
   titleEn?: string;
+  title?: LocalizedText | string;
   shortLabelHe?: string;
   shortLabelEn?: string;
-  description?: string;
+  description?: string | LocalizedText;
   descriptionHe?: string;
   descriptionEn?: string;
   parameterIds?: string[];
   parameters?: RawSchemaMatrixParameter[];
+  translations?: Partial<Record<AppLanguageCode, MatrixAxisTranslation>>;
+  [key: string]: unknown;
 }
 
 export interface MatrixSet {
   id: string;
   nameHe: string;
   nameEn: string;
+  name?: LocalizedText | string;
   descriptionHe?: string;
   descriptionEn?: string;
+  description?: LocalizedText | string;
   isSystemDefault?: boolean;
   isDefault?: boolean;
   tier1Max?: number;
@@ -191,6 +221,9 @@ export interface MatrixSet {
   tier3Max?: number;
   thresholds?: Partial<MatrixSetThresholds>;
   axes: MatrixSetAxisConfig[];
+  translations?: Partial<Record<AppLanguageCode, MatrixSetTranslation>>;
+  availableLanguages?: AppLanguageCode[];
+  [key: string]: unknown;
 }
 
 export interface MatrixDataBundle {
@@ -207,6 +240,7 @@ export interface MatrixDataBundle {
   unifiedParameters?: RawSchemaMatrixParameter[];
   parameters?: RawSchemaMatrixParameter[];
   axes?: MatrixSetAxisConfig[];
+  availableLanguages?: AppLanguageCode[];
 }
 
 export interface ResolvedMatrixAxis {
@@ -214,18 +248,25 @@ export interface ResolvedMatrixAxis {
   type: ReflectionAxisId;
   letterHe: string;
   letterEn: string;
+  letter: LocalizedText;
   titleHe: string;
   titleEn: string;
+  title: LocalizedText;
   shortLabelHe: string;
   shortLabelEn: string;
+  shortLabel: LocalizedText;
   subtitleHe: string;
   subtitleEn: string;
+  subtitle: LocalizedText;
   underLabelHe: string;
   underLabelEn: string;
+  underLabel: LocalizedText;
   flowLabelHe: string;
   flowLabelEn: string;
+  flowLabel: LocalizedText;
   overLabelHe: string;
   overLabelEn: string;
+  overLabel: LocalizedText;
   accentColor: string;
   borderColor: string;
   bgColor: string;
@@ -239,12 +280,15 @@ export interface ResolvedMatrixSet {
   id: string;
   nameHe: string;
   nameEn: string;
+  name: LocalizedText;
   descriptionHe: string;
   descriptionEn: string;
+  description: LocalizedText;
   isSystemDefault: boolean;
   isDefault: boolean;
   thresholds: MatrixSetThresholds;
   axes: ResolvedMatrixAxis[];
+  availableLanguages: AppLanguageCode[];
 }
 
 export interface ResolvedMatrixBundle {
@@ -255,6 +299,7 @@ export interface ResolvedMatrixBundle {
   sets: ResolvedMatrixSet[];
   unifiedPool: Record<string, MatrixParameter>;
   unifiedList: MatrixParameter[];
+  availableLanguages: AppLanguageCode[];
   source: 'builtin' | 'firestore' | 'json_file';
 }
 
@@ -361,6 +406,21 @@ export interface SomaticRecommendation {
   sourceType?: 'manual' | 'text_upload' | 'google_doc' | 'notebooklm';
   sourceTitle?: string;
   authorEmail?: string;
+  relatedParameterIds?: string[];
+  translations?: Partial<
+    Record<
+      AppLanguageCode,
+      {
+        shortTitle?: string;
+        subtitleTag?: string;
+        summaryPreview?: string;
+        fullExplanation?: string;
+        practicalSteps?: string[];
+        quoteText?: string;
+        quoteAuthor?: string;
+      }
+    >
+  >;
 }
 
 export interface InquiryMessage {
@@ -393,6 +453,21 @@ export interface ConversationInquiry {
   sourceType?: 'manual' | 'text_upload' | 'google_doc' | 'notebooklm';
   sourceTitle?: string;
   authorEmail?: string;
+  relatedParameterIds?: string[];
+  translations?: Partial<
+    Record<
+      AppLanguageCode,
+      {
+        title?: string;
+        category?: string;
+        subtitle?: string;
+        relatedStudyQuestion?: string;
+        somaticPrinciple?: string;
+        summaryInsights?: string[];
+        initialGuidePrompt?: string;
+      }
+    >
+  >;
 }
 
 export interface DancerProfile {
@@ -553,6 +628,20 @@ export interface SomaticGuideTopic {
   isCurated?: boolean;
   sourceType?: 'manual' | 'text_upload' | 'google_doc' | 'notebooklm';
   authorEmail?: string;
+  translations?: Partial<
+    Record<
+      AppLanguageCode,
+      {
+        title?: string;
+        subtitle?: string;
+        goal?: string;
+        mechanism?: string;
+        explanation?: string;
+        practicalTips?: string[];
+        reflectionQuestion?: string;
+      }
+    >
+  >;
 }
 
 export interface ManagerPrivileges {

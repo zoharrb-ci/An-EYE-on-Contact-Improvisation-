@@ -45,7 +45,7 @@ import {
   upsertManagerAccount,
 } from '../firebase/firebaseClient';
 import { listGoogleDocs, readGoogleDocContent } from '../services/googleDocsService';
-import { ROOT_SUPER_MANAGER_EMAIL } from '../i18n/languages';
+import { pickCuratedString, ROOT_SUPER_MANAGER_EMAIL } from '../i18n/languages';
 import { DEFAULT_SITE_CONFIG } from '../data/seedData';
 import { GUIDED_SCORES } from '../data/matrixData';
 import { useActiveMatrixSet } from '../hooks/useActiveMatrixSet';
@@ -77,9 +77,9 @@ export const ManagerStudioView: React.FC = () => {
     projectedParameters,
     getAxisShortLabel,
     getParameterById,
+    pickText,
   } = useActiveMatrixSet();
 
-  const isHe = language === 'he';
   const [tab, setTab] = useState<StudioTab>('content');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -350,7 +350,11 @@ export const ManagerStudioView: React.FC = () => {
       setRawSourceTitle(loaded.title);
       setRawText(loaded.text);
       setImportSourceType('google_doc');
-      setStatusMsg(tr(`המסמך "${loaded.title}" נטען מ-Google Docs.`, `Loaded "${loaded.title}" from Google Docs.`));
+      setStatusMsg(
+        tr('המסמך "{title}" נטען מ-Google Docs.', 'Loaded "{title}" from Google Docs.', {
+          title: loaded.title,
+        }),
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Could not read Google Doc content.');
     } finally {
@@ -365,7 +369,11 @@ export const ManagerStudioView: React.FC = () => {
     setRawSourceTitle(file.name.replace(/\.(txt|md)$/i, ''));
     setRawText(text);
     setImportSourceType('notebooklm');
-    setStatusMsg(tr(`הקובץ "${file.name}" נטען בהצלחה.`, `Loaded file "${file.name}".`));
+    setStatusMsg(
+      tr('הקובץ "{fileName}" נטען בהצלחה.', 'Loaded file "{fileName}".', {
+        fileName: file.name,
+      }),
+    );
   };
 
   const handleStructureWithAI = async () => {
@@ -910,7 +918,7 @@ export const ManagerStudioView: React.FC = () => {
                         : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#1E293B]'
                     }`}
                   >
-                    {isHe ? g.titleHe : g.titleEn}
+                    {pickCuratedString(language, g.titleHe, g.titleEn, g.translations, 'title')}
                   </button>
                 ))}
               </div>
@@ -944,14 +952,13 @@ export const ManagerStudioView: React.FC = () => {
                   className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-1.5 text-xs"
                 >
                   <option value="all">
-                    {tr(
-                      `כל 4 הצירים (${projectedParameters.length})`,
-                      `All 4 Axes (${projectedParameters.length})`,
-                    )}
+                    {tr('כל 4 הצירים ({count})', 'All 4 Axes ({count})', {
+                      count: projectedParameters.length,
+                    })}
                   </option>
                   {activeAxes.map((a) => (
                     <option key={a.slotId} value={a.type}>
-                      {isHe ? a.titleHe : a.titleEn}
+                      {pickText(a.title)}
                     </option>
                   ))}
                 </select>
@@ -973,7 +980,7 @@ export const ManagerStudioView: React.FC = () => {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate">
-                            #{p.order ?? p.index} {isHe ? p.title.he : p.title.en}
+                            #{p.order ?? p.index} {pickText(p.title)}
                           </span>
                           {note?.highlighted && <span className="text-[#D97706]">★</span>}
                         </div>
@@ -1054,7 +1061,7 @@ export const ManagerStudioView: React.FC = () => {
                       )}
                       {activeAxes.map((a) => (
                         <option key={a.slotId} value={a.type}>
-                          {isHe ? a.titleHe : a.titleEn}
+                          {pickText(a.title)}
                         </option>
                       ))}
                     </select>
@@ -1093,7 +1100,7 @@ export const ManagerStudioView: React.FC = () => {
                       <option value="">{tr('אוטומטי לפי ציר', 'Auto by Axis')}</option>
                       {Object.values(GUIDED_SCORES).map((sc) => (
                         <option key={sc.id} value={sc.id}>
-                          {isHe ? sc.titleHe : sc.titleEn}
+                          {tr(sc.titleHe, sc.titleEn)}
                         </option>
                       ))}
                     </select>
@@ -1393,7 +1400,7 @@ export const ManagerStudioView: React.FC = () => {
                     {getAxisShortLabel(activeMatrixParam.axisId)} · #{activeMatrixParam.order ?? activeMatrixParam.index}
                   </div>
                   <h2 className="mt-0.5 text-base font-bold text-[#1E293B]">
-                    {isHe ? activeMatrixParam.title.he : activeMatrixParam.title.en}
+                    {pickText(activeMatrixParam.title)}
                   </h2>
                 </div>
 
@@ -1401,19 +1408,19 @@ export const ManagerStudioView: React.FC = () => {
                   <div>
                     <div className="font-semibold text-[#2A82C5]">Under</div>
                     <p className="mt-1 text-[#475569]">
-                      {isHe ? activeMatrixParam.underDesc.he : activeMatrixParam.underDesc.en}
+                      {pickText(activeMatrixParam.underDesc)}
                     </p>
                   </div>
                   <div>
                     <div className="font-semibold text-[#0F766E]">Flow</div>
                     <p className="mt-1 text-[#475569]">
-                      {isHe ? activeMatrixParam.flowDesc.he : activeMatrixParam.flowDesc.en}
+                      {pickText(activeMatrixParam.flowDesc)}
                     </p>
                   </div>
                   <div>
                     <div className="font-semibold text-[#D97706]">Over</div>
                     <p className="mt-1 text-[#475569]">
-                      {isHe ? activeMatrixParam.overDesc.he : activeMatrixParam.overDesc.en}
+                      {pickText(activeMatrixParam.overDesc)}
                     </p>
                   </div>
                 </div>
@@ -1472,8 +1479,9 @@ export const ManagerStudioView: React.FC = () => {
                       });
                       setStatusMsg(
                         tr(
-                          `דגש המטריצה עבור "${activeMatrixParam.title.he}" נשמר בהצלחה.`,
-                          `Saved matrix highlight note for "${activeMatrixParam.title.en}".`,
+                          'דגש המטריצה עבור "{title}" נשמר בהצלחה.',
+                          'Saved matrix highlight note for "{title}".',
+                          { title: pickText(activeMatrixParam.title) },
                         ),
                       );
                     }}
@@ -2339,8 +2347,9 @@ export const ManagerStudioView: React.FC = () => {
             </h3>
             <p className="mt-2 text-xs text-[#57534E]">
               {tr(
-                `להסיר את ${confirmRemoveEmail} מרשימת המנהלים המורשים?`,
-                `Remove ${confirmRemoveEmail} from the Manager Roster?`,
+                'להסיר את {email} מרשימת המנהלים המורשים?',
+                'Remove {email} from the Manager Roster?',
+                { email: confirmRemoveEmail },
               )}
             </p>
             <div className="mt-4 flex justify-end gap-2">
@@ -2381,8 +2390,9 @@ export const ManagerStudioView: React.FC = () => {
             </h3>
             <p className="mt-2 text-xs text-[#57534E]">
               {tr(
-                `למחוק לצמיתות את "${confirmDeleteContent.label}" מהקטלוג המשותף?`,
-                `Permanently delete "${confirmDeleteContent.label}" from the live shared catalog?`,
+                'למחוק לצמיתות את "{label}" מהקטלוג המשותף?',
+                'Permanently delete "{label}" from the live shared catalog?',
+                { label: confirmDeleteContent.label },
               )}
             </p>
             <div className="mt-4 flex justify-end gap-2">

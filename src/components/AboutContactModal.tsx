@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
+import { appendLangQuery } from '../i18n/languages';
 import { BrandLogo } from './BrandLogo';
 
 export const AboutContactModal: React.FC = () => {
@@ -27,17 +28,19 @@ export const AboutContactModal: React.FC = () => {
 
   if (!isAboutOpen) return null;
 
-  const isHe = language === 'he';
-  const aboutTitle = isHe ? siteConfig.aboutTitleHe : siteConfig.aboutTitleEn || siteConfig.aboutTitleHe;
-  const aboutDesc = isHe
-    ? siteConfig.aboutDescriptionHe
-    : siteConfig.aboutDescriptionEn || siteConfig.aboutDescriptionHe;
-  const aboutPhilosophy = isHe
-    ? siteConfig.aboutPhilosophyHe
-    : siteConfig.aboutPhilosophyEn || siteConfig.aboutPhilosophyHe;
-  const devRole = isHe
-    ? siteConfig.developerRoleHe
-    : siteConfig.developerRoleEn || siteConfig.developerRoleHe;
+  const aboutTitle = tr(siteConfig.aboutTitleHe, siteConfig.aboutTitleEn || siteConfig.aboutTitleHe);
+  const aboutDesc = tr(
+    siteConfig.aboutDescriptionHe,
+    siteConfig.aboutDescriptionEn || siteConfig.aboutDescriptionHe,
+  );
+  const aboutPhilosophy = tr(
+    siteConfig.aboutPhilosophyHe,
+    siteConfig.aboutPhilosophyEn || siteConfig.aboutPhilosophyHe,
+  );
+  const devRole = tr(
+    siteConfig.developerRoleHe,
+    siteConfig.developerRoleEn || siteConfig.developerRoleHe,
+  );
 
   const handleCopyEmail = async () => {
     if (!siteConfig.developerEmail) return;
@@ -164,7 +167,10 @@ export const AboutContactModal: React.FC = () => {
               )}
 
               <a
-                href="https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107"
+                href={appendLangQuery(
+                  'https://ai.studio/apps/137732ad-fa39-499d-b6ef-9dfc01eaf107',
+                  language,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#3730A3]/30 bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#E0E7FF] whitespace-nowrap"

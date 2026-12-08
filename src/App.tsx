@@ -65,6 +65,7 @@ const AppShell: React.FC = () => {
     matrixSetToast,
     dismissMatrixSetToast,
     tr,
+    pickText,
   } = useContactWays();
 
   const langMeta = getLanguageMeta(language);
@@ -161,7 +162,7 @@ const AppShell: React.FC = () => {
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
-                <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+                <span className="truncate">{pickText(activeMatrixSet.name)}</span>
               </span>
               <span className="shrink-0 text-[10px] font-bold text-[#0D9488]">
                 {tr('החלף', 'Switch')}
@@ -272,11 +273,11 @@ const AppShell: React.FC = () => {
                 type="button"
                 onClick={openProfileSetSelector}
                 aria-label={tr('סט צירים ופרמטרים פעיל — לחץ להחלפה בפרופיל', 'Active Axis & Parameter Set — click to switch in Profile')}
-                title={`${tr('סט פעיל:', 'Active set:')} ${tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)} (${tr('לחץ להחלפה בפרופיל', 'click to switch in Profile')})`}
+                title={`${tr('סט פעיל:', 'Active set:')} ${pickText(activeMatrixSet.name)} (${tr('לחץ להחלפה בפרופיל', 'click to switch in Profile')})`}
                 className="hidden max-w-[180px] items-center gap-1.5 rounded-lg border border-[#CCFBF1] bg-[#F0FDFA] px-2.5 h-8 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors md:inline-flex"
               >
                 <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
-                <span className="truncate">{tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn)}</span>
+                <span className="truncate">{pickText(activeMatrixSet.name)}</span>
               </button>
 
               {/* User Feedback Icon Button */}

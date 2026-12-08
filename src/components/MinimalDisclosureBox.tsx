@@ -50,15 +50,16 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
   className = '',
 }) => {
   const [isBubbleOpen, setIsBubbleOpen] = useState(false);
-  const { language, tr } = useContactWays();
-  const isHe = language === 'he';
+  const { tr } = useContactWays();
 
   const bubbleHeading = infoTitle || title;
   const bubbleDescription =
     infoText ||
-    (isHe
-      ? `הסבר עבור "${title}": לחץ על שורת הסעיף כדי לפתוח או לסגור את התוכן המלא של סעיף זה.`
-      : `Explanation for "${title}": Click the section header to expand or collapse its contents.`);
+    tr(
+      'הסבר עבור "{title}": לחץ על שורת הסעיף כדי לפתוח או לסגור את התוכן המלא של סעיף זה.',
+      'Explanation for "{title}": Click the section header to expand or collapse its contents.',
+      { title },
+    );
 
   const resolvedGuideLabel =
     fullGuideLabel || tr('למדריך המורחב ←', 'Open Full Guide →');
@@ -142,9 +143,9 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
                 e.stopPropagation();
                 setIsBubbleOpen((prev) => !prev);
               }}
-              aria-label={infoAriaLabel || tr(`הסבר על ${title}`, `Info about ${title}`)}
+              aria-label={infoAriaLabel || tr('הסבר על {title}', 'Info about {title}', { title })}
               aria-expanded={isBubbleOpen}
-              title={infoAriaLabel || tr(`הסבר על ${title}`, `Info about ${title}`)}
+              title={infoAriaLabel || tr('הסבר על {title}', 'Info about {title}', { title })}
               className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
                 isBubbleOpen
                   ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-2xs'

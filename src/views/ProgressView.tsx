@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
+import { pickCuratedString } from '../i18n/languages';
 import {
   CURIOSITY_CARDS,
   HERE_AND_NOW_TONES,
@@ -63,10 +64,9 @@ export const ProgressView: React.FC = () => {
     openGuideTopic,
     setActiveTab,
     language,
+    localeTag,
     tr,
   } = useContactWays();
-
-  const isHe = language === 'he';
 
   // Collapsed by default to prevent cognitive overload
   const [openSection, setOpenSection] = useState<ProgressSectionId | null>(null);
@@ -172,7 +172,7 @@ export const ProgressView: React.FC = () => {
     e.preventDefault();
     const trimmed = newMomentText.trim();
     if (!trimmed) return;
-    const todayStr = new Date().toLocaleDateString(isHe ? 'he-IL' : 'en-US', {
+    const todayStr = new Date().toLocaleDateString(localeTag, {
       day: 'numeric',
       month: 'short',
     });
@@ -227,7 +227,7 @@ export const ProgressView: React.FC = () => {
               {tr('כאן ועכשיו · תרגול וסקרנות', 'Here & Now · Practice & Curiosity')}
             </h1>
             <p className="text-xs font-semibold" style={{ color: activeTone.color }}>
-              {isHe ? activeTone.labelHe : activeTone.labelEn}
+              {tr(activeTone.labelHe, activeTone.labelEn)}
             </p>
           </div>
           <InfoBubbleButton
@@ -269,7 +269,7 @@ export const ProgressView: React.FC = () => {
           'בחירת הטון העכשווי של הגוף (למשל: קרקוע ושקט, סקרנות לתנופה, או צורך בבהירות גבולות) מתאימה עבורך מיד הצעת תרגול מונחה (Score) שתומכת בוויסות שלך ברגע זה.',
           'Selecting your current bodily tone immediately tailors a guided practice Score to support your regulation right now.',
         )}
-        infoPrompt={isHe ? toneSuggestion.reasonHe : toneSuggestion.reasonEn}
+        infoPrompt={tr(toneSuggestion.reasonHe, toneSuggestion.reasonEn)}
         onInfoClick={() => openGuideTopic('GUIDE_PROGRESS_RADAR')}
         accentColor="#0F766E"
         accentBgColor="#F0FDFA"
@@ -292,7 +292,7 @@ export const ProgressView: React.FC = () => {
                 }`}
               >
                 <span className="text-xs font-bold" style={{ color: tone.color }}>
-                  {isHe ? tone.labelHe : tone.labelEn}
+                  {tr(tone.labelHe, tone.labelEn)}
                 </span>
                 {selected && <Check className="h-3.5 w-3.5 shrink-0" style={{ color: tone.color }} />}
               </button>
@@ -303,10 +303,10 @@ export const ProgressView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-[#1E293B]">
-              {isHe ? toneSuggestion.titleHe : toneSuggestion.titleEn}
+              {tr(toneSuggestion.titleHe, toneSuggestion.titleEn)}
             </div>
             <p className="mt-0.5 text-xs text-[#475569]">
-              {isHe ? toneSuggestion.reasonHe : toneSuggestion.reasonEn}
+              {tr(toneSuggestion.reasonHe, toneSuggestion.reasonEn)}
             </p>
           </div>
           <button
@@ -364,18 +364,18 @@ export const ProgressView: React.FC = () => {
             return (
               <MinimalDisclosureBox
                 key={sid}
-                title={isHe ? sc.titleHe : sc.titleEn}
+                title={tr(sc.titleHe, sc.titleEn)}
                 isOpen={expandedScoreId === sid}
                 onToggle={() => setExpandedScoreId((prev) => (prev === sid ? null : sid))}
-                infoTitle={isHe ? sc.titleHe : sc.titleEn}
-                infoText={isHe ? sc.subtitleHe : sc.subtitleEn}
+                infoTitle={tr(sc.titleHe, sc.titleEn)}
+                infoText={tr(sc.subtitleHe, sc.subtitleEn)}
                 onInfoClick={() => openGuideTopic(scoreGuideId)}
                 accentColor={sc.accentColor}
                 dimmed={expandedScoreId !== null && expandedScoreId !== sid}
                 className="rounded-xl"
               >
                 <p className="text-xs leading-relaxed text-[#475569]">
-                  {isHe ? sc.subtitleHe : sc.subtitleEn}
+                  {tr(sc.subtitleHe, sc.subtitleEn)}
                 </p>
                 <button
                   type="button"
@@ -424,18 +424,20 @@ export const ProgressView: React.FC = () => {
         <div className="space-y-2.5">
           {CURIOSITY_CARDS.slice(0, curiosityVisible).map((card) => {
             const isSelected = personalJourney.curiosityIds.includes(card.id);
-            const seed = isHe ? card.sampleIntentionHe : card.sampleIntentionEn;
+            const seed = tr(card.sampleIntentionHe, card.sampleIntentionEn);
+            const cardTitle = tr(card.titleHe, card.titleEn);
+            const cardInvite = tr(card.inviteHe, card.inviteEn);
             const axisGuide = `AXIS_${card.axisType.toUpperCase()}` as SomaticGuideTopicId;
             return (
               <MinimalDisclosureBox
                 key={card.id}
-                title={isHe ? card.titleHe : card.titleEn}
+                title={cardTitle}
                 isOpen={expandedCuriosityId === card.id}
                 onToggle={() =>
                   setExpandedCuriosityId((prev) => (prev === card.id ? null : card.id))
                 }
-                infoTitle={isHe ? card.titleHe : card.titleEn}
-                infoText={isHe ? card.inviteHe : card.inviteEn}
+                infoTitle={cardTitle}
+                infoText={cardInvite}
                 infoPrompt={seed}
                 onInfoClick={() => openGuideTopic(axisGuide)}
                 accentColor={card.accentColor}
@@ -444,7 +446,7 @@ export const ProgressView: React.FC = () => {
                 className="rounded-xl"
               >
                 <p className="text-xs leading-relaxed text-[#475569]">
-                  {isHe ? card.inviteHe : card.inviteEn}
+                  {cardInvite}
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
@@ -517,7 +519,7 @@ export const ProgressView: React.FC = () => {
                       : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
                   }`}
                 >
-                  {isHe ? h.labelHe : h.labelEn}
+                  {tr(h.labelHe, h.labelEn)}
                 </button>
               );
             })}
@@ -533,11 +535,11 @@ export const ProgressView: React.FC = () => {
 
           <div className="flex flex-wrap gap-2">
             {SUPPORT_NEED_OPTIONS.map((opt) => {
-              const label = isHe ? opt.he : opt.en;
+              const label = tr(opt.he, opt.en);
               const active = personalJourney.supportNeeds.includes(label);
               return (
                 <button
-                  key={label}
+                  key={opt.en}
                   type="button"
                   onClick={() => handleToggleSupportNeed(label)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors text-start ${
@@ -568,33 +570,55 @@ export const ProgressView: React.FC = () => {
             <div className="text-xs font-semibold text-[#C2410C]">
               {tr('הצעות תרגול מותאמות', 'Matched Practice Suggestions')}
             </div>
-            {supportRecommendations.slice(0, matchedRecsVisible).map((rec) => (
-              <div
-                key={rec.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedRecommendation(rec)}
-                  className="min-w-0 flex-1 text-start text-xs font-semibold text-[#9A3412] hover:underline truncate"
+            {supportRecommendations.slice(0, matchedRecsVisible).map((rec) => {
+              const recTrans = rec.translations as
+                | Partial<Record<typeof language, Record<string, unknown>>>
+                | undefined;
+              const recTitle = pickCuratedString(
+                language,
+                rec.shortTitle,
+                rec.shortTitleEn,
+                recTrans,
+                'shortTitle',
+              );
+              const recExplanation = pickCuratedString(
+                language,
+                rec.fullExplanation,
+                rec.fullExplanationEn,
+                recTrans,
+                'fullExplanation',
+              );
+              const recQuote = pickCuratedString(
+                language,
+                rec.quoteText,
+                rec.quoteTextEn,
+                recTrans,
+                'quoteText',
+              );
+              return (
+                <div
+                  key={rec.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5"
                 >
-                  {isHe ? rec.shortTitle : rec.shortTitleEn || rec.shortTitle}
-                </button>
-                <InfoBubbleButton
-                  size="sm"
-                  align="end"
-                  title={isHe ? rec.shortTitle : rec.shortTitleEn || rec.shortTitle}
-                  description={
-                    isHe
-                      ? rec.fullExplanation
-                      : rec.fullExplanationEn || rec.fullExplanation
-                  }
-                  prompt={isHe ? rec.quoteText : rec.quoteTextEn || rec.quoteText}
-                  onOpenFullGuide={() => setSelectedRecommendation(rec)}
-                  fullGuideLabel={tr('לשלבי התרגול המלאים ←', 'Open Practice Steps →')}
-                />
-              </div>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRecommendation(rec)}
+                    className="min-w-0 flex-1 text-start text-xs font-semibold text-[#9A3412] hover:underline truncate"
+                  >
+                    {recTitle}
+                  </button>
+                  <InfoBubbleButton
+                    size="sm"
+                    align="end"
+                    title={recTitle}
+                    description={recExplanation}
+                    prompt={recQuote}
+                    onOpenFullGuide={() => setSelectedRecommendation(rec)}
+                    fullGuideLabel={tr('לשלבי התרגול המלאים ←', 'Open Practice Steps →')}
+                  />
+                </div>
+              );
+            })}
             {matchedRecsVisible < supportRecommendations.length && (
               <button
                 type="button"

@@ -44,6 +44,7 @@ export const UserFeedbackModal: React.FC = () => {
     ownFeedbacks,
     submitUserFeedback,
     siteConfig,
+    localeTag,
     tr,
   } = useContactWays();
 
@@ -185,7 +186,7 @@ export const UserFeedbackModal: React.FC = () => {
                       key={star}
                       type="button"
                       onClick={() => setRating(rating === star ? 0 : star)}
-                      aria-label={`${star} stars`}
+                      aria-label={tr('{count} כוכבים', '{count} stars', { count: star })}
                       className="rounded-lg p-1 transition-colors hover:bg-[#F0F7FF]"
                     >
                       <Star
@@ -297,7 +298,7 @@ export const UserFeedbackModal: React.FC = () => {
                           {st.label}
                         </span>
                         <span className="font-mono-tabular">
-                          {new Date(fb.createdAtMs).toLocaleDateString()}
+                          {new Date(fb.createdAtMs).toLocaleDateString(localeTag)}
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-[#1E293B]">{fb.message}</p>

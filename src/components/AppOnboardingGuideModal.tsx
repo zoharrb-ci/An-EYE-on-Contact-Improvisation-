@@ -20,11 +20,11 @@ export const AppOnboardingGuideModal: React.FC = () => {
     setReflectionModePreset,
     language,
     tr,
+    pickText,
   } = useContactWays();
-  const { activeSet, activeAxes } = useActiveMatrixSet();
+  const { activeSet, activeAxes, getAxisTitle } = useActiveMatrixSet();
 
   const [step, setStep] = useState(0);
-  const isHe = language === 'he';
 
   useEffect(() => {
     if (!isOnboardingGuideOpen) return;
@@ -178,9 +178,15 @@ export const AppOnboardingGuideModal: React.FC = () => {
 
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {activeAxes.map((axis) => {
-                  const cleanTitleHe = axis.titleHe
-                    .replace(/^ציר\s+/, '')
-                    .replace(/\s*\([^)]*\)\s*$/, '');
+                  const rawAxisTitle = getAxisTitle(axis.type);
+                  const cleanTitle =
+                    language === 'he'
+                      ? rawAxisTitle.replace(/^ציר\s+/, '').replace(/\s*\([^)]*\)\s*$/, '')
+                      : rawAxisTitle;
+                  const axisSubtitle =
+                    language !== 'he' && language !== 'en' && axis.subtitle?.[language]
+                      ? axis.subtitle[language]!
+                      : tr(axis.subtitleHe, axis.subtitleEn);
                   return (
                     <div
                       key={axis.slotId}
@@ -195,17 +201,17 @@ export const AppOnboardingGuideModal: React.FC = () => {
                           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
                           style={{ backgroundColor: axis.slotColor }}
                         >
-                          {isHe ? axis.letterHe : axis.letterEn}
+                          {pickText(axis.letter)}
                         </span>
                         <span
                           className="font-display text-sm font-bold"
                           style={{ color: axis.slotColor }}
                         >
-                          {isHe ? cleanTitleHe : axis.titleEn}
+                          {cleanTitle}
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-[#57534E]">
-                        {isHe ? axis.subtitleHe : axis.subtitleEn}
+                        {axisSubtitle}
                       </p>
                     </div>
                   );
@@ -217,8 +223,14 @@ export const AppOnboardingGuideModal: React.FC = () => {
                   {tr('מתחילים בקטן:', 'Start small:')}
                 </strong>{' '}
                 {tr(
-                  `בתוך כל ציר מחכות 3 רמות בהתאם לסט הפעיל (${activeSet.nameHe}): היכרות (עד ${activeSet.thresholds.tier1Max}), הרחבה (עד ${activeSet.thresholds.tier2Max}) וחקר (עד ${activeSet.thresholds.tier3Max}). ניתן להחליף סט בכל עת במסך הפרופיל מבלי לאבד היסטוריה.`,
-                  `Inside each axis are 3 tiers for the active set (${activeSet.nameEn}): Intro (1–${activeSet.thresholds.tier1Max}), Expansion (up to ${activeSet.thresholds.tier2Max}), and Research (up to ${activeSet.thresholds.tier3Max}). You can switch sets anytime in Profile without losing history.`,
+                  'בתוך כל ציר מחכות 3 רמות בהתאם לסט הפעיל ({setName}): היכרות (עד {tier1Max}), הרחבה (עד {tier2Max}) וחקר (עד {tier3Max}). ניתן להחליף סט בכל עת במסך הפרופיל מבלי לאבד היסטוריה.',
+                  'Inside each axis are 3 tiers for the active set ({setName}): Intro (1–{tier1Max}), Expansion (up to {tier2Max}), and Research (up to {tier3Max}). You can switch sets anytime in Profile without losing history.',
+                  {
+                    setName: pickText(activeSet.name),
+                    tier1Max: activeSet.thresholds.tier1Max,
+                    tier2Max: activeSet.thresholds.tier2Max,
+                    tier3Max: activeSet.thresholds.tier3Max,
+                  },
                 )}
               </div>
             </div>

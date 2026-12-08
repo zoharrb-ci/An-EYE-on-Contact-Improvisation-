@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Info, Play, Plus, X } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import { getAxisMeta, mapLegacyAxisToV2 } from '../data/seedData';
+import { pickCuratedList, pickCuratedString } from '../i18n/languages';
 import { GuidedScoreId, SomaticGuideTopicId } from '../types/contactWays';
 import { MinimalDisclosureBox } from './MinimalDisclosureBox';
 import { InfoBubbleButton } from './InfoBubbleButton';
@@ -17,6 +18,7 @@ export const RecommendationDetailModal: React.FC = () => {
     tr,
   } = useContactWays();
 
+  const { getAxisTitle } = useActiveMatrixSet();
   const [stepsOpen, setStepsOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [stepsVisible, setStepsVisible] = useState(3);
@@ -29,18 +31,46 @@ export const RecommendationDetailModal: React.FC = () => {
 
   if (!selectedRecommendation) return null;
 
-  const isHe = language === 'he';
   const meta = getAxisMeta(selectedRecommendation.axisType);
+  const recTranslations = selectedRecommendation.translations as
+    | Partial<Record<typeof language, Record<string, unknown>>>
+    | undefined;
 
-  const steps = isHe
-    ? selectedRecommendation.practicalSteps
-    : selectedRecommendation.practicalStepsEn.length
-      ? selectedRecommendation.practicalStepsEn
-      : selectedRecommendation.practicalSteps;
-
-  const quote = isHe
-    ? selectedRecommendation.quoteText
-    : selectedRecommendation.quoteTextEn || selectedRecommendation.quoteText;
+  const shortTitle = pickCuratedString(
+    language,
+    selectedRecommendation.shortTitle,
+    selectedRecommendation.shortTitleEn,
+    recTranslations,
+    'shortTitle',
+  );
+  const fullExplanation = pickCuratedString(
+    language,
+    selectedRecommendation.fullExplanation,
+    selectedRecommendation.fullExplanationEn,
+    recTranslations,
+    'fullExplanation',
+  );
+  const steps = pickCuratedList(
+    language,
+    selectedRecommendation.practicalSteps,
+    selectedRecommendation.practicalStepsEn,
+    recTranslations,
+    'practicalSteps',
+  );
+  const quote = pickCuratedString(
+    language,
+    selectedRecommendation.quoteText,
+    selectedRecommendation.quoteTextEn,
+    recTranslations,
+    'quoteText',
+  );
+  const quoteAuthor = pickCuratedString(
+    language,
+    selectedRecommendation.quoteAuthor,
+    selectedRecommendation.quoteAuthorEn,
+    recTranslations,
+    'quoteAuthor',
+  );
 
   const axisGuideId = `AXIS_${mapLegacyAxisToV2(selectedRecommendation.axisType).toUpperCase()}` as SomaticGuideTopicId;
 
@@ -77,23 +107,13 @@ export const RecommendationDetailModal: React.FC = () => {
         <div className="flex items-center justify-between gap-3 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-4">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="font-display truncate text-base font-bold sm:text-lg" style={{ color: meta.accentColor }}>
-              {isHe
-                ? selectedRecommendation.shortTitle
-                : selectedRecommendation.shortTitleEn || selectedRecommendation.shortTitle}
+              {shortTitle}
             </h3>
             <InfoBubbleButton
               size="md"
               align="start"
-              title={
-                isHe
-                  ? selectedRecommendation.shortTitle
-                  : selectedRecommendation.shortTitleEn || selectedRecommendation.shortTitle
-              }
-              description={
-                isHe
-                  ? `${meta.titleHe}: ${meta.subtitleHe}`
-                  : `${meta.titleEn}: ${meta.subtitleEn}`
-              }
+              title={shortTitle}
+              description={`${getAxisTitle(selectedRecommendation.axisType)}: ${tr(meta.subtitleHe, meta.subtitleEn)}`}
               onOpenFullGuide={() => openGuideTopic(axisGuideId)}
             />
           </div>
@@ -110,9 +130,7 @@ export const RecommendationDetailModal: React.FC = () => {
 
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           <p className={`text-sm leading-relaxed text-[#1C1917] transition-all duration-300 ${anyInnerOpen ? 'ci-bg-dim-blur' : ''}`}>
-            {isHe
-              ? selectedRecommendation.fullExplanation
-              : selectedRecommendation.fullExplanationEn || selectedRecommendation.fullExplanation}
+            {fullExplanation}
           </p>
 
           {steps.length > 0 && (
@@ -167,12 +185,9 @@ export const RecommendationDetailModal: React.FC = () => {
               className="rounded-xl"
             >
               <p className="text-xs sm:text-sm font-medium italic text-[#1C1917]">“{quote}”</p>
-              {(selectedRecommendation.quoteAuthor || selectedRecommendation.quoteAuthorEn) && (
+              {quoteAuthor && (
                 <p className="text-xs text-[#57534E]">
-                  —{' '}
-                  {isHe
-                    ? selectedRecommendation.quoteAuthor
-                    : selectedRecommendation.quoteAuthorEn || selectedRecommendation.quoteAuthor}
+                  — {quoteAuthor}
                 </p>
               )}
             </MinimalDisclosureBox>

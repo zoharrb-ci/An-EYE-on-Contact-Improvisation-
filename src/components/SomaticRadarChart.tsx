@@ -214,11 +214,18 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                   size="sm"
                   align="end"
                   title={axisLabel}
-                  description={
-                    language === 'he'
-                      ? `${axis.subtitleHe} • מצב נוכחי: ${pole.label} — ${pole.description}`
-                      : `${axis.subtitleEn} • Current state: ${pole.label} — ${pole.description}`
-                  }
+                  description={tr(
+                    '{subtitle} • מצב נוכחי: {poleLabel} — {poleDesc}',
+                    '{subtitle} • Current state: {poleLabel} — {poleDesc}',
+                    {
+                      subtitle:
+                        language !== 'he' && language !== 'en' && axis.subtitle?.[language]
+                          ? axis.subtitle[language]!
+                          : tr(axis.subtitleHe, axis.subtitleEn),
+                      poleLabel: pole.label,
+                      poleDesc: pole.description,
+                    },
+                  )}
                   onOpenFullGuide={() => openGuideTopic(axis.guideTopicId)}
                 />
               </div>

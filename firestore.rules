@@ -259,6 +259,7 @@ service cloud.firestore {
           'axisType', 'summaryPreview', 'fullExplanation', 'fullExplanationEn',
           'practicalSteps', 'practicalStepsEn', 'quoteText', 'quoteTextEn',
           'quoteAuthor', 'quoteAuthorEn', 'hasInteractivePractice', 'scoreId',
+          'relatedParameterIds', 'translations',
           'sourceType', 'sourceTitle', 'authorEmail', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -281,6 +282,8 @@ service cloud.firestore {
         isStringBounded(data.quoteAuthorEn, 0, 140) &&
         data.hasInteractivePractice is bool &&
         (!('scoreId' in data) || (isStringBounded(data.scoreId, 0, 64) && data.scoreId in ['', 'small_dance', 'sensory_tuning', 'two_rivers', 'keluf', 'lma_resiliency', 'clinic_1on1'])) &&
+        (!('relatedParameterIds' in data) || isBoundedStringList(data.relatedParameterIds, 30)) &&
+        (!('translations' in data) || data.translations is map) &&
         data.sourceType in ['manual', 'text_upload', 'google_doc', 'notebooklm'] &&
         isStringBounded(data.sourceTitle, 0, 200) &&
         isStringBounded(data.authorEmail, 3, 128) &&
@@ -300,6 +303,7 @@ service cloud.firestore {
           'dateStr', 'relatedStudyQuestion', 'relatedStudyQuestionEn',
           'somaticPrinciple', 'somaticPrincipleEn', 'authorReference',
           'summaryInsights', 'summaryInsightsEn', 'initialGuidePrompt', 'initialGuidePromptEn',
+          'relatedParameterIds', 'translations',
           'sourceType', 'sourceTitle', 'authorEmail', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -319,6 +323,8 @@ service cloud.firestore {
         isBoundedStringList(data.summaryInsightsEn, 12) &&
         isStringBounded(data.initialGuidePrompt, 1, 1200) &&
         isStringBounded(data.initialGuidePromptEn, 1, 1200) &&
+        (!('relatedParameterIds' in data) || isBoundedStringList(data.relatedParameterIds, 30)) &&
+        (!('translations' in data) || data.translations is map) &&
         data.sourceType in ['manual', 'text_upload', 'google_doc', 'notebooklm'] &&
         isStringBounded(data.sourceTitle, 0, 200) &&
         isStringBounded(data.authorEmail, 3, 128) &&
@@ -336,6 +342,7 @@ service cloud.firestore {
           'id', 'topicKey', 'title', 'titleEn', 'subtitle', 'subtitleEn',
           'explanation', 'explanationEn', 'practicalTips', 'practicalTipsEn',
           'reflectionQuestion', 'reflectionQuestionEn',
+          'relatedParameterIds', 'translations',
           'sourceType', 'authorEmail', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -350,6 +357,8 @@ service cloud.firestore {
         isBoundedStringList(data.practicalTipsEn, 10) &&
         isStringBounded(data.reflectionQuestion, 0, 400) &&
         isStringBounded(data.reflectionQuestionEn, 0, 400) &&
+        (!('relatedParameterIds' in data) || isBoundedStringList(data.relatedParameterIds, 30)) &&
+        (!('translations' in data) || data.translations is map) &&
         data.sourceType in ['manual', 'text_upload', 'google_doc', 'notebooklm'] &&
         isStringBounded(data.authorEmail, 3, 128) &&
         data.authorEmail == userEmailLower();
@@ -431,7 +440,7 @@ service cloud.firestore {
           'schemaVersion', 'versionNumber', 'summary', 'defaultSetId',
           'tier1Max', 'tier2Max', 'tier3Max', 'thresholds',
           'sets', 'unifiedParameters', 'parameters', 'axes',
-          'updatedAt', 'updatedBy', 'exportedAt'
+          'availableLanguages', 'updatedAt', 'updatedBy', 'exportedAt'
         ]) &&
         (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10)) &&
         (data.versionNumber is int || data.versionNumber is number) &&
@@ -445,7 +454,8 @@ service cloud.firestore {
         (!('sets' in data) || (data.sets is list && data.sets.size() <= 30)) &&
         (!('unifiedParameters' in data) || (data.unifiedParameters is list && data.unifiedParameters.size() <= 300)) &&
         (!('parameters' in data) || (data.parameters is list && data.parameters.size() <= 300)) &&
-        (!('axes' in data) || (data.axes is list && data.axes.size() <= 4));
+        (!('axes' in data) || (data.axes is list && data.axes.size() <= 4)) &&
+        (!('availableLanguages' in data) || isBoundedStringList(data.availableLanguages, 10));
     }
 
     // --- Collection Rules ---

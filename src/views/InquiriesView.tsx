@@ -14,6 +14,11 @@ import {
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import {
+  appendLangQuery,
+  pickCuratedList,
+  pickCuratedString,
+} from '../i18n/languages';
+import {
   ConversationViewMode,
   MASTER_MATRIX_FULLSCREEN_URL,
   SOMATIC_MATRIX_FULLSCREEN_URL,
@@ -52,8 +57,6 @@ export const InquiriesView: React.FC = () => {
     language,
     tr,
   } = useContactWays();
-
-  const isHe = language === 'he';
 
   // Collapsed by default to avoid overwhelm
   const [openInquiryId, setOpenInquiryId] = useState<string | null>(null);
@@ -164,13 +167,13 @@ export const InquiriesView: React.FC = () => {
           {CONNECTED_RESEARCH_APPS.map((app) => (
             <a
               key={app.id}
-              href={app.url}
+              href={appendLangQuery(app.url, language)}
               target="_blank"
               rel="noopener noreferrer"
               className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${app.accentBg}`}
             >
               <span className="min-w-0 text-start text-xs font-bold truncate">
-                {isHe ? app.titleHe : app.titleEn}
+                {tr(app.titleHe, app.titleEn)}
               </span>
               <ExternalLink className="h-4 w-4 shrink-0" />
             </a>
@@ -181,18 +184,31 @@ export const InquiriesView: React.FC = () => {
       {/* 3 Primary Inquiries Initially + "More (+3)" */}
       {inquiries.slice(0, visibleInquiriesCount).map((inq) => {
         const isOpen = openInquiryId === inq.id;
-        const title = isHe ? inq.title : inq.titleEn || inq.title;
-        const studyQuestion = isHe
-          ? inq.relatedStudyQuestion
-          : inq.relatedStudyQuestionEn || inq.relatedStudyQuestion;
-        const principle = isHe
-          ? inq.somaticPrinciple
-          : inq.somaticPrincipleEn || inq.somaticPrinciple;
-        const insights = isHe
-          ? inq.summaryInsights
-          : inq.summaryInsightsEn?.length
-            ? inq.summaryInsightsEn
-            : inq.summaryInsights;
+        const inqTrans = inq.translations as
+          | Partial<Record<typeof language, Record<string, unknown>>>
+          | undefined;
+        const title = pickCuratedString(language, inq.title, inq.titleEn, inqTrans, 'title');
+        const studyQuestion = pickCuratedString(
+          language,
+          inq.relatedStudyQuestion,
+          inq.relatedStudyQuestionEn,
+          inqTrans,
+          'relatedStudyQuestion',
+        );
+        const principle = pickCuratedString(
+          language,
+          inq.somaticPrinciple,
+          inq.somaticPrincipleEn,
+          inqTrans,
+          'somaticPrinciple',
+        );
+        const insights = pickCuratedList(
+          language,
+          inq.summaryInsights,
+          inq.summaryInsightsEn,
+          inqTrans,
+          'summaryInsights',
+        );
 
         return (
           <MinimalDisclosureBox

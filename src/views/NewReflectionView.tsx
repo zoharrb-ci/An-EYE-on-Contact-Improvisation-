@@ -6,9 +6,11 @@ import {
   ArrowUp,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Clock,
   Home,
   Play,
+  Plus,
   RotateCcw,
   Save,
   Search,
@@ -103,6 +105,7 @@ export const NewReflectionView: React.FC = () => {
     getParameterById,
     getAxisTitle,
     getAxisShortLabel,
+    pickText,
   } = useActiveMatrixSet();
 
   const isHe = language === 'he';
@@ -113,11 +116,12 @@ export const NewReflectionView: React.FC = () => {
         axisId: ax.type,
         he: ax.shortLabelHe,
         en: ax.shortLabelEn,
+        label: pickText(ax.shortLabel),
         color: ax.slotColor,
         bgColor: ax.bgColor,
         borderColor: ax.borderColor,
       })),
-    [activeAxes],
+    [activeAxes, pickText],
   );
 
   const [mode, setMode] = useState<'quick' | 'deep'>(reflectionModePreset);
@@ -166,6 +170,16 @@ export const NewReflectionView: React.FC = () => {
     ethics: { intro: false, expansion: false, research: false },
   });
 
+  // Progressive disclosure for extra tiers: 0 = Intro only, 1 = +Expansion, 2 = +Research
+  const [extraTierRevealByAxis, setExtraTierRevealByAxis] = useState<
+    Record<ReflectionAxisId, 0 | 1 | 2>
+  >({
+    mechanics: 0,
+    perception: 0,
+    behavior: 0,
+    ethics: 0,
+  });
+
   // Parameter-level focus (1 parameter crisp at a time, others softly blurred) & extended details
   const [focusedParamId, setFocusedParamId] = useState<string | null>(null);
   const [expandedParamId, setExpandedParamId] = useState<string | null>(null);
@@ -182,27 +196,31 @@ export const NewReflectionView: React.FC = () => {
   const [jamName, setJamName] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [pillarCategory, setPillarCategory] = useState(
-    isHe ? pillarOptions[0].he : pillarOptions[0].en,
+    pillarOptions[0]?.label || tr(pillarOptions[0].he, pillarOptions[0].en),
   );
   const [contactPoints, setContactPoints] = useState<string[]>([
-    isHe ? 'אגן ומרכז' : 'Pelvis & Center',
-    isHe ? 'גב אל גב' : 'Back-to-Back',
+    tr('אגן ומרכז', 'Pelvis & Center'),
+    tr('גב אל גב', 'Back-to-Back'),
   ]);
 
   useEffect(() => {
     setPillarCategory((prev) => {
-      const matched = pillarOptions.find((opt) => opt.he === prev || opt.en === prev);
-      if (!matched) return isHe ? pillarOptions[0].he : pillarOptions[0].en;
-      return isHe ? matched.he : matched.en;
+      const matched = pillarOptions.find(
+        (opt) => opt.label === prev || opt.he === prev || opt.en === prev,
+      );
+      if (!matched) return pillarOptions[0]?.label || '';
+      return matched.label;
     });
     setContactPoints((prev) =>
       prev.map((item) => {
-        const matched = CONTACT_POINT_OPTIONS.find((cp) => cp.he === item || cp.en === item);
+        const matched = CONTACT_POINT_OPTIONS.find(
+          (cp) => cp.he === item || cp.en === item || tr(cp.he, cp.en) === item,
+        );
         if (!matched) return item;
-        return isHe ? matched.he : matched.en;
+        return tr(matched.he, matched.en);
       }),
     );
-  }, [isHe, pillarOptions]);
+  }, [language, pillarOptions, tr]);
 
   const [axisBalances, setAxisBalances] = useState<AxisBalances>({ ...DEFAULT_AXIS_BALANCES });
   const [flaggedMap, setFlaggedMap] = useState<Record<string, AxisRegulationState>>({});
@@ -279,6 +297,13 @@ export const NewReflectionView: React.FC = () => {
     nextTier: MatrixConceptTier,
     nextFirstParamId: string,
   ) => {
+    setExtraTierRevealByAxis((prev) => ({
+      ...prev,
+      [axisId]:
+        nextTier === 'research'
+          ? 2
+          : Math.max(prev[axisId] ?? 0, 1) as 0 | 1 | 2,
+    }));
     setOpenTiersByAxis((prev) => ({
       ...prev,
       [axisId]: {
@@ -288,6 +313,48 @@ export const NewReflectionView: React.FC = () => {
       },
     }));
     focusParameter(nextFirstParamId, true);
+  };
+
+  const handleRevealMoreTier = (
+    axisId: ReflectionAxisId,
+    nextTier: MatrixConceptTier,
+    firstParamId?: string,
+  ) => {
+    setExtraTierRevealByAxis((prev) => ({
+      ...prev,
+      [axisId]:
+        nextTier === 'research'
+          ? 2
+          : (Math.max(prev[axisId] ?? 0, 1) as 0 | 1 | 2),
+    }));
+    setOpenTiersByAxis((prev) => ({
+      ...prev,
+      [axisId]: {
+        intro: false,
+        expansion: nextTier === 'expansion',
+        research: nextTier === 'research',
+      },
+    }));
+    if (firstParamId) {
+      focusParameter(firstParamId, true);
+    }
+  };
+
+  const handleCollapseExtraTiers = (axisId: ReflectionAxisId) => {
+    setExtraTierRevealByAxis((prev) => ({
+      ...prev,
+      [axisId]: 0,
+    }));
+    setOpenTiersByAxis((prev) => ({
+      ...prev,
+      [axisId]: {
+        ...prev[axisId],
+        expansion: false,
+        research: false,
+      },
+    }));
+    setFocusedParamId(null);
+    setExpandedParamId(null);
   };
 
   const toggleSection = (key: ReflectionSectionKey) => {
@@ -431,14 +498,16 @@ export const NewReflectionView: React.FC = () => {
         reflectionMode: mode,
         axisBalances,
         flaggedParameters: flaggedList,
-        twoRiversState: isHe ? 'זרימה קשובה' : 'Attuned Flow',
+        twoRiversState: tr('זרימה קשובה', 'Attuned Flow'),
         reflectionNotes,
         keyTakeaway,
         navigateToRecords,
       });
       if (!navigateToRecords) {
         setSavedBanner(
-          tr(`הרשומה "${saved.title}" נשמרה ביומן.`, `Saved "${saved.title}" to your journal.`),
+          tr('הרשומה "{title}" נשמרה ביומן.', 'Saved "{title}" to your journal.', {
+            title: saved.title,
+          }),
         );
         setTitle('');
         setReflectionNotes('');
@@ -474,20 +543,23 @@ export const NewReflectionView: React.FC = () => {
         <div className="flex items-center gap-2 min-w-0">
           <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
             {tr(
-              `תיעוד וחקירת 4 הצירים (${totalActiveConcepts} מושגים)`,
-              `4-Axis Session Reflection (${totalActiveConcepts} Concepts)`,
+              'תיעוד וחקירת 4 הצירים ({count} מושגים)',
+              '4-Axis Session Reflection ({count} Concepts)',
+              { count: totalActiveConcepts },
             )}
           </h1>
           <InfoBubbleButton
             size="md"
             align="start"
             title={tr(
-              `תיעוד וחקירת 4 הצירים (${totalActiveConcepts} מושגים)`,
+              'תיעוד וחקירת 4 הצירים ({count} מושגים)',
               '4-Axis Session Reflection',
+              { count: totalActiveConcepts },
             )}
             description={tr(
-              `דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים של הסט הפעיל (${activeSet.nameHe}) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, הרחבה וחקר, עם סליידר אישי בכל פרמטר.`,
-              `Reflect on your session across the 4 axes of your active set (${activeSet.nameEn}) on a tri-polar scale (Under ↔ Flow ↔ Over). Each axis organizes concepts into Intro, Expansion, and Research with a slider per parameter.`,
+              'דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים של הסט הפעיל ({setName}) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, הרחבה וחקר, עם סליידר אישי בכל פרמטר.',
+              'Reflect on your session across the 4 axes of your active set ({setName}) on a tri-polar scale (Under ↔ Flow ↔ Over). Each axis organizes concepts into Intro, Expansion, and Research with a slider per parameter.',
+              { setName: pickText(activeSet.name) },
             )}
             prompt={tr(
               'אין צורך למלא את כל הצירים — פתח רק את מה שנגע בך במפגש.',
@@ -533,7 +605,7 @@ export const NewReflectionView: React.FC = () => {
                   : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
               }`}
             >
-              {tr(`עומק (${totalActiveConcepts})`, `Deep (${totalActiveConcepts})`)}
+              {tr('עומק ({count})', 'Deep ({count})', { count: totalActiveConcepts })}
             </button>
           </div>
 
@@ -685,7 +757,7 @@ export const NewReflectionView: React.FC = () => {
                         color: '#FFFFFF',
                       }}
                     >
-                      {isHe ? ax.letterHe : ax.letterEn}
+                      {pickText(ax.letter)}
                     </span>
                     <span className="truncate">{getAxisShortLabel(ax.type)}</span>
                   </span>
@@ -711,7 +783,7 @@ export const NewReflectionView: React.FC = () => {
 
           const filterFn = (p: MatrixParameter) =>
             !query ||
-            `${p.title.he} ${p.title.en} ${p.underDesc.he} ${p.underDesc.en} ${p.flowDesc.he} ${p.flowDesc.en} ${p.overDesc.he} ${p.overDesc.en} ${p.reflectionPrompt.he} ${p.reflectionPrompt.en}`
+            `${p.title.he} ${p.title.en} ${pickText(p.title)} ${p.underDesc.he} ${p.underDesc.en} ${pickText(p.underDesc)} ${p.flowDesc.he} ${p.flowDesc.en} ${pickText(p.flowDesc)} ${p.overDesc.he} ${p.overDesc.en} ${pickText(p.overDesc)} ${p.reflectionPrompt.he} ${p.reflectionPrompt.en} ${pickText(p.reflectionPrompt)}`
               .toLowerCase()
               .includes(query);
 
@@ -731,10 +803,8 @@ export const NewReflectionView: React.FC = () => {
             id: MatrixConceptTier;
             titleHe: string;
             titleEn: string;
-            quotaTextHe: string;
-            quotaTextEn: string;
-            descHe: string;
-            descEn: string;
+            quotaText: string;
+            desc: string;
             params: MatrixParameter[];
             badgeBg: string;
             accentBorder: string;
@@ -743,10 +813,12 @@ export const NewReflectionView: React.FC = () => {
               id: 'intro',
               titleHe: 'היכרות',
               titleEn: 'Intro',
-              quotaTextHe: `+${introParams.length} (1–${effectiveIntroEnd})`,
-              quotaTextEn: `+${introParams.length} (1–${effectiveIntroEnd})`,
-              descHe: `היכרות (מושגים 1–${effectiveIntroEnd}): מושגי הליבה המיידיים בציר זה לכניסה מהירה ובהירה.`,
-              descEn: `Intro (Concepts 1–${effectiveIntroEnd}): Core primary concepts in this axis.`,
+              quotaText: `+${introParams.length} (1–${effectiveIntroEnd})`,
+              desc: tr(
+                'היכרות (מושגים 1–{end}): מושגי הליבה המיידיים בציר זה לכניסה מהירה ובהירה.',
+                'Intro (Concepts 1–{end}): Core primary concepts in this axis.',
+                { end: effectiveIntroEnd },
+              ),
               params: introParams,
               badgeBg: 'bg-[#F0FDFA] text-[#0F766E] border-[#14B8A6]/45',
               accentBorder: 'border-[#14B8A6]',
@@ -755,10 +827,12 @@ export const NewReflectionView: React.FC = () => {
               id: 'expansion',
               titleHe: 'הרחבה',
               titleEn: 'Expansion',
-              quotaTextHe: `+${expansionParams.length} (${effectiveIntroEnd + 1}–${effectiveExpansionEnd})`,
-              quotaTextEn: `+${expansionParams.length} (${effectiveIntroEnd + 1}–${effectiveExpansionEnd})`,
-              descHe: `הרחבה (מושגים ${effectiveIntroEnd + 1}–${effectiveExpansionEnd}): הרחבת המנעד התנועתי, הקשב והדיאלוג הדיאדי.`,
-              descEn: `Expansion (Concepts ${effectiveIntroEnd + 1}–${effectiveExpansionEnd}): Expanding range and dyadic listening.`,
+              quotaText: `+${expansionParams.length} (${effectiveIntroEnd + 1}–${effectiveExpansionEnd})`,
+              desc: tr(
+                'הרחבה (מושגים {start}–{end}): הרחבת המנעד התנועתי, הקשב והדיאלוג הדיאדי.',
+                'Expansion (Concepts {start}–{end}): Expanding range and dyadic listening.',
+                { start: effectiveIntroEnd + 1, end: effectiveExpansionEnd },
+              ),
               params: expansionParams,
               badgeBg: 'bg-[#F0F9FF] text-[#0369A1] border-[#0EA5E9]/45',
               accentBorder: 'border-[#0EA5E9]',
@@ -767,10 +841,12 @@ export const NewReflectionView: React.FC = () => {
               id: 'research',
               titleHe: 'חקר',
               titleEn: 'Research',
-              quotaTextHe: `+${researchParams.length} (${effectiveExpansionEnd + 1}–${allParams.length})`,
-              quotaTextEn: `+${researchParams.length} (${effectiveExpansionEnd + 1}–${allParams.length})`,
-              descHe: `חקר (מושגים ${effectiveExpansionEnd + 1}–${allParams.length}): מושגי עומק, מיקרו-מכניקה ואינטגרציה מחקרית.`,
-              descEn: `Research (Concepts ${effectiveExpansionEnd + 1}–${allParams.length}): Advanced micro-mechanics and research concepts.`,
+              quotaText: `+${researchParams.length} (${effectiveExpansionEnd + 1}–${allParams.length})`,
+              desc: tr(
+                'חקר (מושגים {start}–{end}): מושגי עומק, מיקרו-מכניקה ואינטגרציה מחקרית.',
+                'Research (Concepts {start}–{end}): Advanced micro-mechanics and research concepts.',
+                { start: effectiveExpansionEnd + 1, end: allParams.length },
+              ),
               params: researchParams,
               badgeBg: 'bg-[#F5F3FF] text-[#6D28D9] border-[#8B5CF6]/45',
               accentBorder: 'border-[#8B5CF6]',
@@ -779,7 +855,32 @@ export const NewReflectionView: React.FC = () => {
 
           const axisTaggedCount = allParams.filter((p) => Boolean(flaggedMap[p.id])).length;
           const isDone = touchedAxes[axis.type] || axisTaggedCount > 0 || val !== 0;
-          const anyTierOpenInAxis = tierConfigs.some(
+          const revealLevel = extraTierRevealByAxis[axis.type] ?? 0;
+          const visibleTierConfigs = tierConfigs.filter((tc) => {
+            if (tc.id === 'intro') return true;
+            const hasSearchMatch = Boolean(query && tc.params.length > 0);
+            const isCurrentlyOpen = Boolean(openTiersByAxis[axis.type]?.[tc.id]);
+            const hasTouched = tc.params.some((p) => Boolean(flaggedMap[p.id]));
+            if (tc.id === 'expansion') {
+              return revealLevel >= 1 || isCurrentlyOpen || hasSearchMatch || hasTouched;
+            }
+            return revealLevel >= 2 || isCurrentlyOpen || hasSearchMatch || hasTouched;
+          });
+          const hiddenExtraTiers = tierConfigs.filter(
+            (tc) =>
+              tc.id !== 'intro' &&
+              tc.params.length > 0 &&
+              !visibleTierConfigs.some((v) => v.id === tc.id),
+          );
+          const nextHiddenTier = hiddenExtraTiers[0] ?? null;
+          const hasExtraTiersVisible = visibleTierConfigs.some((tc) => tc.id !== 'intro');
+          const canCollapseExtraTiers =
+            hasExtraTiersVisible &&
+            !query &&
+            !visibleTierConfigs.some(
+              (tc) => tc.id !== 'intro' && tc.params.some((p) => Boolean(flaggedMap[p.id])),
+            );
+          const anyTierOpenInAxis = visibleTierConfigs.some(
             (tc) =>
               Boolean(query && tc.params.length > 0) ||
               Boolean(openTiersByAxis[axis.type]?.[tc.id]),
@@ -788,18 +889,25 @@ export const NewReflectionView: React.FC = () => {
           return (
             <MinimalDisclosureBox
               key={axis.slotId}
-              title={`${isHe ? axis.letterHe : axis.letterEn}. ${getAxisTitle(axis.type)}`}
+              title={`${pickText(axis.letter)}. ${getAxisTitle(axis.type)}`}
               isOpen={isOpen}
               onToggle={() => toggleSection(axis.type)}
               infoTitle={getAxisTitle(axis.type)}
-              infoText={
-                isHe
-                  ? `${axis.subtitleHe} • מצב Under: ${axis.underLabelHe} | מצב Flow: ${axis.flowLabelHe} | מצב Over: ${axis.overLabelHe}.`
-                  : `${axis.subtitleEn} • Under: ${axis.underLabelEn} | Flow: ${axis.flowLabelEn} | Over: ${axis.overLabelEn}.`
-              }
+              infoText={tr(
+                '{subtitle} • מצב Under: {under} | מצב Flow: {flow} | מצב Over: {over}.',
+                '{subtitle} • Under: {under} | Flow: {flow} | Over: {over}.',
+                {
+                  subtitle: pickText(axis.subtitle),
+                  under: pickText(axis.underLabel),
+                  flow: pickText(axis.flowLabel),
+                  over: pickText(axis.overLabel),
+                },
+              )}
               infoPrompt={pole.description}
               onInfoClick={() => openGuideTopic(axis.guideTopicId)}
-              infoAriaLabel={tr(`מידע על ${axis.titleHe}`, `Info about ${axis.titleEn}`)}
+              infoAriaLabel={tr('מידע על {axis}', 'Info about {axis}', {
+                axis: getAxisTitle(axis.type),
+              })}
               accentColor={axis.accentColor}
               accentBgColor={axis.bgColor}
               accentBorderColor={axis.borderColor}
@@ -867,9 +975,9 @@ export const NewReflectionView: React.FC = () => {
                 />
 
                 <div className="flex items-center justify-between gap-2 text-[11px] text-[#57534E]">
-                  <span className="truncate">{isHe ? axis.underLabelHe : axis.underLabelEn}</span>
+                  <span className="truncate">{pickText(axis.underLabel)}</span>
                   <span className="shrink-0 font-semibold text-[#0F766E]">Flow</span>
-                  <span className="truncate text-end">{isHe ? axis.overLabelHe : axis.overLabelEn}</span>
+                  <span className="truncate text-end">{pickText(axis.overLabel)}</span>
                 </div>
 
                 <p className="text-xs text-[#1C1917] leading-relaxed">{pole.description}</p>
@@ -883,8 +991,16 @@ export const NewReflectionView: React.FC = () => {
                     align="start"
                     title={tr('היכרות · מתקדם · חקר', 'Intro · Advanced · Research')}
                     description={tr(
-                      `30 הפרמטרים בכל ציר מחולקים ל:\n• היכרות: +${tierQuotas.intro} (סה״כ ${introTotal})\n• מתקדם: +${tierQuotas.expansion} (סה״כ ${expansionTotal})\n• חקר: +${tierQuotas.research} (סה״כ ${researchTotal})\nלחץ על החץ לפתיחה, או על "ערוך מכסות" להתאמת כמות הפרמטרים. בכל פרמטר ממוקם סליידר אישי (Under ↔ Flow ↔ Over).`,
-                      `The 30 parameters in each axis are grouped into Intro (+${tierQuotas.intro}, total ${introTotal}), Advanced (+${tierQuotas.expansion}, total ${expansionTotal}), and Research (+${tierQuotas.research}, total ${researchTotal}). Click the arrow to expand, or Edit Quotas to customize.`,
+                      '30 הפרמטרים בכל ציר מחולקים ל:\n• היכרות: +{intro} (סה״כ {introTotal})\n• מתקדם: +{expansion} (סה״כ {expansionTotal})\n• חקר: +{research} (סה״כ {researchTotal})\nלחץ על החץ לפתיחה, או על "ערוך מכסות" להתאמת כמות הפרמטרים. בכל פרמטר ממוקם סליידר אישי (Under ↔ Flow ↔ Over).',
+                      'The 30 parameters in each axis are grouped into Intro (+{intro}, total {introTotal}), Advanced (+{expansion}, total {expansionTotal}), and Research (+{research}, total {researchTotal}). Click the arrow to expand, or Edit Quotas to customize.',
+                      {
+                        intro: tierQuotas.intro,
+                        introTotal,
+                        expansion: tierQuotas.expansion,
+                        expansionTotal,
+                        research: tierQuotas.research,
+                        researchTotal,
+                      },
                     )}
                   />
 
@@ -919,8 +1035,13 @@ export const NewReflectionView: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold text-[#0F766E]">
                         {tr(
-                          `עריכת מכסות: היכרות · הרחבה · חקר (סט: ${activeSet.thresholds.tier1Max}/${activeSet.thresholds.tier2Max}/${activeSet.thresholds.tier3Max})`,
-                          `Edit Quotas: Intro · Expansion · Research (Set: ${activeSet.thresholds.tier1Max}/${activeSet.thresholds.tier2Max}/${activeSet.thresholds.tier3Max})`,
+                          'עריכת מכסות: היכרות · הרחבה · חקר (סט: {t1}/{t2}/{t3})',
+                          'Edit Quotas: Intro · Expansion · Research (Set: {t1}/{t2}/{t3})',
+                          {
+                            t1: activeSet.thresholds.tier1Max,
+                            t2: activeSet.thresholds.tier2Max,
+                            t3: activeSet.thresholds.tier3Max,
+                          },
                         )}
                       </span>
                       <button
@@ -931,8 +1052,13 @@ export const NewReflectionView: React.FC = () => {
                         <RotateCcw className="h-3 w-3" />
                         <span>
                           {tr(
-                            `אפס למכסות הסט (${defaultSetQuotas.intro} / +${defaultSetQuotas.expansion} / +${defaultSetQuotas.research})`,
-                            `Reset to Set Quotas (${defaultSetQuotas.intro} / +${defaultSetQuotas.expansion} / +${defaultSetQuotas.research})`,
+                            'אפס למכסות הסט ({intro} / +{expansion} / +{research})',
+                            'Reset to Set Quotas ({intro} / +{expansion} / +{research})',
+                            {
+                              intro: defaultSetQuotas.intro,
+                              expansion: defaultSetQuotas.expansion,
+                              research: defaultSetQuotas.research,
+                            },
                           )}
                         </span>
                       </button>
@@ -955,7 +1081,7 @@ export const NewReflectionView: React.FC = () => {
                             className="font-mono-tabular w-16 rounded-lg border border-[#E7E5E4] px-2 py-1 text-xs font-bold text-[#0C0A09]"
                           />
                           <span className="text-[11px] text-[#57534E]">
-                            +{tierQuotas.intro} ({tr(`עד ${introTotal}`, `Up to ${introTotal}`)})
+                            +{tierQuotas.intro} ({tr('עד {count}', 'Up to {count}', { count: introTotal })})
                           </span>
                         </div>
                       </div>
@@ -976,21 +1102,23 @@ export const NewReflectionView: React.FC = () => {
                             className="font-mono-tabular w-16 rounded-lg border border-[#DCE8F5] px-2 py-1 text-xs font-bold text-[#1E293B]"
                           />
                           <span className="text-[11px] text-[#475569]">
-                            +{tierQuotas.expansion} ({tr(`עד ${expansionTotal}`, `Up to ${expansionTotal}`)})
+                            +{tierQuotas.expansion} ({tr('עד {count}', 'Up to {count}', { count: expansionTotal })})
                           </span>
                         </div>
                       </div>
 
                       <div className="rounded-lg border border-[#DCE8F5] bg-white p-2.5">
                         <label className="block font-semibold text-[#6D28D9]">
-                          {tr(`חקר (השלמה ל-${maxAxisParamCount})`, `Research (Up to ${maxAxisParamCount})`)}
+                          {tr('חקר (השלמה ל-{max})', 'Research (Up to {max})', {
+                            max: maxAxisParamCount,
+                          })}
                         </label>
                         <div className="mt-1 flex items-center justify-between gap-2">
                           <span className="font-mono-tabular rounded-lg bg-[#F5F3FF] px-2.5 py-1 text-xs font-bold text-[#6D28D9]">
                             +{tierQuotas.research}
                           </span>
                           <span className="text-[11px] text-[#475569]">
-                            +{tierQuotas.research} ({tr(`עד ${researchTotal}`, `Up to ${researchTotal}`)})
+                            +{tierQuotas.research} ({tr('עד {count}', 'Up to {count}', { count: researchTotal })})
                           </span>
                         </div>
                       </div>
@@ -1025,9 +1153,9 @@ export const NewReflectionView: React.FC = () => {
                   </div>
                 )}
 
-                {/* 3 On-Demand Collapsible Tier Sections (פתח לפי בקשה) with generous spacing & 2px horizontal dividers */}
+                {/* Progressive On-Demand Tier Sections: Intro shown first; Expansion & Research revealed via "הרחב עוד" */}
                 <div className="pt-2">
-                  {tierConfigs.map((tConf, tierIdx) => {
+                  {visibleTierConfigs.map((tConf, tierIdx) => {
                     const isTierOpen =
                       Boolean(query && tConf.params.length > 0) ||
                       Boolean(openTiersByAxis[axis.type]?.[tConf.id]);
@@ -1037,7 +1165,8 @@ export const NewReflectionView: React.FC = () => {
                       focusedParamId && tConf.params.some((item) => item.id === focusedParamId)
                         ? focusedParamId
                         : firstTierParamId ?? null;
-                    const nextTierConf = tierConfigs[tierIdx + 1];
+                    const fullTierIdx = tierConfigs.findIndex((item) => item.id === tConf.id);
+                    const nextTierConf = fullTierIdx >= 0 ? tierConfigs[fullTierIdx + 1] : undefined;
                     const nextTierFirstParam = nextTierConf?.params[0] ?? null;
 
                     return (
@@ -1083,10 +1212,8 @@ export const NewReflectionView: React.FC = () => {
                             <InfoBubbleButton
                               size="sm"
                               align="start"
-                              title={`${tr(tConf.titleHe, tConf.titleEn)} (${
-                                isHe ? tConf.quotaTextHe : tConf.quotaTextEn
-                              })`}
-                              description={isHe ? tConf.descHe : tConf.descEn}
+                              title={`${tr(tConf.titleHe, tConf.titleEn)} (${tConf.quotaText})`}
+                              description={tConf.desc}
                             />
 
                             {touchedInTier > 0 && (
@@ -1104,7 +1231,7 @@ export const NewReflectionView: React.FC = () => {
                                 type="button"
                                 onClick={() => toggleTierOpen(axis.type, tConf.id, firstTierParamId)}
                                 aria-expanded={isTierOpen}
-                                aria-label={isHe ? tConf.titleHe : tConf.titleEn}
+                                aria-label={tr(tConf.titleHe, tConf.titleEn)}
                                 style={
                                   shouldHighlightIntroArrow
                                     ? ({
@@ -1148,16 +1275,10 @@ export const NewReflectionView: React.FC = () => {
                                 : currentTag || 'flow';
                               const activePoleDesc =
                                 activePoleState === 'under'
-                                  ? isHe
-                                    ? p.underDesc.he
-                                    : p.underDesc.en
+                                  ? pickText(p.underDesc)
                                   : activePoleState === 'over'
-                                    ? isHe
-                                      ? p.overDesc.he
-                                      : p.overDesc.en
-                                    : isHe
-                                      ? p.flowDesc.he
-                                      : p.flowDesc.en;
+                                    ? pickText(p.overDesc)
+                                    : pickText(p.flowDesc);
 
                               return (
                                 <div
@@ -1190,25 +1311,19 @@ export const NewReflectionView: React.FC = () => {
                                         }}
                                         className="font-display truncate text-start text-xs font-bold text-[#1E293B] hover:text-[#3730A3] sm:text-sm"
                                       >
-                                        {isHe ? p.title.he : p.title.en}
+                                        {pickText(p.title)}
                                         {note?.highlighted ? ' ★' : ''}
                                       </button>
 
                                       <InfoBubbleButton
                                         size="sm"
                                         align="start"
-                                        title={`${isHe ? p.title.he : p.title.en} (${tr(
+                                        title={`${pickText(p.title)} (${tr(
                                           tConf.titleHe,
                                           tConf.titleEn,
                                         )})`}
-                                        description={
-                                          isHe
-                                            ? `Under: ${p.underDesc.he}\nFlow: ${p.flowDesc.he}\nOver: ${p.overDesc.he}`
-                                            : `Under: ${p.underDesc.en}\nFlow: ${p.flowDesc.en}\nOver: ${p.overDesc.en}`
-                                        }
-                                        prompt={
-                                          isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en
-                                        }
+                                        description={`Under: ${pickText(p.underDesc)}\nFlow: ${pickText(p.flowDesc)}\nOver: ${pickText(p.overDesc)}`}
+                                        prompt={pickText(p.reflectionPrompt)}
                                       />
                                     </div>
 
@@ -1232,7 +1347,7 @@ export const NewReflectionView: React.FC = () => {
                                           setExpandedParamId(isParamOpen ? null : p.id);
                                         }}
                                         aria-expanded={isParamOpen}
-                                        aria-label={isHe ? p.title.he : p.title.en}
+                                        aria-label={pickText(p.title)}
                                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E] transition-colors"
                                       >
                                         <ChevronDown
@@ -1287,7 +1402,7 @@ export const NewReflectionView: React.FC = () => {
                                           Number(e.target.value),
                                         )
                                       }
-                                      aria-label={isHe ? p.title.he : p.title.en}
+                                      aria-label={pickText(p.title)}
                                       className="h-2 w-full cursor-pointer accent-[#0F766E]"
                                     />
 
@@ -1354,21 +1469,21 @@ export const NewReflectionView: React.FC = () => {
                                       <div className="grid gap-2 text-xs sm:grid-cols-3">
                                         <div className="rounded-xl bg-[#F0F9FF] p-2.5 border border-[#BAE6FD] text-[#082F49]">
                                           <strong className="font-bold text-[#0369A1]">Under:</strong>{' '}
-                                          {isHe ? p.underDesc.he : p.underDesc.en}
+                                          {pickText(p.underDesc)}
                                         </div>
                                         <div className="rounded-xl bg-[#ECFDF5] p-2.5 border border-[#A7F3D0] text-[#022C22]">
                                           <strong className="font-bold text-[#0F766E]">Flow:</strong>{' '}
-                                          {isHe ? p.flowDesc.he : p.flowDesc.en}
+                                          {pickText(p.flowDesc)}
                                         </div>
                                         <div className="rounded-xl bg-[#FFFBEB] p-2.5 border border-[#FDE68A] text-[#451A03]">
                                           <strong className="font-bold text-[#B45309]">Over:</strong>{' '}
-                                          {isHe ? p.overDesc.he : p.overDesc.en}
+                                          {pickText(p.overDesc)}
                                         </div>
                                       </div>
 
-                                      {note && (isHe ? note.noteHe : note.noteEn) && (
+                                      {note && (isHe ? note.noteHe : note.noteEn || note.noteHe) && (
                                         <p className="text-xs italic text-[#92400E]">
-                                          {isHe ? note.noteHe : note.noteEn}
+                                          {isHe ? note.noteHe : note.noteEn || note.noteHe}
                                         </p>
                                       )}
 
@@ -1380,7 +1495,7 @@ export const NewReflectionView: React.FC = () => {
                                             {tr(tConf.titleHe, tConf.titleEn)}
                                           </span>
                                           <span className="text-xs italic text-[#312E81]">
-                                            {isHe ? p.reflectionPrompt.he : p.reflectionPrompt.en}
+                                            {pickText(p.reflectionPrompt)}
                                           </span>
                                         </div>
                                         {p.suggestedScoreId && (
@@ -1396,9 +1511,10 @@ export const NewReflectionView: React.FC = () => {
                                           >
                                             <Play className="h-3 w-3" />
                                             <span>
-                                              {isHe
-                                                ? GUIDED_SCORES[p.suggestedScoreId].titleHe
-                                                : GUIDED_SCORES[p.suggestedScoreId].titleEn}
+                                              {tr(
+                                                GUIDED_SCORES[p.suggestedScoreId].titleHe,
+                                                GUIDED_SCORES[p.suggestedScoreId].titleEn,
+                                              )}
                                             </span>
                                           </button>
                                         )}
@@ -1422,12 +1538,14 @@ export const NewReflectionView: React.FC = () => {
                                                 focusParameter(prevParam.id, true);
                                               }}
                                               title={tr(
-                                                `לפרמטר הקודם: ${prevParam.title.he}`,
-                                                `Previous parameter: ${prevParam.title.en}`,
+                                                'לפרמטר הקודם: {name}',
+                                                'Previous parameter: {name}',
+                                                { name: pickText(prevParam.title) },
                                               )}
                                               aria-label={tr(
-                                                `לפרמטר הקודם: ${prevParam.title.he}`,
-                                                `Previous parameter: ${prevParam.title.en}`,
+                                                'לפרמטר הקודם: {name}',
+                                                'Previous parameter: {name}',
+                                                { name: pickText(prevParam.title) },
                                               )}
                                               className="flex h-6 w-6 items-center justify-center rounded-md border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
                                             >
@@ -1444,12 +1562,14 @@ export const NewReflectionView: React.FC = () => {
                                               focusParameter(nextParam.id, true);
                                             }}
                                             title={tr(
-                                              `לפרמטר הבא: ${nextParam.title.he}`,
-                                              `Next parameter: ${nextParam.title.en}`,
+                                              'לפרמטר הבא: {name}',
+                                              'Next parameter: {name}',
+                                              { name: pickText(nextParam.title) },
                                             )}
                                             aria-label={tr(
-                                              `לפרמטר הבא: ${nextParam.title.he}`,
-                                              `Next parameter: ${nextParam.title.en}`,
+                                              'לפרמטר הבא: {name}',
+                                              'Next parameter: {name}',
+                                              { name: pickText(nextParam.title) },
                                             )}
                                             style={{
                                               backgroundColor: axis.badgeColor,
@@ -1472,12 +1592,14 @@ export const NewReflectionView: React.FC = () => {
                                               );
                                             }}
                                             title={tr(
-                                              `המשך לרמת ${nextTierConf.titleHe}`,
-                                              `Continue to ${nextTierConf.titleEn}`,
+                                              'המשך לרמת {tier}',
+                                              'Continue to {tier}',
+                                              { tier: tr(nextTierConf.titleHe, nextTierConf.titleEn) },
                                             )}
                                             aria-label={tr(
-                                              `המשך לרמת ${nextTierConf.titleHe}`,
-                                              `Continue to ${nextTierConf.titleEn}`,
+                                              'המשך לרמת {tier}',
+                                              'Continue to {tier}',
+                                              { tier: tr(nextTierConf.titleHe, nextTierConf.titleEn) },
                                             )}
                                             style={{
                                               color: axis.accentColor,
@@ -1500,6 +1622,42 @@ export const NewReflectionView: React.FC = () => {
                       </React.Fragment>
                     );
                   })}
+
+                  {(nextHiddenTier || canCollapseExtraTiers) && (
+                    <div className="pt-3 flex items-center justify-start gap-2">
+                      {nextHiddenTier && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRevealMoreTier(
+                              axis.type,
+                              nextHiddenTier.id,
+                              nextHiddenTier.params[0]?.id,
+                            )
+                          }
+                          title={tr(
+                            'הצג גם את רמת {tier}',
+                            'Also show {tier} tier',
+                            { tier: tr(nextHiddenTier.titleHe, nextHiddenTier.titleEn) },
+                          )}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:border-[#14B8A6] hover:bg-[#F0FDFA] transition-colors whitespace-nowrap"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>{tr('הרחב עוד', 'Expand more')}</span>
+                        </button>
+                      )}
+                      {canCollapseExtraTiers && (
+                        <button
+                          type="button"
+                          onClick={() => handleCollapseExtraTiers(axis.type)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2 py-1 text-[11px] font-medium text-[#78716C] hover:text-[#0F766E] hover:bg-[#F7FAF9] transition-colors whitespace-nowrap"
+                        >
+                          <ChevronUp className="h-3 w-3" />
+                          <span>{tr('צמצם', 'Show less')}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </MinimalDisclosureBox>
@@ -1539,7 +1697,7 @@ export const NewReflectionView: React.FC = () => {
             {(() => {
               const selectedPillarOption =
                 pillarOptions.find(
-                  (opt) => (isHe ? opt.he : opt.en) === pillarCategory,
+                  (opt) => opt.label === pillarCategory || opt.he === pillarCategory || opt.en === pillarCategory,
                 ) || pillarOptions[0];
               const touchedAxisList = AXIS_ORDER.filter((id) => touchedAxes[id]);
               const resolvedFlagged = flaggedList
@@ -1584,8 +1742,9 @@ export const NewReflectionView: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#0C0A09]">
                         {tr(
-                          `צירים ופרמטרים מהסט הפעיל (${activeSet.nameHe})`,
-                          `Axes & Parameters from Active Set (${activeSet.nameEn})`,
+                          'צירים ופרמטרים מהסט הפעיל ({setName})',
+                          'Axes & Parameters from Active Set ({setName})',
+                          { setName: pickText(activeSet.name) },
                         )}
                       </span>
                       <span className="text-[11px] text-[#57534E]">
@@ -1599,7 +1758,7 @@ export const NewReflectionView: React.FC = () => {
                     {/* 4 Exact Matrix Axis Selector Pills */}
                     <div className="flex flex-wrap gap-1.5">
                       {pillarOptions.map((opt) => {
-                        const label = isHe ? opt.he : opt.en;
+                        const label = opt.label;
                         const isPrimary = pillarCategory === label;
                         const isTouched = touchedAxes[opt.axisId];
                         const balanceVal = axisBalances[opt.axisId];
@@ -1657,24 +1816,27 @@ export const NewReflectionView: React.FC = () => {
                       <div className="text-[11px] font-medium text-[#57534E]">
                         {resolvedFlagged.length > 0
                           ? tr(
-                              `פרמטרים שסומנו בתיעוד (${resolvedFlagged.length}) — לחץ לשילוב בהערות:`,
-                              `Parameters logged in this reflection (${resolvedFlagged.length}) — tap to add to notes:`,
+                              'פרמטרים שסומנו בתיעוד ({count}) — לחץ לשילוב בהערות:',
+                              'Parameters logged in this reflection ({count}) — tap to add to notes:',
+                              { count: resolvedFlagged.length },
                             )
                           : touchedAxisList.length > 0
                             ? tr(
-                                `מושגי היכרות בציר "${isHe ? selectedPillarOption.he : selectedPillarOption.en}" — לחץ לשילוב בהערות:`,
-                                `Intro concepts in "${isHe ? selectedPillarOption.he : selectedPillarOption.en}" — tap to add to notes:`,
+                                'מושגי היכרות בציר "{axis}" — לחץ לשילוב בהערות:',
+                                'Intro concepts in "{axis}" — tap to add to notes:',
+                                { axis: selectedPillarOption.label },
                               )
                             : tr(
-                                `מושגי היכרות מוצעים (${isHe ? selectedPillarOption.he : selectedPillarOption.en}) — לחץ לשילוב בהערות:`,
-                                `Suggested Intro concepts (${isHe ? selectedPillarOption.he : selectedPillarOption.en}) — tap to add to notes:`,
+                                'מושגי היכרות מוצעים ({axis}) — לחץ לשילוב בהערות:',
+                                'Suggested Intro concepts ({axis}) — tap to add to notes:',
+                                { axis: selectedPillarOption.label },
                               )}
                       </div>
 
                       <div className="flex flex-wrap gap-1.5">
                         {resolvedFlagged.length > 0
                           ? resolvedFlagged.map(({ paramId, state, param, axisMeta }) => {
-                              const paramName = isHe ? param.title.he : param.title.en;
+                              const paramName = pickText(param.title);
                               const stateLabel =
                                 state === 'under'
                                   ? 'Under'
@@ -1701,7 +1863,7 @@ export const NewReflectionView: React.FC = () => {
                               );
                             })
                           : quickAxisIntroParams.map((param) => {
-                              const paramName = isHe ? param.title.he : param.title.en;
+                              const paramName = pickText(param.title);
                               return (
                                 <button
                                   key={param.id}
@@ -1790,7 +1952,7 @@ export const NewReflectionView: React.FC = () => {
                         className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
                       >
                         {pillarOptions.map((opt) => {
-                          const val = isHe ? opt.he : opt.en;
+                          const val = opt.label;
                           return (
                             <option key={opt.axisId} value={val}>
                               {val}
@@ -1807,7 +1969,7 @@ export const NewReflectionView: React.FC = () => {
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {CONTACT_POINT_OPTIONS.map((cp) => {
-                        const label = isHe ? cp.he : cp.en;
+                        const label = tr(cp.he, cp.en);
                         const active = contactPoints.includes(label);
                         return (
                           <button

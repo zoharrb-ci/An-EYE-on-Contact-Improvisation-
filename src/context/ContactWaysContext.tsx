@@ -14,6 +14,7 @@ import {
   GuideQuickAction,
   GuidedScoreId,
   HereAndNowTone,
+  LocalizedText,
   ManagerAccount,
   ManagerPrivileges,
   MatrixDataBundle,
@@ -38,9 +39,15 @@ import {
 import {
   detectBrowserLocality,
   detectInitialLanguage,
+  getCachedLocalePack,
   getLanguageMeta,
+  getUrlLangOverride,
+  loadLocalePack,
+  LocaleDictionary,
+  pickCuratedString,
   ROOT_SUPER_MANAGER_EMAIL,
   trLang,
+  TrVars,
 } from '../i18n/languages';
 import {
   calculateSomaticProgress,
@@ -81,6 +88,7 @@ import {
   buildBuiltinMatrixBundle,
   lookupUnifiedParameter,
   normalizeToSlotId,
+  pickLocalized,
   projectSetParameters,
   resolveMatrixBundle,
   selectActiveSet,
@@ -155,10 +163,12 @@ interface ContactWaysContextValue {
   // Localization & Locality
   language: AppLanguageCode;
   dir: 'rtl' | 'ltr';
+  localeTag: string;
   setLanguage: (lang: AppLanguageCode) => void;
   locality: DeviceLocalityInfo;
   setLocalityIsraelOverride: (isIsrael: boolean) => void;
-  tr: (he: string, en: string) => string;
+  tr: (he: string, en: string, vars?: TrVars) => string;
+  pickText: (text: LocalizedText | string | null | undefined, fallback?: string) => string;
 
   // Storage & Auth
   storageMode: StorageMode;
@@ -296,10 +306,16 @@ const ContactWaysContext = createContext<ContactWaysContextValue | null>(null);
 export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const initialLocality = useMemo(() => detectBrowserLocality(), []);
   const savedPrefs = useMemo(() => readJsonStorage<StoredPrefs>(LS_KEYS.prefs, {}), []);
+  const urlLangOverride = useMemo(() => getUrlLangOverride(), []);
 
   const [locality, setLocality] = useState<DeviceLocalityInfo>(initialLocality);
   const [language, setLanguageState] = useState<AppLanguageCode>(
-    savedPrefs.language || detectInitialLanguage(initialLocality),
+    urlLangOverride || savedPrefs.language || detectInitialLanguage(initialLocality),
+  );
+  const [activeLocaleDict, setActiveLocaleDict] = useState<LocaleDictionary | null>(() =>
+    getCachedLocalePack(
+      urlLangOverride || savedPrefs.language || detectInitialLanguage(initialLocality),
+    ),
   );
   const [showIntro, setShowIntro] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<AppNavTab>('home');
@@ -408,13 +424,38 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [selectedInquiryId, setSelectedInquiryId] = useState<string | null>('inq-v2-1');
   const [sendingInquiryId, setSendingInquiryId] = useState<string | null>(null);
 
-  const dir = useMemo(() => getLanguageMeta(language).dir, [language]);
+  const langMeta = useMemo(() => getLanguageMeta(language), [language]);
+  const dir = langMeta.dir;
+  const localeTag = langMeta.localeTag;
 
-  // Sync HTML dir & lang attributes
+  // Sync HTML dir & lang attributes and lazy-load UI locale pack when needed
   useEffect(() => {
     document.documentElement.dir = dir;
     document.documentElement.lang = language;
   }, [dir, language]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (language === 'he' || language === 'en') {
+      setActiveLocaleDict(null);
+      return;
+    }
+    const cached = getCachedLocalePack(language);
+    if (cached) {
+      setActiveLocaleDict(cached);
+      return;
+    }
+    loadLocalePack(language)
+      .then((dict) => {
+        if (!cancelled) setActiveLocaleDict(dict);
+      })
+      .catch((err) => {
+        console.warn(`Could not load locale pack for ${language}:`, err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
 
   // Persist prefs locally
   const persistPrefs = useCallback(
@@ -442,7 +483,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
             isIsraelDeviceLocality: isIsrael,
             source: data.isHeaderIsrael ? 'server_header' : prev.source,
           };
-          if (!savedPrefs.language && isIsrael && !prev.isIsraelDeviceLocality) {
+          if (!urlLangOverride && !savedPrefs.language && isIsrael && !prev.isIsraelDeviceLocality) {
             setLanguageState('he');
           }
           return next;
@@ -451,7 +492,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       .catch(() => {
         // Offline or local dev without proxy headers — browser detection suffices
       });
-  }, [savedPrefs.language]);
+  }, [savedPrefs.language, urlLangOverride]);
 
   // Subscribe to shared curated catalog, site_config, and matrices/eye_on_ci in Firestore
   useEffect(() => {
@@ -716,32 +757,47 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const getAxisTitleDynamic = useCallback(
     (axisId: SomaticAxisType | MatrixSlotId | string): string => {
       const meta = getAxisMeta(axisId);
-      return trLang(language, meta.titleHe, meta.titleEn);
+      if (language !== 'he' && language !== 'en' && meta.title?.[language]) {
+        return meta.title[language]!;
+      }
+      if (language === 'he') return meta.titleHe;
+      return trLang(language, meta.titleHe, meta.titleEn, undefined, activeLocaleDict);
     },
-    [getAxisMeta, language],
+    [activeLocaleDict, getAxisMeta, language],
   );
 
   const getAxisShortLabelDynamic = useCallback(
     (axisId: SomaticAxisType | MatrixSlotId | string): string => {
       const meta = getAxisMeta(axisId);
-      return trLang(language, meta.shortLabelHe, meta.shortLabelEn);
+      if (language !== 'he' && language !== 'en' && meta.shortLabel?.[language]) {
+        return meta.shortLabel[language]!;
+      }
+      if (language === 'he') return meta.shortLabelHe;
+      return trLang(language, meta.shortLabelHe, meta.shortLabelEn, undefined, activeLocaleDict);
     },
-    [getAxisMeta, language],
+    [activeLocaleDict, getAxisMeta, language],
   );
 
   // Smooth fallback + gentle Toast when a previously chosen set was removed in an update
   useEffect(() => {
     if (!setSelectionResult.didFallbackFromMissingSelection) return;
-    const defaultSetName = trLang(
-      language,
-      activeMatrixSet.nameHe,
-      activeMatrixSet.nameEn,
-    );
+    const defaultSetName =
+      language !== 'he' && language !== 'en' && activeMatrixSet.name?.[language]
+        ? activeMatrixSet.name[language]!
+        : trLang(
+            language,
+            activeMatrixSet.nameHe,
+            activeMatrixSet.nameEn,
+            undefined,
+            activeLocaleDict,
+          );
     setMatrixSetToast(
       trLang(
         language,
-        `הסט שבחרת בעבר אינו קיים עוד בעדכון החדש — עברנו אוטומטית לסט ברירת המחדל (${defaultSetName}). כל ההיסטוריה והיומנים שלך שמורים במלואם.`,
-        `Your previously selected set is no longer in the latest update — switched smoothly to the default set (${defaultSetName}). All your history and journals remain intact.`,
+        'הסט שבחרת בעבר אינו קיים עוד בעדכון החדש — עברנו אוטומטית לסט ברירת המחדל ({setName}). כל ההיסטוריה והיומנים שלך שמורים במלואם.',
+        'Your previously selected set is no longer in the latest update — switched smoothly to the default set ({setName}). All your history and journals remain intact.',
+        { setName: defaultSetName },
+        activeLocaleDict,
       ),
     );
     setLocalSelectedSetId(null);
@@ -755,8 +811,10 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     );
   }, [
     setSelectionResult.didFallbackFromMissingSelection,
+    activeMatrixSet.name,
     activeMatrixSet.nameHe,
     activeMatrixSet.nameEn,
+    activeLocaleDict,
     language,
   ]);
 
@@ -893,7 +951,16 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setShowIntro(true);
   }, []);
 
-  const tr = useCallback((he: string, en: string) => trLang(language, he, en), [language]);
+  const tr = useCallback(
+    (he: string, en: string, vars?: TrVars) => trLang(language, he, en, vars, activeLocaleDict),
+    [activeLocaleDict, language],
+  );
+
+  const pickText = useCallback(
+    (text: LocalizedText | string | null | undefined, fallback = '') =>
+      pickLocalized(text, language, fallback),
+    [language],
+  );
 
   const switchToLocalStorage = useCallback(() => {
     setStorageMode('local');
@@ -1082,7 +1149,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const newRec: MovementRecord = {
         id: `rec-${now}`,
         title: input.title.trim() || tr('רפלקציית תנועה חדשה', 'New Movement Reflection'),
-        dateStr: new Date(now).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-US', {
+        dateStr: new Date(now).toLocaleDateString(localeTag, {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
@@ -1093,7 +1160,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
         pillarCategory: input.pillarCategory,
         contactPoints: input.contactPoints.length
           ? input.contactPoints
-          : ['אגן ומרכז', 'גב אל גב'],
+          : [tr('אגן ומרכז', 'Pelvis & Center'), tr('גב אל גב', 'Back-to-Back')],
         weightSharingLevel: legacyDerived?.weightSharingLevel ?? input.weightSharingLevel ?? 8.5,
         attunementLevel: legacyDerived?.attunementLevel ?? input.attunementLevel ?? 8.5,
         boundaryClarityLevel: legacyDerived?.boundaryClarityLevel ?? input.boundaryClarityLevel ?? 8.5,
@@ -1114,7 +1181,10 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
         keyTakeaway:
           input.keyTakeaway.trim() ||
           tr('שמירה על קשב פתוח ומרכז כובד משוחרר.', 'Keeping open attention and a relaxed center.'),
-        somaticSensations: ['התמסרות לכוח המשיכה', 'מרחב נשימה פתוח'],
+        somaticSensations: [
+          tr('התמסרות לכוח המשיכה', 'Yielding to gravity'),
+          tr('מרחב נשימה פתוח', 'Open breathing space'),
+        ],
         intentionCheckIn: input.intentionCheckIn?.trim() || undefined,
         timestampMs: now,
       };
@@ -1152,6 +1222,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       dancerProfile,
       effectiveStorageMode,
       language,
+      localeTag,
       recordViewMode,
       records.length,
       tr,
@@ -1177,7 +1248,7 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (!Array.isArray(incoming) || incoming.length === 0) return 0;
       const now = Date.now();
       const defaultDateStr = new Date(now).toLocaleDateString(
-        language === 'he' ? 'he-IL' : 'en-US',
+        localeTag,
         { month: 'short', day: 'numeric', year: 'numeric' },
       );
 
@@ -1485,10 +1556,15 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              inquiryTitle: language === 'he' ? inq.title : inq.titleEn || inq.title,
-              category: language === 'he' ? inq.category : inq.categoryEn || inq.category,
-              somaticPrinciple:
-                language === 'he' ? inq.somaticPrinciple : inq.somaticPrincipleEn || inq.somaticPrinciple,
+              inquiryTitle: pickCuratedString(language, inq.title, inq.titleEn, inq.translations, 'title'),
+              category: pickCuratedString(language, inq.category, inq.categoryEn, inq.translations, 'category'),
+              somaticPrinciple: pickCuratedString(
+                language,
+                inq.somaticPrinciple,
+                inq.somaticPrincipleEn,
+                inq.translations,
+                'somaticPrinciple',
+              ),
               authorReference: inq.authorReference,
               language,
               history: [...inq.messages, userMsg].slice(-6),
@@ -1618,10 +1694,12 @@ export const ContactWaysProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setArchiveModalOpen,
     language,
     dir,
+    localeTag,
     setLanguage,
     locality,
     setLocalityIsraelOverride,
     tr,
+    pickText,
     storageMode: effectiveStorageMode,
     authUser,
     authBusy,
@@ -1738,5 +1816,6 @@ export function useActiveMatrixSet() {
     matrixSetToast: ctx.matrixSetToast,
     dismissMatrixSetToast: ctx.dismissMatrixSetToast,
     openProfileSetSelector: ctx.openProfileSetSelector,
+    pickText: ctx.pickText,
   };
 }
