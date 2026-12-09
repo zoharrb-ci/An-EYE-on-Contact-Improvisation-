@@ -759,6 +759,10 @@ const dict: Record<string, string> = {
   'Bilingual Facilitator Edition ready to print: Guide & Card Index + 12 illustrated reflection cards with Under / Flow / Over check-in and writing lines.': 'Edição bilingue para facilitadores pronta a imprimir: guia e índice + 12 cartas ilustradas com registo Under / Flow / Over e linhas de escrita.',
   'Contact Improvisation Quotation Cards — Ready to Print': 'Cartas de citações de Contact Improvisation — Prontas a imprimir',
   '12 bilingual CI quotation cards (Steve Paxton, Martin Keogh, Daniel Lepkoff, Nita Little, Nancy Stark Smith, Zohar Rabinovich & more) formatted for crisp B&W printing with cut lines.': '12 cartas bilingues de citações de CI (Steve Paxton, Martin Keogh, Daniel Lepkoff, Nita Little, Nancy Stark Smith, Zohar Rabinovich e mais) formatadas para impressão nítida a P&B com linhas de corte.',
+  'Version': 'Versão',
+  'Updated': 'Atualizado',
+  'Last updated': 'Última atualização',
+  'Last Updated Date': 'Data da última atualização',
 };
 
 export default dict;

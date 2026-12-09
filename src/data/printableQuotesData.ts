@@ -28,6 +28,13 @@ export interface AttachedPrintablePdfDeck {
   accentColor: string;
 }
 
+function resolvePublicAssetUrl(relativePath: string): string {
+  const base = import.meta.env.BASE_URL || './';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanPath = relativePath.replace(/^\/+/, '');
+  return `${cleanBase}${cleanPath}`;
+}
+
 export const ATTACHED_PRINTABLE_PDF_DECKS: AttachedPrintablePdfDeck[] = [
   {
     id: 'reflection-cards-pdf',
@@ -39,7 +46,7 @@ export const ATTACHED_PRINTABLE_PDF_DECKS: AttachedPrintablePdfDeck[] = [
       'Bilingual Facilitator Edition ready to print: Guide & Card Index + 12 illustrated reflection cards with Under / Flow / Over check-in and writing lines.',
     pagesCount: 7,
     cardsCount: 12,
-    href: '/assets/aistudio/reflection-cards_75046676.pdf',
+    href: resolvePublicAssetUrl('printables/reflection-cards-12.pdf'),
     downloadName: 'EYE-on-CI-Reflection-Cards-12.pdf',
     accentColor: '#0F766E',
   },
@@ -53,7 +60,7 @@ export const ATTACHED_PRINTABLE_PDF_DECKS: AttachedPrintablePdfDeck[] = [
       '12 bilingual CI quotation cards (Steve Paxton, Martin Keogh, Daniel Lepkoff, Nita Little, Nancy Stark Smith, Zohar Rabinovich & more) formatted for crisp B&W printing with cut lines.',
     pagesCount: 6,
     cardsCount: 12,
-    href: '/assets/aistudio/quatations_bw_format_15b8b446.pdf',
+    href: resolvePublicAssetUrl('printables/quotation-cards-12.pdf'),
     downloadName: 'EYE-on-CI-Quotation-Cards-12.pdf',
     accentColor: '#0369A1',
   },

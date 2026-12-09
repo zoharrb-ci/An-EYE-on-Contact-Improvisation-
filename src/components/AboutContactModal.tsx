@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  CalendarClock,
   Check,
   Copy,
   ExternalLink,
@@ -8,10 +9,12 @@ import {
   MessageSquarePlus,
   Scale,
   Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
-import { appendLangQuery } from '../i18n/languages';
+import { appendLangQuery, getLanguageMeta } from '../i18n/languages';
+import { APP_VERSION, formatAppLastUpdated } from '../utils/appVersion';
 import { BrandLogo } from './BrandLogo';
 
 export const AboutContactModal: React.FC = () => {
@@ -41,6 +44,9 @@ export const AboutContactModal: React.FC = () => {
     siteConfig.developerRoleHe,
     siteConfig.developerRoleEn || siteConfig.developerRoleHe,
   );
+  const langMeta = getLanguageMeta(language);
+  const lastUpdatedLong = formatAppLastUpdated(langMeta.localeTag, 'long');
+  const lastUpdatedCompact = formatAppLastUpdated(langMeta.localeTag, 'compact');
 
   const handleCopyEmail = async () => {
     if (!siteConfig.developerEmail) return;
@@ -91,6 +97,40 @@ export const AboutContactModal: React.FC = () => {
 
         {/* Body */}
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
+          {/* App Version & Last Updated Strip */}
+          <section className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] px-4 py-3 sm:grid-cols-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E]">
+                <Tag className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-[#78716C]">
+                  {tr('גרסה', 'Version')}
+                </div>
+                <div className="font-mono-tabular text-sm font-bold text-[#0C0A09]">
+                  v{APP_VERSION}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E]">
+                <CalendarClock className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-[#78716C]">
+                  {tr('תאריך עדכון אחרון', 'Last Updated Date')}
+                </div>
+                <div
+                  className="font-mono-tabular truncate text-sm font-semibold text-[#0C0A09]"
+                  title={lastUpdatedCompact}
+                >
+                  {lastUpdatedLong}
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0F766E]">
               <HeartHandshake className="h-4 w-4" />

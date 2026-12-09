@@ -1,8 +1,19 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+function readPackageVersion(): string {
+  try {
+    const pkgPath = path.resolve(import.meta.dirname, 'package.json');
+    const raw = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as { version?: string };
+    return raw.version || '2.0.0';
+  } catch {
+    return '2.0.0';
+  }
+}
 
 const NO_WS_VITE_CLIENT_SHIM = `
 const sheetsMap = new Map();
@@ -103,7 +114,14 @@ function noHmrWebSocketPlugin(): Plugin {
 }
 
 export default defineConfig(() => {
+  const appVersion = readPackageVersion();
+  const appLastUpdated = new Date().toISOString();
+
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_LAST_UPDATED__: JSON.stringify(appLastUpdated),
+    },
     plugins: [
       noHmrWebSocketPlugin(),
       react(),
@@ -158,7 +176,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /\.pdf(\?.*)?$/i],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

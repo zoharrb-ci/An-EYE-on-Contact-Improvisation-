@@ -21,6 +21,7 @@ import { BRAND_LOGO_DATA_URI } from './assets/brandLogo';
 import { BrandLogo } from './components/BrandLogo';
 import { AppNavTab } from './types/contactWays';
 import { getLanguageMeta } from './i18n/languages';
+import { APP_VERSION, formatAppLastUpdated } from './utils/appVersion';
 import { HomeView } from './views/HomeView';
 import { NewReflectionView } from './views/NewReflectionView';
 import { RecordsView } from './views/RecordsView';
@@ -69,6 +70,8 @@ const AppShell: React.FC = () => {
   } = useContactWays();
 
   const langMeta = getLanguageMeta(language);
+  const lastUpdatedCompact = formatAppLastUpdated(langMeta.localeTag, 'compact');
+  const lastUpdatedLong = formatAppLastUpdated(langMeta.localeTag, 'long');
 
   const navItems: Array<{
     id: AppNavTab;
@@ -123,6 +126,14 @@ const AppShell: React.FC = () => {
                 <div className="text-[11px] font-medium text-[#57534E]">
                   {tr(siteConfig.brandTaglineHe, siteConfig.brandTaglineEn || siteConfig.brandTaglineHe)}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen(true)}
+                  title={`${tr('גרסה', 'Version')} ${APP_VERSION} · ${tr('עדכון אחרון', 'Last updated')}: ${lastUpdatedLong}`}
+                  className="font-mono-tabular mt-0.5 block text-start text-[10px] font-medium text-[#78716C] hover:text-[#0F766E] transition-colors"
+                >
+                  v{APP_VERSION} · {tr('עדכון', 'Updated')} {lastUpdatedCompact}
+                </button>
               </div>
             </div>
 
@@ -257,12 +268,19 @@ const AppShell: React.FC = () => {
                     )}
                   </span>
                 </div>
-                <div className="truncate text-[10px] font-medium text-[#57534E] sm:hidden">
-                  {siteConfig.brandName} ·{' '}
-                  {tr(
-                    siteConfig.brandTaglineHe,
-                    siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
-                  )}
+                <div className="flex items-center gap-1.5 truncate text-[10px] font-medium text-[#57534E]">
+                  <span className="truncate sm:hidden">{siteConfig.brandName}</span>
+                  <span className="text-[#D6D3D1] sm:hidden" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAboutOpen(true)}
+                    title={`${tr('גרסה', 'Version')} ${APP_VERSION} · ${tr('עדכון אחרון', 'Last updated')}: ${lastUpdatedLong}`}
+                    className="font-mono-tabular shrink-0 text-[10px] font-medium text-[#78716C] hover:text-[#0F766E] transition-colors"
+                  >
+                    v{APP_VERSION} · {tr('עדכון', 'Updated')} {lastUpdatedCompact}
+                  </button>
                 </div>
               </div>
             </div>
