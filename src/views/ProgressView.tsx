@@ -3,16 +3,19 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronUp,
+  Download,
+  FileText,
   HeartHandshake,
   Home,
-  Info,
   Play,
   Plus,
+  Printer,
   Save,
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { useContactWays } from '../context/ContactWaysContext';
+import { useActiveMatrixSet, useContactWays } from '../context/ContactWaysContext';
 import { pickCuratedString } from '../i18n/languages';
 import {
   CURIOSITY_CARDS,
@@ -21,15 +24,18 @@ import {
   SUPPORT_NEED_OPTIONS,
 } from '../data/seedData';
 import { GUIDED_SCORES, getToneMatchedPracticeSuggestion } from '../data/matrixData';
+import { ATTACHED_PRINTABLE_PDF_DECKS } from '../data/printableQuotesData';
 import { GuidedScoreId, SomaticGuideTopicId } from '../types/contactWays';
 import { SomaticRadarChart } from '../components/SomaticRadarChart';
 import { WeeklyActivityChart } from '../components/WeeklyActivityChart';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
+import { PrintableMaterialsModal } from '../components/PrintableMaterialsModal';
 
 type ProgressSectionId =
   | 'tone'
   | 'scores'
+  | 'printables'
   | 'curiosity'
   | 'intention'
   | 'map'
@@ -38,6 +44,14 @@ type ProgressSectionId =
 const SECTION_ORDER: ProgressSectionId[] = [
   'tone',
   'scores',
+  'printables',
+  'curiosity',
+  'intention',
+  'map',
+  'moments',
+];
+
+const EXTENDED_SECTION_IDS: ProgressSectionId[] = [
   'curiosity',
   'intention',
   'map',
@@ -68,8 +82,13 @@ export const ProgressView: React.FC = () => {
     tr,
   } = useContactWays();
 
+  const { activeSet, pickText } = useActiveMatrixSet();
+
   // Collapsed by default to prevent cognitive overload
   const [openSection, setOpenSection] = useState<ProgressSectionId | null>(null);
+  const [showExtendedCards, setShowExtendedCards] = useState(false);
+  const [isPrintStudioOpen, setIsPrintStudioOpen] = useState(false);
+  const [printStudioInitialTab, setPrintStudioInitialTab] = useState<'builder' | 'attached'>('builder');
   const [scoresVisible, setScoresVisible] = useState(3);
   const [expandedScoreId, setExpandedScoreId] = useState<GuidedScoreId | null>(null);
   const [curiosityVisible, setCuriosityVisible] = useState(3);
@@ -82,6 +101,11 @@ export const ProgressView: React.FC = () => {
   const [newMomentText, setNewMomentText] = useState('');
   const [savingSection, setSavingSection] = useState<'note' | 'intention' | null>(null);
   const [savedFeedback, setSavedFeedback] = useState<string | null>(null);
+
+  const openPrintStudio = (tab: 'builder' | 'attached' = 'builder') => {
+    setPrintStudioInitialTab(tab);
+    setIsPrintStudioOpen(true);
+  };
 
   useEffect(() => {
     setHereAndNowNoteDraft(personalJourney.hereAndNowNote);
@@ -116,7 +140,11 @@ export const ProgressView: React.FC = () => {
       return;
     }
     const idx = SECTION_ORDER.indexOf(openSection);
-    setOpenSection(SECTION_ORDER[(idx + 1) % SECTION_ORDER.length]);
+    const next = SECTION_ORDER[(idx + 1) % SECTION_ORDER.length];
+    if (EXTENDED_SECTION_IDS.includes(next)) {
+      setShowExtendedCards(true);
+    }
+    setOpenSection(next);
   };
 
   const handleSelectTone = async (toneId: (typeof HERE_AND_NOW_TONES)[number]['id']) => {
@@ -403,11 +431,132 @@ export const ProgressView: React.FC = () => {
         )}
       </MinimalDisclosureBox>
 
-      {/* 3. Curiosity Cards (3 initially + More (+3)) */}
+      {/* 3. Physical Class Printables (Attached PDFs + Custom Active-Set Card Builder) */}
       <MinimalDisclosureBox
-        title={tr('כרטיסיות סקרנות — מה מזמין אותי?', 'Curiosity Cards')}
-        isOpen={openSection === 'curiosity'}
-        onToggle={() => toggleSection('curiosity')}
+        title={tr('הדפסת תוצרים פיזיים לשיעור', 'Print Physical Class Materials')}
+        isOpen={openSection === 'printables'}
+        onToggle={() => toggleSection('printables')}
+        infoTitle={tr('הדפסת תוצרים פיזיים לשיעור', 'Print Physical Class Materials')}
+        infoText={tr(
+          'כאן ניתן להוריד ולהדפיס את חבילות הקלפים המצורפות (קלפי רפלקציה וציטוטים ב-PDF), או ליצור סט כרטיסיות מותאם לשיעור מתוך הצירים והפרמטרים של הסט הפעיל — בצבעוניות פשוטה שמתאימה גם להדפסה בשחור-לבן.',
+          'Download and print the attached PDF card decks (Reflection & Quotation cards), or build a custom class deck from your active set axes, parameters, and quotes — styled in simple colors that also print crisply in B&W.',
+        )}
+        onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
+        accentColor="#0F766E"
+        accentBgColor="#F0FDFA"
+        accentBorderColor="#14B8A6"
+        dimmed={anySectionOpen && openSection !== 'printables'}
+        footerActions={renderSectionFooter()}
+      >
+        <div className="space-y-4">
+          {/* Primary Launch Card for Active-Set Card Builder */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="font-display text-sm font-bold text-[#042F2E]">
+                {tr('מחולל כרטיסיות לשיעור (מתוך הסט הפעיל)', 'Class Card Deck Builder (Active Set)')}
+              </div>
+              <p className="text-xs leading-relaxed text-[#1C1917]">
+                {tr(
+                  'סט פעיל: {setName} · בחירת צירים, פרמטרים וציטוטים, פריסת 2 או 4 קלפים בעמוד A4, צבעוני פשוט המותאם גם לשחור-לבן.',
+                  'Active set: {setName} · Choose axes, parameters, and quotes, 2 or 4 cards per A4 sheet, simple print-safe color & B&W modes.',
+                  { setName: pickText(activeSet.name) },
+                )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openPrintStudio('builder')}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>{tr('פתח מחולל כרטיסיות להדפסה', 'Open Print Card Builder')}</span>
+            </button>
+          </div>
+
+          {/* Attached Ready-to-Print PDF Decks */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#0C0A09]">
+                {tr('כרטיסיות מצורפות מוכנות להדפסה (PDF)', 'Attached Ready-to-Print Decks (PDF)')}
+              </span>
+              <button
+                type="button"
+                onClick={() => openPrintStudio('attached')}
+                className="text-[11px] font-semibold text-[#0369A1] hover:underline whitespace-nowrap"
+              >
+                {tr('תצוגה מקדימה ל־PDF', 'Preview PDFs')}
+              </button>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {ATTACHED_PRINTABLE_PDF_DECKS.map((deck) => (
+                <div
+                  key={deck.id}
+                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] p-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#57534E]">
+                      <FileText className="h-3.5 w-3.5 shrink-0" style={{ color: deck.accentColor }} />
+                      <span className="tabular-nums">
+                        {tr('{cards} כרטיסיות', '{cards} cards', { cards: deck.cardsCount })} ·{' '}
+                        {tr('{pages} עמודי A4', '{pages} A4 pages', { pages: deck.pagesCount })}
+                      </span>
+                    </div>
+                    <div className="font-display text-xs font-bold text-[#0C0A09]">
+                      {tr(deck.titleHe, deck.titleEn)}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <a
+                      href={deck.href}
+                      download={deck.downloadName}
+                      style={{ backgroundColor: deck.accentColor }}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 whitespace-nowrap"
+                    >
+                      <Download className="h-3 w-3" />
+                      <span>{tr('הורד PDF', 'Download PDF')}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => openPrintStudio('attached')}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#1C1917] hover:bg-[#F0FDFA] whitespace-nowrap"
+                    >
+                      <span>{tr('צפייה', 'View')}</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </MinimalDisclosureBox>
+
+      {/* Compact Expansion Toggle in the Right Corner (reveals secondary Here & Now cards on demand) */}
+      {!showExtendedCards && (
+        <div
+          className={`flex items-center justify-start pt-0.5 ${
+            anySectionOpen ? 'ci-bg-dim-blur' : ''
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setShowExtendedCards(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:border-[#14B8A6] hover:bg-[#F0FDFA] transition-colors whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{tr('הרחבה', 'Expand')}</span>
+          </button>
+        </div>
+      )}
+
+      {showExtendedCards && (
+        <>
+          {/* 4. Curiosity Cards (3 initially + More (+3)) */}
+          <MinimalDisclosureBox
+            title={tr('כרטיסיות סקרנות — מה מזמין אותי?', 'Curiosity Cards')}
+            isOpen={openSection === 'curiosity'}
+            onToggle={() => toggleSection('curiosity')}
         infoTitle={tr('כרטיסיות סקרנות — מה מזמין אותי?', 'Curiosity Cards')}
         infoText={tr(
           'כרטיסיות סקרנות מזמינות אותך לבחור שאלות מחקר גופניות שמעניינות אותך בתקופה זו ולאמץ אותן ככוונה רכה למפגש הקרוב.',
@@ -732,6 +881,28 @@ export const ProgressView: React.FC = () => {
         )}
       </MinimalDisclosureBox>
 
+          <div
+            className={`flex items-center justify-start pt-0.5 ${
+              anySectionOpen ? 'ci-bg-dim-blur' : ''
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setShowExtendedCards(false);
+                if (openSection && EXTENDED_SECTION_IDS.includes(openSection)) {
+                  setOpenSection(null);
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2.5 py-1 text-xs font-medium text-[#78716C] hover:bg-white hover:text-[#0F766E] transition-colors whitespace-nowrap"
+            >
+              <ChevronUp className="h-3.5 w-3.5" />
+              <span>{tr('צמצם', 'Show less')}</span>
+            </button>
+          </div>
+        </>
+      )}
+
       {/* Always-Visible Step Navigation Bar */}
       <div
         className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
@@ -756,6 +927,13 @@ export const ProgressView: React.FC = () => {
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
         </button>
       </div>
+
+      {/* Physical Class Printables Studio Modal */}
+      <PrintableMaterialsModal
+        isOpen={isPrintStudioOpen}
+        onClose={() => setIsPrintStudioOpen(false)}
+        initialTab={printStudioInitialTab}
+      />
     </div>
   );
 };

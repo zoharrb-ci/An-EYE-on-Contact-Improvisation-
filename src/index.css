@@ -186,3 +186,57 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dedicated A4 Physical Class Cards Print Mode */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.ci-printing-deck #root,
+  body.ci-printing-deck .ci-no-print {
+    display: none !important;
+  }
+
+  body.ci-printing-deck .ci-print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  body.ci-printing-deck .ci-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 274mm;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  body.ci-printing-deck .ci-print-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  body.ci-printing-deck .ci-print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
