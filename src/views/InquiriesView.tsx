@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   FlipHorizontal2,
-  Home,
-  Info,
   Lightbulb,
   Link2,
   ListChecks,
   MessageSquare,
   Plus,
   Send,
+  Sparkles,
 } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import {
@@ -25,6 +26,31 @@ import {
 } from '../types/contactWays';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
+import { getNextSuggestionForNode } from '../utils/graphResolver';
+import { EcosystemNodeRef } from '../types/graphLayer';
+
+function resolveInquiryGraphNode(
+  title: string,
+  principle: string,
+  fallbackIndex: number,
+): EcosystemNodeRef {
+  const text = `${title} ${principle}`.toLowerCase();
+  if (/משקל|weight|counterbalance|שיווי משקל|העברת/.test(text)) {
+    return 'param:mechanics_weight_sharing';
+  }
+  if (/החזק|מאמץ|small dance|הריקוד הקטן|holding|effort|unwind|נשימ|עור/.test(text)) {
+    return 'param:somatic_unwinding_effort';
+  }
+  if (/כביד|קרקע|רצפ|gravity|ground|floor/.test(text)) {
+    return 'param:mechanics_grounding';
+  }
+  const stage1Nodes: EcosystemNodeRef[] = [
+    'param:mechanics_grounding',
+    'param:mechanics_weight_sharing',
+    'param:somatic_unwinding_effort',
+  ];
+  return stage1Nodes[fallbackIndex % stage1Nodes.length];
+}
 
 const DRAFT_STORAGE_KEY = 'eye_on_ci_inquiry_draft_v1';
 
@@ -34,14 +60,14 @@ const CONNECTED_RESEARCH_APPS = [
     titleHe: 'מאגר ידע',
     titleEn: 'Knowledge Base',
     url: SOMATIC_MATRIX_FULLSCREEN_URL,
-    accentBg: 'bg-[#F0F9FF] hover:bg-[#E0F2FE] border-[#0EA5E9] text-[#0369A1]',
+    accentBg: 'bg-[#3B6978]/[0.06] hover:bg-[#3B6978]/12 border-[#3B6978]/20 text-[#264653]',
   },
   {
     id: 'ci-research-app-2',
     titleHe: 'מטריצה סומטית',
     titleEn: 'Somatic Matrix',
     url: MASTER_MATRIX_FULLSCREEN_URL,
-    accentBg: 'bg-[#F0FDFA] hover:bg-[#CCFBF1]/70 border-[#14B8A6] text-[#0F766E]',
+    accentBg: 'bg-[#FBF5EA] hover:bg-[#F5E7CE] border-[#D8A458]/35 text-[#6D4C1D]',
   },
 ];
 
@@ -55,14 +81,11 @@ export const InquiriesView: React.FC = () => {
     sendInquiryMessage,
     sendingInquiryId,
     openGuideTopic,
-    setActiveTab,
     language,
     tr,
   } = useContactWays();
 
-  // Collapsed by default to avoid overwhelm
-  const [openInquiryId, setOpenInquiryId] = useState<string | null>(null);
-  const [visibleInquiriesCount, setVisibleInquiriesCount] = useState(3);
+  const [isDeepToolsOpen, setIsDeepToolsOpen] = useState(false);
   const [visibleItemsCount, setVisibleItemsCount] = useState(3);
   const [openAccordionIdx, setOpenAccordionIdx] = useState<number | null>(null);
   const [flippedCard, setFlippedCard] = useState(false);
@@ -99,328 +122,359 @@ export const InquiriesView: React.FC = () => {
     { id: 'flashcards', labelHe: 'כרטיסייה', labelEn: 'Card', Icon: FlipHorizontal2 },
   ];
 
-  const handleToggleInquiry = (inqId: string) => {
-    const found = inquiries.find((i) => i.id === inqId);
-    if (found) setSelectedInquiry(found);
-    setOpenInquiryId((prev) => (prev === inqId ? null : inqId));
+  const activeIndex = Math.max(
+    0,
+    inquiries.findIndex((i) => i.id === selectedInquiry?.id),
+  );
+  const currentInquiry = inquiries[activeIndex] || inquiries[0] || null;
+
+  const handleNextInquiry = () => {
+    if (inquiries.length === 0) return;
+    const nextIdx = (activeIndex + 1) % inquiries.length;
+    const nextInq = inquiries[nextIdx];
+    setSelectedInquiry(nextInq);
     setVisibleItemsCount(3);
     setOpenAccordionIdx(null);
     setFlippedCard(false);
   };
 
-  const handleNextInquiry = () => {
-    if (inquiries.length === 0) return;
-    const currentIdx = openInquiryId
-      ? inquiries.findIndex((i) => i.id === openInquiryId)
-      : -1;
-    const nextIdx = (currentIdx + 1) % inquiries.length;
-    if (nextIdx + 1 > visibleInquiriesCount) {
-      setVisibleInquiriesCount(nextIdx + 1);
+  const handleOpenDeepMode = (modeId: ConversationViewMode) => {
+    if (currentInquiry && selectedInquiry?.id !== currentInquiry.id) {
+      setSelectedInquiry(currentInquiry);
     }
-    const nextInq = inquiries[nextIdx];
-    setSelectedInquiry(nextInq);
-    setOpenInquiryId(nextInq.id);
+    setConversationViewMode(modeId);
     setVisibleItemsCount(3);
-    setOpenAccordionIdx(null);
-    setFlippedCard(false);
+    setIsDeepToolsOpen(true);
   };
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedInquiry || !draft.trim() || sendingInquiryId) return;
+    if (!currentInquiry || !draft.trim() || sendingInquiryId) return;
     const text = draft;
     handleDraftChange('');
-    await sendInquiryMessage(selectedInquiry.id, text);
+    await sendInquiryMessage(currentInquiry.id, text);
   };
 
-  const anyInquiryOpen = openInquiryId !== null;
+  const inqTrans = currentInquiry?.translations as
+    | Partial<Record<typeof language, Record<string, unknown>>>
+    | undefined;
+  const title = currentInquiry
+    ? pickCuratedString(language, currentInquiry.title, currentInquiry.titleEn, inqTrans, 'title')
+    : '';
+  const studyQuestion = currentInquiry
+    ? pickCuratedString(
+        language,
+        currentInquiry.relatedStudyQuestion,
+        currentInquiry.relatedStudyQuestionEn,
+        inqTrans,
+        'relatedStudyQuestion',
+      )
+    : '';
+  const principle = currentInquiry
+    ? pickCuratedString(
+        language,
+        currentInquiry.somaticPrinciple,
+        currentInquiry.somaticPrincipleEn,
+        inqTrans,
+        'somaticPrinciple',
+      )
+    : '';
+  const insights = currentInquiry
+    ? pickCuratedList(
+        language,
+        currentInquiry.summaryInsights,
+        currentInquiry.summaryInsightsEn,
+        inqTrans,
+        'summaryInsights',
+      )
+    : [];
+
+  const nextGraphSuggestion = currentInquiry
+    ? getNextSuggestionForNode(resolveInquiryGraphNode(title, principle, activeIndex))
+    : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3 pb-24">
-      {/* Compact Header */}
-      <section
-        className={`flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
-          anyInquiryOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
-        }`}
-      >
+    <div className="mx-auto max-w-2xl space-y-6 pb-24">
+      {/* Breathable Header */}
+      <section className="flex items-center justify-between gap-3 border-b border-[#3B6978]/10 bg-transparent px-1 py-3 sm:px-2">
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
-            {tr('חקר ודיאלוגים סומטיים', 'Somatic Inquiries')}
+          <h1 className="font-display truncate text-xl font-bold text-[#264653] sm:text-2xl">
+            {tr('חקר והצעות למיקוד', 'Inquiries & Focus')}
           </h1>
           <InfoBubbleButton
             size="md"
             align="start"
-            title={tr('חקר ודיאלוגים סומטיים', 'Somatic Inquiries')}
+            title={tr('חקר והצעות למיקוד', 'Inquiries & Focus')}
             description={tr(
-              'מרחב לחקירה מעמיקה של שאלות קונטקט אימפרוביזציה ב-4 אופני לימוד: שיחה חיה, שאלות ותשובות, תובנות ליבה וכרטיסיות מתהפכות. לחץ על סמל ה-i ליד כל נושא חקר כדי לפתוח בועת הסבר על העיקרון הסומטי שלו.',
-              'Explore Contact Improvisation questions through 4 study modes: Live Chat, Q&A, Core Insights, and Flashcards. Click the i icon next to any inquiry for its somatic principle.',
+              'קלף מיקוד אחד נגיש לרגע הזה, עם מעבר קל להצעה הבאה ואפשרות להעמיק בשיחה חיה, שאלות, תובנות וכרטיסייה מתהפכת.',
+              'One calm focus card at a time, with quick cycling to the next prompt and optional deep modes below (Live Chat, Q&A, Insights, and Flashcard).',
             )}
             onOpenFullGuide={() => openGuideTopic('GUIDE_INQUIRIES_MODES')}
           />
         </div>
+        {inquiries.length > 0 && (
+          <span className="font-mono-tabular shrink-0 rounded-full border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-1 text-xs font-semibold text-[#5C6B70]">
+            {activeIndex + 1} / {inquiries.length}
+          </span>
+        )}
       </section>
 
-      {/* 3 Primary Inquiries Initially + "More (+3)" */}
-      {inquiries.slice(0, visibleInquiriesCount).map((inq) => {
-        const isOpen = openInquiryId === inq.id;
-        const inqTrans = inq.translations as
-          | Partial<Record<typeof language, Record<string, unknown>>>
-          | undefined;
-        const title = pickCuratedString(language, inq.title, inq.titleEn, inqTrans, 'title');
-        const studyQuestion = pickCuratedString(
-          language,
-          inq.relatedStudyQuestion,
-          inq.relatedStudyQuestionEn,
-          inqTrans,
-          'relatedStudyQuestion',
-        );
-        const principle = pickCuratedString(
-          language,
-          inq.somaticPrinciple,
-          inq.somaticPrincipleEn,
-          inqTrans,
-          'somaticPrinciple',
-        );
-        const insights = pickCuratedList(
-          language,
-          inq.summaryInsights,
-          inq.summaryInsightsEn,
-          inqTrans,
-          'summaryInsights',
-        );
+      {/* Single Open Focus Prompt Card */}
+      {currentInquiry && (
+        <article className="ci-watercolor-card rounded-[2rem] p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8A458]/35 bg-[#FBF5EA]/90 px-3 py-1 text-xs font-semibold text-[#8A6024]">
+              <Sparkles className="h-3.5 w-3.5 text-[#D8A458]" />
+              <span>{tr('הצעת מיקוד לרגע זה', 'Focus Prompt')}</span>
+            </span>
+            <InfoBubbleButton
+              size="sm"
+              align="end"
+              title={title}
+              description={`${principle} (${currentInquiry.authorReference})`}
+              prompt={studyQuestion}
+              onOpenFullGuide={() => openGuideTopic('GUIDE_INQUIRIES_MODES')}
+            />
+          </div>
 
-        return (
-          <MinimalDisclosureBox
-            key={inq.id}
-            title={title}
-            isOpen={isOpen}
-            onToggle={() => handleToggleInquiry(inq.id)}
-            infoTitle={title}
-            infoText={`${principle} (${inq.authorReference})`}
-            infoPrompt={studyQuestion}
-            onInfoClick={() => openGuideTopic('GUIDE_INQUIRIES_MODES')}
-            accentColor="#B45309"
-            accentBgColor="#FFFBEB"
-            accentBorderColor="#F59E0B"
-            dimmed={anyInquiryOpen && !isOpen}
-            footerActions={
-              <>
-                <button
-                  type="button"
-                  onClick={handleNextInquiry}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#F59E0B] bg-[#FFFBEB] px-3.5 py-2 text-xs font-semibold text-[#B45309] hover:opacity-85 whitespace-nowrap"
-                >
-                  <span>{tr('המשך לחקירה הבאה', 'Next Inquiry')}</span>
-                  <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('home')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-xs font-medium text-[#57534E] hover:bg-[#F7FAF9] whitespace-nowrap"
-                >
-                  <Home className="h-3.5 w-3.5" />
-                  <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
-                </button>
-              </>
-            }
-          >
-            {/* Mode Switcher */}
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-1 w-fit">
+          <div className="space-y-3">
+            <h2 className="font-display text-xl font-bold leading-snug text-[#264653] sm:text-2xl">
+              {title}
+            </h2>
+            <p className="font-quote not-italic text-base leading-relaxed text-[#222B2E] sm:text-lg">
+              “{studyQuestion}”
+            </p>
+            <p className="border-t border-[#3B6978]/10 pt-3 text-xs leading-relaxed text-[#5C6B70] sm:text-sm">
+              {principle}
+              {currentInquiry.authorReference ? ` · ${currentInquiry.authorReference}` : ''}
+            </p>
+          </div>
+
+          {/* Primary Action: Advance to Next Prompt */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={handleNextInquiry}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#3B6978] px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-[#3B6978]/20 transition-all hover:bg-[#2C525E] active:scale-[0.99]"
+            >
+              <span>{tr('עבור להצעה הבאה', 'Next Focus Prompt')}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+            </button>
+          </div>
+        </article>
+      )}
+
+      {/* Subtle Single Next-Step Suggestion (Stage 1 Graph Layer) */}
+      {nextGraphSuggestion && (
+        <aside
+          aria-label={tr('הצעד הבא האפשרי', 'Possible next step')}
+          className="rounded-2xl border border-[#3B6978]/12 bg-white/75 px-4 py-3.5"
+        >
+          <div className="text-[11px] font-semibold text-[#9E6F2B]">
+            {tr('הצעד הבא האפשרי', 'Possible next step')}
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-[#264653]">
+            {tr(nextGraphSuggestion.labelHe, nextGraphSuggestion.labelEn)}
+          </p>
+        </aside>
+      )}
+
+      {/* Secondary Deep Modes Below the Focus Card */}
+      {currentInquiry && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3B6978]/10 pb-2">
+            <div className="flex flex-wrap items-center gap-4">
               {modes.map(({ id, labelHe, labelEn, Icon }) => {
-                const active = conversationViewMode === id;
+                const active = isDeepToolsOpen && conversationViewMode === id;
                 return (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => {
-                      setConversationViewMode(id);
-                      setVisibleItemsCount(3);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    onClick={() => handleOpenDeepMode(id)}
+                    className={`-mb-[9px] inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#4F46E5] text-white'
-                        : 'text-[#475569] hover:bg-white hover:text-[#1E293B]'
+                        ? 'border-[#D8A458] text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#3B6978]' : 'text-[#5C6B70]'}`} />
                     <span>{tr(labelHe, labelEn)}</span>
                   </button>
                 );
               })}
             </div>
 
-            {conversationViewMode === 'chat' && (
-              <div className="space-y-3">
-                <div className="max-h-72 space-y-2.5 overflow-y-auto pe-1">
-                  {inq.messages.slice(-visibleItemsCount).map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`flex flex-col ${msg.isGuide ? 'items-start' : 'items-end'}`}
-                    >
+            <button
+              type="button"
+              onClick={() => setIsDeepToolsOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#3B6978] hover:text-[#264653]"
+            >
+              <span>{isDeepToolsOpen ? tr('כווץ עומק', 'Hide') : tr('העמק בנושא', 'Explore deeper')}</span>
+              {isDeepToolsOpen ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          {isDeepToolsOpen && (
+            <div className="rounded-3xl border border-[#3B6978]/15 bg-white/85 p-4 sm:p-5 space-y-4">
+              {conversationViewMode === 'chat' && (
+                <div className="space-y-3">
+                  <div className="max-h-72 space-y-2.5 overflow-y-auto pe-1">
+                    {currentInquiry.messages.slice(-visibleItemsCount).map((msg) => (
                       <div
-                        className={`max-w-[88%] rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm ${
-                          msg.isGuide
-                            ? 'border-[#DCE8F5] bg-[#FBFDFF] text-[#1E293B]'
-                            : 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                        }`}
+                        key={msg.id}
+                        className={`flex flex-col ${msg.isGuide ? 'items-start' : 'items-end'}`}
                       >
-                        <p className="leading-relaxed">{msg.text}</p>
+                        <div
+                          className={`max-w-[88%] rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm ${
+                            msg.isGuide
+                              ? 'border-[#3B6978]/12 bg-[#FCFBF8] text-[#222B2E]'
+                              : 'border-[#3B6978] bg-[#3B6978] text-white'
+                          }`}
+                        >
+                          <p className="leading-relaxed">{msg.text}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-                {visibleItemsCount < inq.messages.length && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleItemsCount((c) => Math.min(inq.messages.length, c + 3))
-                    }
-                    className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#6D28D9]/45 py-1.5 text-xs font-semibold text-[#6D28D9]"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>{tr('עוד הודעות (+3)', 'More (+3)')}</span>
-                  </button>
-                )}
-                <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-[#DCE8F5] pt-3">
-                  <input
-                    type="text"
-                    value={draft}
-                    onChange={(e) => handleDraftChange(e.target.value)}
-                    disabled={Boolean(sendingInquiryId)}
-                    placeholder={tr('שתף מחשבה או שאל...', 'Share or ask...')}
-                    className="flex-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!draft.trim() || Boolean(sendingInquiryId)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3730A3] disabled:opacity-50 whitespace-nowrap"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    <span>{tr('שלח', 'Send')}</span>
-                  </button>
-                </form>
-              </div>
-            )}
-
-            {conversationViewMode === 'accordion' && (
-              <div className="space-y-2">
-                {inq.messages.slice(0, visibleItemsCount).map((msg, idx) => (
-                  <MinimalDisclosureBox
-                    key={msg.id}
-                    title={msg.senderName}
-                    isOpen={openAccordionIdx === idx}
-                    onToggle={() => setOpenAccordionIdx(openAccordionIdx === idx ? null : idx)}
-                    infoTitle={msg.senderName}
-                    infoText={msg.text}
-                    dimmed={openAccordionIdx !== null && openAccordionIdx !== idx}
-                    className="rounded-xl"
-                  >
-                    <p className="text-xs sm:text-sm leading-relaxed text-[#57534E]">{msg.text}</p>
-                  </MinimalDisclosureBox>
-                ))}
-                {visibleItemsCount < inq.messages.length && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleItemsCount((c) => Math.min(inq.messages.length, c + 3))
-                    }
-                    className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#6D28D9]/45 py-2 text-xs font-semibold text-[#6D28D9]"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>{tr('עוד (+3)', 'More (+3)')}</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            {conversationViewMode === 'insights' && (
-              <div className="space-y-3">
-                <p className="rounded-xl border border-[#DCE8F5] bg-[#F0F7FF]/65 p-3.5 text-sm font-semibold text-[#1E293B]">
-                  {principle}
-                </p>
-                <ul className="space-y-2">
-                  {insights.slice(0, visibleItemsCount).map((ins, i) => (
-                    <li
-                      key={i}
-                      className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs sm:text-sm text-[#1E293B]"
+                    ))}
+                  </div>
+                  {visibleItemsCount < currentInquiry.messages.length && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleItemsCount((c) => Math.min(currentInquiry.messages.length, c + 3))
+                      }
+                      className="flex w-full items-center justify-center gap-1 rounded-full border border-dashed border-[#3B6978]/30 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.05] transition-colors"
                     >
-                      {ins}
-                    </li>
-                  ))}
-                </ul>
-                {visibleItemsCount < insights.length && (
-                  <button
-                    type="button"
-                    onClick={() => setVisibleItemsCount((c) => Math.min(insights.length, c + 3))}
-                    className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#6D28D9]/45 py-2 text-xs font-semibold text-[#6D28D9]"
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{tr('עוד הודעות (+3)', 'More (+3)')}</span>
+                    </button>
+                  )}
+                  <form
+                    onSubmit={handleSend}
+                    className="flex items-center gap-2 border-t border-[#3B6978]/10 pt-3"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>{tr('עוד (+3)', 'More (+3)')}</span>
-                  </button>
-                )}
-              </div>
-            )}
+                    <input
+                      type="text"
+                      value={draft}
+                      onChange={(e) => handleDraftChange(e.target.value)}
+                      disabled={Boolean(sendingInquiryId)}
+                      placeholder={tr('שתף מחשבה או שאל...', 'Share or ask...')}
+                      className="flex-1 rounded-2xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#222B2E] focus:border-[#3B6978] focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!draft.trim() || Boolean(sendingInquiryId)}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] disabled:opacity-50 whitespace-nowrap transition-colors"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>{tr('שלח', 'Send')}</span>
+                    </button>
+                  </form>
+                </div>
+              )}
 
-            {conversationViewMode === 'flashcards' && (
-              <button
-                type="button"
-                onClick={() => setFlippedCard((f) => !f)}
-                className={`flex min-h-[180px] w-full flex-col items-center justify-center rounded-2xl border p-6 text-center transition-all ${
-                  flippedCard
-                    ? 'border-[#4EB8A6] bg-[#F0F7FF]'
-                    : 'border-[#DCE8F5] bg-[#FBFDFF] hover:border-[#4F46E5]/50'
-                }`}
-              >
-                <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#1E293B]">
-                  {flippedCard ? principle : studyQuestion}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs text-[#475569]">
-                  <FlipHorizontal2 className="h-3.5 w-3.5" />
-                  {tr('לחץ להפיכה', 'Flip')}
-                </span>
-              </button>
-            )}
-          </MinimalDisclosureBox>
-        );
-      })}
+              {conversationViewMode === 'accordion' && (
+                <div>
+                  {currentInquiry.messages.slice(0, visibleItemsCount).map((msg, idx) => (
+                    <MinimalDisclosureBox
+                      key={msg.id}
+                      title={msg.senderName}
+                      isOpen={openAccordionIdx === idx}
+                      onToggle={() => setOpenAccordionIdx(openAccordionIdx === idx ? null : idx)}
+                      infoTitle={msg.senderName}
+                      infoText={msg.text}
+                      accentColor="#3B6978"
+                      dimmed={openAccordionIdx !== null && openAccordionIdx !== idx}
+                    >
+                      <p className="text-xs sm:text-sm leading-relaxed text-[#5C6B70]">{msg.text}</p>
+                    </MinimalDisclosureBox>
+                  ))}
+                  {visibleItemsCount < currentInquiry.messages.length && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleItemsCount((c) => Math.min(currentInquiry.messages.length, c + 3))
+                      }
+                      className="mt-3 flex w-full items-center justify-center gap-1 rounded-full border border-dashed border-[#3B6978]/30 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.05] transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{tr('עוד (+3)', 'More (+3)')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
-      {visibleInquiriesCount < inquiries.length && (
-        <button
-          type="button"
-          onClick={() =>
-            setVisibleInquiriesCount((c) => Math.min(inquiries.length, c + 3))
-          }
-          className={`flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D97706]/50 bg-white py-3 text-xs font-semibold text-[#B45309] hover:bg-[#FFFBEB] ${
-            anyInquiryOpen ? 'ci-bg-dim-blur' : ''
-          }`}
-        >
-          <Plus className="h-4 w-4" />
-          <span>{tr('עוד נושאי חקר (+3)', 'More Inquiries (+3)')}</span>
-        </button>
+              {conversationViewMode === 'insights' && (
+                <div className="space-y-3">
+                  <p className="font-quote not-italic rounded-2xl border border-[#3B6978]/15 bg-[#3B6978]/[0.06] p-4 text-sm font-medium text-[#264653]">
+                    {principle}
+                  </p>
+                  <ul className="divide-y divide-[#3B6978]/10">
+                    {insights.slice(0, visibleItemsCount).map((ins, i) => (
+                      <li
+                        key={i}
+                        className="py-3 text-xs sm:text-sm leading-relaxed text-[#222B2E] first:pt-1 last:pb-1"
+                      >
+                        {ins}
+                      </li>
+                    ))}
+                  </ul>
+                  {visibleItemsCount < insights.length && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleItemsCount((c) => Math.min(insights.length, c + 3))}
+                      className="flex w-full items-center justify-center gap-1 rounded-full border border-dashed border-[#3B6978]/30 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.05] transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{tr('עוד (+3)', 'More (+3)')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {conversationViewMode === 'flashcards' && (
+                <button
+                  type="button"
+                  onClick={() => setFlippedCard((f) => !f)}
+                  className={`flex min-h-[180px] w-full flex-col items-center justify-center rounded-3xl border p-6 text-center transition-all ${
+                    flippedCard
+                      ? 'border-[#D8A458]/40 bg-[#FBF5EA]'
+                      : 'border-[#3B6978]/15 bg-[#FCFBF8] hover:border-[#3B6978]/35'
+                  }`}
+                >
+                  <p className="font-quote not-italic text-base sm:text-lg font-medium leading-relaxed text-[#264653]">
+                    {flippedCard ? principle : studyQuestion}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs text-[#5C6B70]">
+                    <FlipHorizontal2 className="h-3.5 w-3.5" />
+                    {tr('לחץ להפיכה', 'Flip')}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+        </section>
       )}
 
-      {/* Connected External Research & Archive Applications */}
-      <section
-        className={`rounded-2xl border border-[#E7E5E4] bg-white p-4 sm:px-5 ${
-          anyInquiryOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Link2 className="h-4 w-4 text-[#0D9488] shrink-0" />
-            <h2 className="font-display text-sm font-bold text-[#0C0A09]">
-              {tr('חיבור לאפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
-            </h2>
-            <InfoBubbleButton
-              size="sm"
-              align="start"
-              title={tr('אפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
-              description={tr(
-                '• מאגר ידע: ספריית מחקר, מקורות השראה ותכנים להעמקת הידע התיאורטי והמעשי בקונטקט אימפרוביזציה.\n• מטריצה סומטית: כלי מיפוי וחקירה מובנה של 4 הצירים ו־120 מושגי התנועה (היכרות, מתקדם וחקר) לאורך מנעד Under ↔ Flow ↔ Over.',
-                '• Knowledge Base: A study library of articles, references, and resources for deepening theoretical and practical Contact Improvisation knowledge.\n• Somatic Matrix: A structured mapping and exploration tool for the 4 axes and 120 movement concepts (Intro, Advanced, and Research) across Under ↔ Flow ↔ Over.',
-              )}
-            />
-          </div>
+      {/* Connected External Research & Archive Applications (Secondary) */}
+      <section className="border-t border-[#3B6978]/10 pt-5">
+        <div className="mb-3 flex items-center gap-2 min-w-0">
+          <Link2 className="h-4 w-4 text-[#3B6978] shrink-0" />
+          <h2 className="font-display text-base font-bold text-[#264653]">
+            {tr('להעמקה נוספת: מאגר ידע ומטריצה סומטית', 'Explore Further: Knowledge Base & Somatic Matrix')}
+          </h2>
+          <InfoBubbleButton
+            size="sm"
+            align="start"
+            title={tr('אפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
+            description={tr(
+              '• מאגר ידע: ספריית מחקר, מקורות השראה ותכנים להעמקת הידע התיאורטי והמעשי בקונטקט אימפרוביזציה.\n• מטריצה סומטית: כלי מיפוי וחקירה מובנה של 4 הצירים ו־120 מושגי התנועה (היכרות, מתקדם וחקר) לאורך מנעד Under ↔ Flow ↔ Over.',
+              '• Knowledge Base: A study library of articles, references, and resources for deepening theoretical and practical Contact Improvisation knowledge.\n• Somatic Matrix: A structured mapping and exploration tool for the 4 axes and 120 movement concepts (Intro, Advanced, and Research) across Under ↔ Flow ↔ Over.',
+            )}
+          />
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -430,7 +484,7 @@ export const InquiriesView: React.FC = () => {
               href={appendLangQuery(app.url, language)}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${app.accentBg}`}
+              className={`flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors ${app.accentBg}`}
             >
               <span className="min-w-0 text-start text-xs font-bold truncate">
                 {tr(app.titleHe, app.titleEn)}
@@ -440,31 +494,6 @@ export const InquiriesView: React.FC = () => {
           ))}
         </div>
       </section>
-
-      {/* Always-Visible Step Navigation Bar */}
-      <div
-        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
-          anyInquiryOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={handleNextInquiry}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 whitespace-nowrap"
-        >
-          <span>{tr('המשך לנושא החקר הבא', 'Continue to Next Inquiry')}</span>
-          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
-        >
-          <Home className="h-3.5 w-3.5" />
-          <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
-        </button>
-      </div>
     </div>
   );
 };

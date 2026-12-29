@@ -94,17 +94,17 @@ export const RecommendationDetailModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => setSelectedRecommendation(null)}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#3B6978]/15 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Minimal Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[#3B6978]/12 bg-[#FCFBF8] px-5 py-4">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="font-display truncate text-base font-bold sm:text-lg" style={{ color: meta.accentColor }}>
               {shortTitle}
@@ -121,7 +121,7 @@ export const RecommendationDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedRecommendation(null)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#3B6978]/15 bg-white text-[#5C6B70] hover:bg-[#FCFBF8] hover:text-[#264653]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -129,7 +129,7 @@ export const RecommendationDetailModal: React.FC = () => {
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
-          <p className={`text-sm leading-relaxed text-[#1C1917] transition-all duration-300 ${anyInnerOpen ? 'ci-bg-dim-blur' : ''}`}>
+          <p className={`text-sm leading-relaxed text-[#222B2E] transition-all duration-300 ${anyInnerOpen ? 'ci-bg-dim-blur' : ''}`}>
             {fullExplanation}
           </p>
 
@@ -150,7 +150,7 @@ export const RecommendationDetailModal: React.FC = () => {
               accentBgColor={meta.bgColor}
               className="rounded-xl"
             >
-              <ol className="space-y-2 text-xs sm:text-sm text-[#1C1917]">
+              <ol className="space-y-2 text-xs sm:text-sm text-[#222B2E]">
                 {steps.slice(0, stepsVisible).map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="font-mono-tabular font-semibold" style={{ color: meta.accentColor }}>{idx + 1}.</span>
@@ -162,7 +162,7 @@ export const RecommendationDetailModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStepsVisible((c) => Math.min(steps.length, c + 3))}
-                  className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#0D9488]/50 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
+                  className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#3B6978]/50 py-1.5 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.06]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>{tr('עוד (+3)', 'More (+3)')}</span>
@@ -184,9 +184,9 @@ export const RecommendationDetailModal: React.FC = () => {
               accentBgColor={meta.bgColor}
               className="rounded-xl"
             >
-              <p className="text-xs sm:text-sm font-medium italic text-[#1C1917]">“{quote}”</p>
+              <p className="text-xs sm:text-sm font-medium not-italic text-[#222B2E]">“{quote}”</p>
               {quoteAuthor && (
-                <p className="text-xs text-[#57534E]">
+                <p className="text-xs text-[#5C6B70]">
                   — {quoteAuthor}
                 </p>
               )}
@@ -194,12 +194,12 @@ export const RecommendationDetailModal: React.FC = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#3B6978]/15 bg-[#FCFBF8] px-5 py-3.5">
           {(selectedRecommendation.hasInteractivePractice || selectedRecommendation.scoreId) && (
             <button
               type="button"
               onClick={launchScore}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap"
             >
               <Play className="h-3.5 w-3.5" />
               <span>{tr('הפעל תרגול', 'Launch Score')}</span>
@@ -209,7 +209,7 @@ export const RecommendationDetailModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedRecommendation(null)}
-            className="rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#042F2E] whitespace-nowrap"
+            className="rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#264653] whitespace-nowrap"
           >
             {tr('סיים', 'Done')}
           </button>

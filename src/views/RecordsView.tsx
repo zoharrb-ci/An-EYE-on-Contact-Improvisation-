@@ -82,20 +82,24 @@ export const RecordsView: React.FC = () => {
     Boolean(searchQuery.trim()) || pillarFilter !== 'ALL' || recordViewMode !== 'cards';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3 pb-24">
-      {/* Unified Header + Integrated Search, Filter & View Mode Menu */}
+    <div className="mx-auto max-w-3xl space-y-2 pb-24">
+      {/* Breathable Header + Integrated Search, Filter & View Mode Menu */}
       <section
-        className={`rounded-2xl border bg-white transition-all duration-300 ${
+        className={`transition-all duration-300 ${
           filtersOpen
-            ? 'border-[#0EA5E9] shadow-sm relative z-10'
+            ? 'rounded-3xl border border-[#3B6978]/15 bg-white/80 shadow-xs relative z-10'
             : anyDetailOpen
-              ? 'border-[#E7E5E4] ci-bg-dim-blur'
-              : 'border-[#E7E5E4]'
+              ? 'border-b border-[#3B6978]/10 bg-transparent ci-bg-dim-blur'
+              : 'border-b border-[#3B6978]/10 bg-transparent'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3.5 sm:px-5">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2.5 ${
+            filtersOpen ? 'px-4 py-4 sm:px-6' : 'px-1 py-3.5 sm:px-2'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
+            <h1 className="font-display truncate text-xl font-bold text-[#264653] sm:text-2xl">
               {tr('יומן התנועה', 'Movement Journal')}
             </h1>
             <InfoBubbleButton
@@ -116,18 +120,18 @@ export const RecordsView: React.FC = () => {
               onClick={() => setFiltersOpen((o) => !o)}
               aria-expanded={filtersOpen}
               title={tr('חיפוש, סינון ומצבי תצוגה', 'Search, Filter & View Mode')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 filtersOpen
-                  ? 'border-[#0369A1] bg-[#0369A1] text-white'
+                  ? 'border-[#3B6978] bg-[#3B6978] text-white'
                   : hasActiveSearchOrFilter
-                    ? 'border-[#0EA5E9] bg-[#F0F9FF] text-[#0369A1] hover:bg-[#E0F2FE]'
-                    : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#0369A1] hover:border-[#0EA5E9]/60 hover:bg-[#F0F9FF]'
+                    ? 'border-[#D8A458]/50 bg-[#FBF5EA] text-[#264653] hover:bg-[#F7EFE1]'
+                    : 'border-[#3B6978]/15 bg-[#3B6978]/[0.06] text-[#3B6978] hover:bg-[#3B6978]/12'
               }`}
             >
               <Search className="h-3.5 w-3.5" />
               <span>{tr('חיפוש', 'Search')}</span>
               {hasActiveSearchOrFilter && !filtersOpen && (
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D8A458]" />
               )}
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${
@@ -139,7 +143,7 @@ export const RecordsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('reflection')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#2C525E] whitespace-nowrap transition-colors"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               <span>{tr('תיעוד חדש', 'New Log')}</span>
@@ -149,28 +153,29 @@ export const RecordsView: React.FC = () => {
 
         {/* Integrated Expandable Search, Filter & View Mode Panel */}
         {filtersOpen && (
-          <div className="space-y-3 border-t border-[#E7E5E4] bg-[#FBFDFF] px-4 py-3.5 sm:px-5 rounded-b-2xl">
+          <div className="space-y-4 border-t border-[#3B6978]/10 bg-transparent px-4 py-4 sm:px-6">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+              <Search className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#5C6B70]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tr('חפש כותרת, פרטנר או ג׳אם...', 'Search title, partner, or jam...')}
-                className="w-full rounded-xl border border-[#DCE8F5] bg-white py-2 ps-9 pe-8 text-sm text-[#1E293B] focus:border-[#0369A1] focus:outline-none"
+                className="w-full rounded-2xl border border-[#3B6978]/15 bg-[#FCFBF8] py-2.5 ps-10 pe-9 text-sm text-[#222B2E] focus:border-[#3B6978] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 end-2.5 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]"
+                  className="absolute top-1/2 end-3 -translate-y-1/2 text-[#5C6B70] hover:text-[#264653]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-white p-1 w-fit">
+            {/* Clean Text-Only View Mode Tabs with Ochre Active Underline */}
+            <div className="flex flex-wrap items-center gap-4 border-b border-[#3B6978]/10">
               {modes.map(({ id, labelHe, labelEn, Icon }) => {
                 const active = recordViewMode === id;
                 return (
@@ -178,18 +183,21 @@ export const RecordsView: React.FC = () => {
                     key={id}
                     type="button"
                     onClick={() => setRecordViewMode(id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                      active ? 'bg-[#0369A1] text-white' : 'text-[#475569] hover:bg-[#F0F9FF] hover:text-[#1E293B]'
+                    className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-[#D8A458] text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#3B6978]' : 'text-[#5C6B70]'}`} />
                     <span>{tr(labelHe, labelEn)}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Clean Text-Only Pillar Filter Tabs with Ochre Active Underline */}
+            <div className="flex flex-wrap items-center gap-3.5">
               {distinctPillars.map((pillar) => {
                 const active = pillarFilter === pillar;
                 return (
@@ -197,10 +205,10 @@ export const RecordsView: React.FC = () => {
                     key={pillar}
                     type="button"
                     onClick={() => setPillarFilter(pillar)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`border-b-2 pb-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#0369A1] bg-[#0369A1] text-white'
-                        : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F9FF]'
+                        ? 'border-[#D8A458] font-semibold text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
                     {pillar === 'ALL' ? tr('הכל', 'All') : pillar}
@@ -224,24 +232,22 @@ export const RecordsView: React.FC = () => {
             'Shows the top 3 somatic parameters you flagged most frequently over the past 30 days, with a balancing Score button for each.',
           )}
           onInfoClick={() => openGuideTopic('GUIDE_TRACKING_TYPES')}
-          accentColor="#0F766E"
-          accentBgColor="#F0FDFA"
-          accentBorderColor="#14B8A6"
+          accentColor="#3B6978"
           dimmed={anyDetailOpen && !trendsOpen}
         >
-          <div className="space-y-2">
+          <div className="divide-y divide-[#3B6978]/10">
             {recurringTrends.map((trend) => {
               const param = trend.param;
               return (
                 <div
                   key={param.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-[#1E293B]">
+                    <div className="text-xs font-semibold text-[#264653]">
                       {pickText(param.title)}
                     </div>
-                    <div className="text-[11px] text-[#475569]">
+                    <div className="text-[11px] text-[#5C6B70]">
                       {getAxisShortLabel(param.axisId)} · {trend.dominantState.toUpperCase()}
                     </div>
                   </div>
@@ -251,7 +257,7 @@ export const RecordsView: React.FC = () => {
                       onClick={() =>
                         openScoreTimer(param.suggestedScoreId!, personalJourney.hereAndNowTone)
                       }
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0D9488] whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#3B6978] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
                     >
                       <Play className="h-3 w-3" />
                       <span>{tr('תרגול מאזן', 'Score')}</span>
@@ -266,24 +272,24 @@ export const RecordsView: React.FC = () => {
 
       {/* Records List: 3 Primary Items Initially + "More (+3)" */}
       {filteredRecords.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DCE8F5] bg-white p-8 text-center">
-          <p className="text-xs font-medium text-[#475569]">
+        <div className="rounded-3xl border border-dashed border-[#3B6978]/20 bg-white/60 p-8 text-center">
+          <p className="text-xs font-medium text-[#5C6B70]">
             {tr('לא נמצאו רשומות תואמות.', 'No matching reflections.')}
           </p>
         </div>
       ) : recordViewMode === 'compact' ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#DCE8F5] bg-white">
+        <div className="overflow-x-auto rounded-3xl border border-[#3B6978]/15 bg-white/80">
           <table className="w-full text-start text-sm">
-            <tbody className="divide-y divide-[#DCE8F5]">
+            <tbody className="divide-y divide-[#3B6978]/10">
               {visibleRecords.map((rec) => (
                 <tr
                   key={rec.id}
                   onClick={() => setSelectedRecord(rec)}
-                  className="cursor-pointer hover:bg-[#F0F7FF]/45"
+                  className="cursor-pointer hover:bg-[#3B6978]/[0.05] transition-colors"
                 >
-                  <td className="px-4 py-3 text-xs font-semibold text-[#1E293B]">{rec.title}</td>
-                  <td className="px-4 py-3 text-xs text-[#475569] whitespace-nowrap">{rec.dateStr}</td>
-                  <td className="px-4 py-3 text-end text-xs font-semibold text-[#0F766E]">
+                  <td className="px-4 py-3.5 text-xs font-semibold text-[#264653]">{rec.title}</td>
+                  <td className="px-4 py-3.5 text-xs text-[#5C6B70] whitespace-nowrap">{rec.dateStr}</td>
+                  <td className="px-4 py-3.5 text-end text-xs font-semibold text-[#3B6978]">
                     {getSoftPresenceSummary(rec)}
                   </td>
                 </tr>
@@ -292,7 +298,7 @@ export const RecordsView: React.FC = () => {
           </table>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div>
           {visibleRecords.map((rec) => {
             const isOpen = expandedRecordId === rec.id;
             return (
@@ -310,20 +316,20 @@ export const RecordsView: React.FC = () => {
                 accentColor={getPillarColor(rec.pillarCategory)}
                 dimmed={anyDetailOpen && !isOpen}
               >
-                <div className="text-xs text-[#57534E]">
+                <div className="text-xs text-[#5C6B70]">
                   {rec.dateStr} · {rec.partner} · {getSoftPresenceSummary(rec)}
                 </div>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#1C1917]">
+                <p className="text-xs sm:text-sm leading-relaxed text-[#222B2E]">
                   {rec.reflectionNotes}
                 </p>
                 {rec.keyTakeaway && (
-                  <p className="text-xs italic text-[#0F766E]">“{rec.keyTakeaway}”</p>
+                  <p className="font-quote not-italic text-sm text-[#3B6978]">“{rec.keyTakeaway}”</p>
                 )}
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => setSelectedRecord(rec)}
-                    className="rounded-xl bg-[#0D9488] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+                    className="rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
                   >
                     {tr('פתח מפה מלאה', 'Open Full Details')}
                   </button>
@@ -338,7 +344,7 @@ export const RecordsView: React.FC = () => {
         <button
           type="button"
           onClick={() => setVisibleCount((c) => Math.min(filteredRecords.length, c + 3))}
-          className={`flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#0D9488]/45 bg-white py-3 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA] ${
+          className={`mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-[#3B6978]/30 bg-transparent py-3 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.06] transition-colors ${
             anyDetailOpen ? 'ci-bg-dim-blur' : ''
           }`}
         >
@@ -349,14 +355,14 @@ export const RecordsView: React.FC = () => {
 
       {/* Always-Visible Action Bar */}
       <div
-        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+        className={`sticky bottom-16 z-20 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#3B6978]/15 bg-[#FCFBF8]/92 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-300 lg:bottom-4 ${
           anyDetailOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           <span>{tr('הוסף תיעוד', 'New Log')}</span>
@@ -365,7 +371,7 @@ export const RecordsView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F7FAF9] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/15 bg-white/80 px-4 py-2 text-xs font-medium text-[#264653] hover:bg-[#3B6978]/[0.06] whitespace-nowrap transition-colors"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

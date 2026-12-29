@@ -7,11 +7,11 @@ export const SomaticAxisVisual: React.FC<{
   size?: number;
 }> = ({ axisType, size = 40 }) => {
   const canonical = mapLegacyAxisToV2(axisType);
-  const teal = '#0F766E';
-  const softTeal = '#4EB8A6';
+  const teal = '#3B6978';
+  const softTeal = '#5F8D9C';
   const blue = '#2A82C5';
   const orange = '#F36523';
-  const amber = '#D97706';
+  const amber = '#B8873D';
   const indigo = '#4F46E5';
   const violet = '#7C3AED';
 
@@ -22,7 +22,7 @@ export const SomaticAxisVisual: React.FC<{
       viewBox="0 0 56 56"
       fill="none"
       aria-hidden="true"
-      className="shrink-0 rounded-xl border border-[#E2ECF7] bg-[#FBFDFF]"
+      className="shrink-0 rounded-xl border border-[#E2ECF7] bg-[#FCFBF8]"
     >
       {/* Subtle Clean Floor Line */}
       <line x1="10" y1="46" x2="46" y2="46" stroke="#DCE8F5" strokeWidth="2" strokeLinecap="round" />

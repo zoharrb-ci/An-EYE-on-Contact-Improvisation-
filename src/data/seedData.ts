@@ -59,10 +59,10 @@ export const SOMATIC_AXES: SomaticAxisMeta[] = [
     flowLabelEn: 'Flow · Responsive weight & rolling contact',
     overLabelHe: 'קריסה / הפלת משקל / דחיפה כוחנית',
     overLabelEn: 'Collapse / Weight dumping / Pushing',
-    accentColor: '#0F766E',
-    borderColor: '#14B8A6',
-    bgColor: '#F0FDFA',
-    badgeColor: '#0D9488',
+    accentColor: '#3B6978',
+    borderColor: '#3B6978',
+    bgColor: '#F2F6F7',
+    badgeColor: '#3B6978',
     guideTopicId: 'AXIS_MECHANICS',
   },
   {
@@ -99,10 +99,10 @@ export const SOMATIC_AXES: SomaticAxisMeta[] = [
     flowLabelEn: 'Flow · Physical inquiry, art of waiting & integration',
     overLabelHe: 'דחיפות תנועתית / פחד משקט / ניתוח-יתר',
     overLabelEn: 'Movement urgency / Fear of stillness / Over-analysis',
-    accentColor: '#B45309',
-    borderColor: '#F59E0B',
-    bgColor: '#FFFBEB',
-    badgeColor: '#D97706',
+    accentColor: '#9E6F2B',
+    borderColor: '#D8A458',
+    bgColor: '#FBF5EA',
+    badgeColor: '#B8873D',
     guideTopicId: 'AXIS_BEHAVIOR',
   },
   {
@@ -252,7 +252,7 @@ export const CURIOSITY_CARDS: CuriosityCard[] = [
     sampleIntentionHe: 'במפגשים הקרובים אבדוק איך מסת הגוף זורמת ברכות דרך האגן והגב בלי דחיפה.',
     sampleIntentionEn: 'In my next jams, I want weight to pour cleanly through hips and spine without pushing.',
     axisType: 'mechanics',
-    accentColor: '#0F766E',
+    accentColor: '#3B6978',
   },
   {
     id: 'curiosity-perception',
@@ -274,7 +274,7 @@ export const CURIOSITY_CARDS: CuriosityCard[] = [
     sampleIntentionHe: 'אתחיל בשאלת מחקר גופנית ממוקדת ואאפשר רגעי המתנה ואינטגרציה בסיום.',
     sampleIntentionEn: 'I want to enter with a focused physical inquiry and honor quiet waiting.',
     axisType: 'behavior',
-    accentColor: '#B45309',
+    accentColor: '#9E6F2B',
   },
   {
     id: 'curiosity-ethics',
@@ -303,7 +303,7 @@ export const HERE_AND_NOW_TONES: Array<{
     labelEn: 'Quiet & Attentive',
     hintHe: 'יש מרחב לנשום, להרגיש מים וגוף 360°',
     hintEn: 'Calm spaciousness for fluid sensing and Soft Focus',
-    color: '#0F766E',
+    color: '#3B6978',
   },
   {
     id: 'curious',
@@ -335,7 +335,7 @@ export const HERE_AND_NOW_TONES: Array<{
     labelEn: 'Seeking Ground & Space',
     hintHe: 'נכון לי לשקוע מטה, להתכנס ולסמן גבולות בהירים',
     hintEn: 'Staying close to floor support with Sink/Enclose & clear borders',
-    color: '#D97706',
+    color: '#B8873D',
   },
 ];
 
@@ -412,9 +412,9 @@ export function getAxisShortLabel(axis: SomaticAxisType | string, lang: AppLangu
 
 export function getPillarColor(pillar: string): string {
   const p = pillar.toLowerCase();
-  if (p.includes('מכניק') || p.includes('משקל') || p.includes('נפילה') || p.includes('mechan') || p.includes('weight') || p.includes('fall')) return '#0F766E';
+  if (p.includes('מכניק') || p.includes('משקל') || p.includes('נפילה') || p.includes('mechan') || p.includes('weight') || p.includes('fall')) return '#3B6978';
   if (p.includes('אתיק') || p.includes('גבול') || p.includes('הסכמה') || p.includes('רגש') || p.includes('קילוף') || p.includes('אמפתיה') || p.includes('ethic') || p.includes('bound') || p.includes('consent') || p.includes('emot') || p.includes('keluf')) return '#BE123C';
-  if (p.includes('זמן') || p.includes('למידה') || p.includes('התפתחות') || p.includes('תנועה') || p.includes('לאבאן') || p.includes('ריקוד קטן') || p.includes('קרקוע') || p.includes('behav') || p.includes('time') || p.includes('learn') || p.includes('lma') || p.includes('small dance')) return '#B45309';
+  if (p.includes('זמן') || p.includes('למידה') || p.includes('התפתחות') || p.includes('תנועה') || p.includes('לאבאן') || p.includes('ריקוד קטן') || p.includes('קרקוע') || p.includes('behav') || p.includes('time') || p.includes('learn') || p.includes('lma') || p.includes('small dance')) return '#9E6F2B';
   return '#0369A1';
 }
 
@@ -1221,10 +1221,10 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'To install on mobile: tap "Install Shortcut to Home Screen" on the Home screen — it installs directly from the live app URL (Safari Share → Add to Home Screen, or Chrome → Install app).',
     ],
     quickActions: [
-      { labelHe: 'איך מתחילים? הדרכה קצרה', labelEn: 'How to Begin? Quick Guide', target: 'onboarding_guide', accentColor: '#0F766E' },
-      { labelHe: 'התחל תיעוד עכשיו (+תעוד)', labelEn: 'Start Reflection (+Log)', target: 'reflection', reflectionMode: 'quick', accentColor: '#0D9488' },
+      { labelHe: 'איך מתחילים? הדרכה קצרה', labelEn: 'How to Begin? Quick Guide', target: 'onboarding_guide', accentColor: '#3B6978' },
+      { labelHe: 'התחל תיעוד עכשיו (+תעוד)', labelEn: 'Start Reflection (+Log)', target: 'reflection', reflectionMode: 'quick', accentColor: '#3B6978' },
       { labelHe: 'כאן ועכשיו + תרגול מותאם', labelEn: 'Here & Now + Smart Score', target: 'progress', accentColor: '#0369A1' },
-      { labelHe: 'אפשרויות שמירה (מקומי / ענן)', labelEn: 'Storage Options', target: 'storage', accentColor: '#B45309' },
+      { labelHe: 'אפשרויות שמירה (מקומי / ענן)', labelEn: 'Storage Options', target: 'storage', accentColor: '#9E6F2B' },
     ],
   },
   {
@@ -1247,7 +1247,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     ],
     quickActions: [
       { labelHe: 'יומן התנועה ומגמות 30 יום', labelEn: 'Journal & 30-Day Trends', target: 'records', accentColor: '#0369A1' },
-      { labelHe: 'פתח מרחב חקר ומאגר ידע', labelEn: 'Open Inquiries & Knowledge Base', target: 'inquiries', accentColor: '#0F766E' },
+      { labelHe: 'פתח מרחב חקר ומאגר ידע', labelEn: 'Open Inquiries & Knowledge Base', target: 'inquiries', accentColor: '#3B6978' },
     ],
   },
 
@@ -1265,8 +1265,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     explanationEn:
       'Examines physical forces, skeletal biomechanics, and embodied intelligence across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Weight Sharing, Rolling Point of Contact, Earth Body.\n• Advanced: Yielding, Skeletal Alignment, Compression & Shear, Spiral Momentum, Floor as Partner.\n• Research: 22 deeper biomechanical concepts including Small Dance, Counterbalance, and Tensegrity.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: החזקה עצמית וניתוק', labelEn: 'Under-Response: Self-Holding & Bracing', descriptionHe: 'החזקה עצמית, פרטנר "קל" מדי, נקודה סטטית והסתמכות על כוח שרירי מתיש.', descriptionEn: 'Holding own weight tightly, static contact point, and muscular resistance.', color: '#B45309' },
-      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'משקל רספונסיבי, נקודת מגע מתגלגלת ונושמת, השתרשות והעברת עומסים דרך העצמות.', descriptionEn: 'Responsive weight sharing, rolling contact point, and skeletal load transfer.', color: '#0F766E' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: החזקה עצמית וניתוק', labelEn: 'Under-Response: Self-Holding & Bracing', descriptionHe: 'החזקה עצמית, פרטנר "קל" מדי, נקודה סטטית והסתמכות על כוח שרירי מתיש.', descriptionEn: 'Holding own weight tightly, static contact point, and muscular resistance.', color: '#9E6F2B' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'משקל רספונסיבי, נקודת מגע מתגלגלת ונושמת, השתרשות והעברת עומסים דרך העצמות.', descriptionEn: 'Responsive weight sharing, rolling contact point, and skeletal load transfer.', color: '#3B6978' },
       { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: קריסה ודחיפה כוחנית', labelEn: 'Over-Response: Collapse & Forceful Push', descriptionHe: 'קריסה והפלת משקל פתאומית, "דבק" המונע גלגול נזיל ודחיפה חודרנית.', descriptionEn: 'Sudden weight dumping, sticky pressure blocking rolling, and forceful pushing.', color: '#BE123C' },
     ],
     practicalTipsHe: [
@@ -1276,8 +1276,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Begin with the 3 Intro concepts (Weight Sharing, Rolling Point, Earth Body) and open Advanced or Research as curiosity grows.',
     ],
     quickActions: [
-      { labelHe: 'פתח טיימר הריקוד הקטן', labelEn: 'Launch Small Dance', target: 'score', scoreId: 'small_dance', accentColor: '#0F766E' },
-      { labelHe: 'תעד בציר המכניקה והפיזיקה', labelEn: 'Log Mechanics & Physics', target: 'reflection', reflectionMode: 'deep', accentColor: '#0F766E' },
+      { labelHe: 'פתח טיימר הריקוד הקטן', labelEn: 'Launch Small Dance', target: 'score', scoreId: 'small_dance', accentColor: '#3B6978' },
+      { labelHe: 'תעד בציר המכניקה והפיזיקה', labelEn: 'Log Mechanics & Physics', target: 'reflection', reflectionMode: 'deep', accentColor: '#3B6978' },
     ],
   },
   {
@@ -1293,8 +1293,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     explanationEn:
       'Maps internal techniques, attention networks, and touch as an experiential channel across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Skin as a Sensing Organ, Pacing & Leading, Presence.\n• Advanced: Tactile Attention, Tuning In, Reversibility of Touch, Kinesthetic Empathy, Soft Focus.\n• Research: 22 deeper perceptual concepts including fluid listening and the Third Entity.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: מעטפת אטומה ופסיביות', labelEn: 'Under-Response: Closed Barrier & Passivity', descriptionHe: 'העור כמעטפת אטומה, פסיביות ללא הצעת כיוון וקשב מפוזר או נודד.', descriptionEn: 'Skin as closed barrier, passive waiting without direction, and scattered focus.', color: '#B45309' },
-      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'עור רגיש הקורא את הפרטנר והרצפה, חילופין נזילים של הובלה ועקיבה ועיגון ב"כאן ועכשיו".', descriptionEn: 'Sensitive skin reading partner and floor, fluid pacing & leading, and somatic presence.', color: '#0F766E' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: מעטפת אטומה ופסיביות', labelEn: 'Under-Response: Closed Barrier & Passivity', descriptionHe: 'העור כמעטפת אטומה, פסיביות ללא הצעת כיוון וקשב מפוזר או נודד.', descriptionEn: 'Skin as closed barrier, passive waiting without direction, and scattered focus.', color: '#9E6F2B' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'עור רגיש הקורא את הפרטנר והרצפה, חילופין נזילים של הובלה ועקיבה ועיגון ב"כאן ועכשיו".', descriptionEn: 'Sensitive skin reading partner and floor, fluid pacing & leading, and somatic presence.', color: '#3B6978' },
       { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: הובלה רודנית והצפה', labelEn: 'Over-Response: Rigid Leading & Flooding', descriptionHe: 'הובלה רודנית ונוקשה, קשב חודרני ומציף ("סינוור") וטשטוש גבולות רגשי.', descriptionEn: 'Domineering rigid lead, intrusive attention, and emotional enmeshment.', color: '#0369A1' },
     ],
     practicalTipsHe: [
@@ -1321,8 +1321,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     explanationEn:
       'Examines pedagogical flow, autonomous learning (Heutagogy), and lifecycle growth across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: Invitation, The Art of Waiting, Decelerando.\n• Advanced: Physical Inquiry, Body Time vs. Clock Time, Autonomous Learning, Integration Pauses.\n• Research: 22 longitudinal growth concepts including Rings in the Tree and Personal Diagnosis.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: פסיביות ושחזור הרגלים', labelEn: 'Under-Response: Passivity & Habitual Autopilot', descriptionHe: 'המתנה פסיבית ללא סימון כוונה, ניתוק פתאומי ושחזור אוטומטי של הרגלים ישנים.', descriptionEn: 'Passive waiting without signaling intention, abrupt exits, and repeating old habits.', color: '#B45309' },
-      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'הצעות תנועה עדינות המאפשרות בחירה, ערנות מלאה בתוך השקט, שאלת מחקר ואינטגרציה.', descriptionEn: 'Gentle invitations allowing choice, alert stillness, focused physical inquiry, and integration.', color: '#0F766E' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: פסיביות ושחזור הרגלים', labelEn: 'Under-Response: Passivity & Habitual Autopilot', descriptionHe: 'המתנה פסיבית ללא סימון כוונה, ניתוק פתאומי ושחזור אוטומטי של הרגלים ישנים.', descriptionEn: 'Passive waiting without signaling intention, abrupt exits, and repeating old habits.', color: '#9E6F2B' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'הצעות תנועה עדינות המאפשרות בחירה, ערנות מלאה בתוך השקט, שאלת מחקר ואינטגרציה.', descriptionEn: 'Gentle invitations allowing choice, alert stillness, focused physical inquiry, and integration.', color: '#3B6978' },
       { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: דחיפות וניתוח-יתר', labelEn: 'Over-Response: Urgency & Over-Analysis', descriptionHe: 'פלישה כוחנית, פחד מרגעי שקט, קושי להיפרד וניתוח-יתר המשתק ספונטניות.', descriptionEn: 'Forceful intrusion, fear of stillness, difficulty parting, and paralyzing over-analysis.', color: '#BE123C' },
     ],
     practicalTipsHe: [
@@ -1332,8 +1332,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Structure practice with the 3-Phase Model: Intention & Boundaries (5m), Embodied Inquiry (10m), Integration (5m).',
     ],
     quickActions: [
-      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#B45309' },
-      { labelHe: 'תעד בציר הזמן והלמידה', labelEn: 'Log Time & Learning', target: 'reflection', reflectionMode: 'deep', accentColor: '#B45309' },
+      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#9E6F2B' },
+      { labelHe: 'תעד בציר הזמן והלמידה', labelEn: 'Log Time & Learning', target: 'reflection', reflectionMode: 'deep', accentColor: '#9E6F2B' },
     ],
   },
   {
@@ -1349,8 +1349,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     explanationEn:
       'Brings ethics, boundaries, emotion, and power dynamics into somatic practice across 30 tiered concepts (Intro 1–3, Advanced 4–8, Research 9–30).\n• Intro: First Rule of CI, The Power of No, Wholehearted Yes.\n• Advanced: Explicit & Continuous Consent, Rupture & Repair (Rega, Slicha, Shalom), The Internal Latch, Boundary Clarity.\n• Research: 22 deeper ethical concepts including power asymmetries and community stewardship.',
     ratingLevels: [
-      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: ויתור על גבול וריצוי', labelEn: 'Under-Response: Boundary Surrender & Appeasement', descriptionHe: 'ויתור על הגבול האישי, קושי לומר "לא", "כן" מזויף מתוך ריצוי או עטיית שריון הגנתי.', descriptionEn: 'Giving up personal boundaries, fear of saying "No", appeasement, or defensive armoring.', color: '#B45309' },
-      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'אחריות עצמית מלאה, אמירת "לא" שקטה ובוטחת המזינה "כן" שלם, הסכמה מתחדשת וחמלה.', descriptionEn: 'Full self-responsibility, calm "No" nurturing wholehearted "Yes", continuous consent, and repair.', color: '#0F766E' },
+      { range: 'Under (-5..-1)', labelHe: 'תת-תגובה: ויתור על גבול וריצוי', labelEn: 'Under-Response: Boundary Surrender & Appeasement', descriptionHe: 'ויתור על הגבול האישי, קושי לומר "לא", "כן" מזויף מתוך ריצוי או עטיית שריון הגנתי.', descriptionEn: 'Giving up personal boundaries, fear of saying "No", appeasement, or defensive armoring.', color: '#9E6F2B' },
+      { range: 'Flow (0)', labelHe: 'תגובה אינטגרטיבית (Flow)', labelEn: 'Integrative Flow', descriptionHe: 'אחריות עצמית מלאה, אמירת "לא" שקטה ובוטחת המזינה "כן" שלם, הסכמה מתחדשת וחמלה.', descriptionEn: 'Full self-responsibility, calm "No" nurturing wholehearted "Yes", continuous consent, and repair.', color: '#3B6978' },
       { range: 'Over (+1..+5)', labelHe: 'תגובת יתר: נוקשות, משטור ופטרונות', labelEn: 'Over-Response: Policing, Rigidity & Paternalism', descriptionHe: 'שימוש ב"לא" ככלי תוקפני, אפוטרופסות פטרונית, אווירת פיקוח או פרימת גבולות מציפה.', descriptionEn: 'Aggressive boundary weaponization, paternalistic control, or overwhelming boundary dissolution.', color: '#BE123C' },
     ],
     practicalTipsHe: [
@@ -1361,7 +1361,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     ],
     quickActions: [
       { labelHe: 'סימולטור שני הנהרות', labelEn: 'Two Rivers Simulator', target: 'score', scoreId: 'two_rivers', accentColor: '#BE123C' },
-      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#B45309' },
+      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#9E6F2B' },
     ],
   },
 
@@ -1381,7 +1381,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['הפעל בכל פתיחת בוקר או בכניסה לג׳אם ערב.'],
     practicalTipsEn: ['Run whenever entering a quiet morning warm-up or studio jam.'],
     quickActions: [
-      { labelHe: 'הפעל את הריקוד הקטן עכשיו', labelEn: 'Launch Small Dance Timer', target: 'score', scoreId: 'small_dance', accentColor: '#0F766E' },
+      { labelHe: 'הפעל את הריקוד הקטן עכשיו', labelEn: 'Launch Small Dance Timer', target: 'score', scoreId: 'small_dance', accentColor: '#3B6978' },
     ],
   },
   {
@@ -1435,7 +1435,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['תעד בסיום איזה שלב מקילוף התפוז ליווה את המפגש בתוך +תעוד.'],
     practicalTipsEn: ['Log which Keluf pulse colored your duet inside +Log afterward.'],
     quickActions: [
-      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#B45309' },
+      { labelHe: 'הפעל תרגול קילוף התפוז', labelEn: 'Launch Keluf Score', target: 'score', scoreId: 'keluf', accentColor: '#9E6F2B' },
     ],
   },
   {
@@ -1454,7 +1454,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsEn: ['Change your Here & Now tone and watch this score re-adapt immediately.'],
     quickActions: [
       { labelHe: 'הפעל LMA לפי הטון שלי', labelEn: 'Launch Tone-Matched LMA', target: 'score', scoreId: 'lma_resiliency', accentColor: '#0369A1' },
-      { labelHe: 'החלף טון בכאן ועכשיו', labelEn: 'Switch Tone in Here & Now', target: 'progress', accentColor: '#0F766E' },
+      { labelHe: 'החלף טון בכאן ועכשיו', labelEn: 'Switch Tone in Here & Now', target: 'progress', accentColor: '#3B6978' },
     ],
   },
   {
@@ -1472,8 +1472,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     practicalTipsHe: ['הניחו את המכשיר בצד המזרן והיעזרו בפעמונים לסימון המעבר לשלב האינטגרציה.'],
     practicalTipsEn: ['Set the screen softly at mat edge and let chimes guide phase shifts hands-free.'],
     quickActions: [
-      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#B45309' },
-      { labelHe: 'תעד ממצאים ב־+תעוד', labelEn: 'Log Findings in +Log', target: 'reflection', reflectionMode: 'deep', accentColor: '#0F766E' },
+      { labelHe: 'הפעל טיימר מרפאת 20 דקות', labelEn: 'Start 20-Min Clinic Timer', target: 'score', scoreId: 'clinic_1on1', accentColor: '#9E6F2B' },
+      { labelHe: 'תעד ממצאים ב־+תעוד', labelEn: 'Log Findings in +Log', target: 'reflection', reflectionMode: 'deep', accentColor: '#3B6978' },
     ],
   },
 
@@ -1497,8 +1497,8 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Use Matrix Highlights (120) in Studio to pin teaching notes onto specific study concepts.',
     ],
     quickActions: [
-      { labelHe: 'עבור לסטודיו מנהל', labelEn: 'Open Manager Studio', target: 'manager', accentColor: '#0F766E' },
-      { labelHe: 'שלח משוב / הצעה', labelEn: 'Send Feedback', target: 'feedback', accentColor: '#B45309' },
+      { labelHe: 'עבור לסטודיו מנהל', labelEn: 'Open Manager Studio', target: 'manager', accentColor: '#3B6978' },
+      { labelHe: 'שלח משוב / הצעה', labelEn: 'Send Feedback', target: 'feedback', accentColor: '#9E6F2B' },
       { labelHe: 'אודות ופרטי פיתוח (Zohar R.)', labelEn: 'About & Developer Contact', target: 'about', accentColor: '#0369A1' },
     ],
   },
@@ -1527,7 +1527,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'The "4-Axes Map" button at the top of +Log toggles a live radar view of your current session balance.',
     ],
     quickActions: [
-      { labelHe: 'פתח מסך +תעוד עכשיו', labelEn: 'Open +Log Now', target: 'reflection', reflectionMode: 'quick', accentColor: '#0F766E' },
+      { labelHe: 'פתח מסך +תעוד עכשיו', labelEn: 'Open +Log Now', target: 'reflection', reflectionMode: 'quick', accentColor: '#3B6978' },
     ],
   },
   {
@@ -1571,7 +1571,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Use the "Knowledge Base" and "Somatic Matrix" buttons at the top of Inquiries to dive deeper into any concept from your reflection.',
     ],
     quickActions: [
-      { labelHe: 'פתח מסך חקר', labelEn: 'Open Inquiries', target: 'inquiries', accentColor: '#B45309' },
+      { labelHe: 'פתח מסך חקר', labelEn: 'Open Inquiries', target: 'inquiries', accentColor: '#9E6F2B' },
     ],
   },
   {
@@ -1593,7 +1593,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'Before entering a jam, pick your tone in Here & Now and run a 4-minute Sensory Tuning or Small Dance.',
     ],
     quickActions: [
-      { labelHe: 'פתח כאן ועכשיו', labelEn: 'Open Here & Now', target: 'progress', accentColor: '#0F766E' },
+      { labelHe: 'פתח כאן ועכשיו', labelEn: 'Open Here & Now', target: 'progress', accentColor: '#3B6978' },
     ],
   },
   {
@@ -1619,7 +1619,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
       'For any questions or support, contact Zohar at zoharrb@gmail.com.',
     ],
     quickActions: [
-      { labelHe: 'פתח פתיח המדריך והאינדקס', labelEn: 'Open Guide Hub & Index', target: 'onboarding_guide', accentColor: '#0F766E' },
+      { labelHe: 'פתח פתיח המדריך והאינדקס', labelEn: 'Open Guide Hub & Index', target: 'onboarding_guide', accentColor: '#3B6978' },
       { labelHe: 'פתח מאגר ידע (Master Matrix)', labelEn: 'Open Knowledge Base', target: 'inquiries', accentColor: '#0369A1' },
     ],
   },
@@ -1647,7 +1647,7 @@ export const SOMATIC_GUIDE_TOPICS: SomaticGuideTopic[] = [
     ],
     quickActions: [
       { labelHe: 'פתח פרופיל ובחירת סט צירים', labelEn: 'Open Profile & Set Selector', target: 'profile', accentColor: '#0369A1' },
-      { labelHe: 'הסבר על אחסון מקומי וענן', labelEn: 'Storage Options Explainer', target: 'storage', accentColor: '#0F766E' },
+      { labelHe: 'הסבר על אחסון מקומי וענן', labelEn: 'Storage Options Explainer', target: 'storage', accentColor: '#3B6978' },
     ],
   },
 ];

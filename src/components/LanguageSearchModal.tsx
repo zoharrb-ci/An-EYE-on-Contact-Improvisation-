@@ -25,26 +25,26 @@ export const LanguageSearchModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={tr('חלון חיפוש ובחירת שפה', 'Language Search & Selection')}
       onClick={() => setLanguageSearchOpen(false)}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border-2 border-[#D6D3D1] bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-2xl border border-[#3B6978]/15 bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#3B6978]/12 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#F0FDFA] text-[#0F766E]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#3B6978]/15 bg-[#3B6978]/[0.06] text-[#3B6978]">
               <Globe className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-[#0C0A09]">
+              <h2 className="font-display text-lg font-bold text-[#264653]">
                 {tr('חיפוש ובחירת שפה', 'Language Search Window')}
               </h2>
-              <p className="text-xs text-[#57534E]">
+              <p className="text-xs text-[#5C6B70]">
                 {locality.isIsraelDeviceLocality
                   ? tr(
                       'זוהתה מקומיות בישראל (IL) — עברית מוצעת אוטומטית',
@@ -60,7 +60,7 @@ export const LanguageSearchModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setLanguageSearchOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E5E4] text-[#57534E] transition-colors hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B6978]/15 text-[#5C6B70] transition-colors hover:bg-[#FCFBF8] hover:text-[#264653]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -68,7 +68,7 @@ export const LanguageSearchModal: React.FC = () => {
         </div>
 
         {/* Locality Detection Box */}
-        <div className="mt-4 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5">
+        <div className="mt-4 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#1E293B]">
               <MapPin className="h-3.5 w-3.5 text-[#4F46E5]" />
@@ -85,7 +85,7 @@ export const LanguageSearchModal: React.FC = () => {
               className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 locality.isIsraelDeviceLocality
                   ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                  : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]'
+                  : 'border-[#3B6978]/15 bg-white text-[#475569] hover:bg-[#F0F7FF]'
               }`}
             >
               🇮🇱 {tr('ישראל (IL)', 'Israel (IL)')}
@@ -96,7 +96,7 @@ export const LanguageSearchModal: React.FC = () => {
               className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 !locality.isIsraelDeviceLocality
                   ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                  : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]'
+                  : 'border-[#3B6978]/15 bg-white text-[#475569] hover:bg-[#F0F7FF]'
               }`}
             >
               🌍 {tr('חו״ל (International)', 'International')}
@@ -119,7 +119,7 @@ export const LanguageSearchModal: React.FC = () => {
                     'Search languages... (type "עברית" for Hebrew)',
                   )
             }
-            className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-2.5 ps-10 pe-9 text-sm text-[#1E293B] placeholder:text-[#94A3B8] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] py-2.5 ps-10 pe-9 text-sm text-[#1E293B] placeholder:text-[#94A3B8] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
           />
           {query && (
             <button
@@ -136,7 +136,7 @@ export const LanguageSearchModal: React.FC = () => {
         {/* Language Results List */}
         <div className="mt-4 max-h-72 space-y-2 overflow-y-auto pe-1">
           {results.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#DCE8F5] p-6 text-center text-sm text-[#475569]">
+            <div className="rounded-xl border border-dashed border-[#3B6978]/15 p-6 text-center text-sm text-[#475569]">
               {tr(
                 'לא נמצאו שפות התואמות לחיפוש.',
                 'No matching languages found. Outside Israel, type "עברית" to reveal Hebrew.',
@@ -156,7 +156,7 @@ export const LanguageSearchModal: React.FC = () => {
                   className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
                     isSelected
                       ? 'border-[#4F46E5] bg-[#F0F7FF]'
-                      : 'border-[#DCE8F5] bg-white hover:bg-[#FBFDFF]'
+                      : 'border-[#3B6978]/15 bg-white hover:bg-[#FCFBF8]'
                   }`}
                 >
                   <div className="flex items-center gap-3">

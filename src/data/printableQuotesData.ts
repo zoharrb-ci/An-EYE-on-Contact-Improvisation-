@@ -48,7 +48,7 @@ export const ATTACHED_PRINTABLE_PDF_DECKS: AttachedPrintablePdfDeck[] = [
     cardsCount: 12,
     href: resolvePublicAssetUrl('printables/reflection-cards-12.pdf'),
     downloadName: 'EYE-on-CI-Reflection-Cards-12.pdf',
-    accentColor: '#0F766E',
+    accentColor: '#3B6978',
   },
   {
     id: 'quotations-cards-pdf',
@@ -62,7 +62,7 @@ export const ATTACHED_PRINTABLE_PDF_DECKS: AttachedPrintablePdfDeck[] = [
     cardsCount: 12,
     href: resolvePublicAssetUrl('printables/quotation-cards-12.pdf'),
     downloadName: 'EYE-on-CI-Quotation-Cards-12.pdf',
-    accentColor: '#0369A1',
+    accentColor: '#2D6A8F',
   },
 ];
 
@@ -81,36 +81,36 @@ export interface AxisPrintPalette {
 
 export const AXIS_PRINT_COLOR_PALETTES: Record<ReflectionAxisId, AxisPrintPalette> = {
   mechanics: {
-    headerBg: '#115E59', // Deep muted teal -> crisp dark charcoal in B&W
+    headerBg: '#264653', // Deep ocean slate -> crisp dark charcoal in B&W
     headerText: '#FFFFFF',
-    tintBg: '#F0FDFA', // Very light neutral tint -> clean white/off-white in B&W
-    border: '#0F766E',
-    accent: '#0F766E',
-    inkStroke: '#134E4A',
+    tintBg: '#F2F6F7', // Very light neutral tint -> clean white/off-white in B&W
+    border: '#3B6978',
+    accent: '#3B6978',
+    inkStroke: '#264653',
   },
   perception: {
-    headerBg: '#075985', // Deep slate blue -> crisp dark charcoal in B&W
+    headerBg: '#214E6B', // Deep coastal slate -> crisp dark charcoal in B&W
     headerText: '#FFFFFF',
-    tintBg: '#F0F9FF',
-    border: '#0369A1',
-    accent: '#0369A1',
-    inkStroke: '#0C4A6E',
+    tintBg: '#F0F5F9',
+    border: '#2D6A8F',
+    accent: '#2D6A8F',
+    inkStroke: '#1D425B',
   },
   behavior: {
-    headerBg: '#92400E', // Deep warm ochre -> distinct dark gray in B&W
+    headerBg: '#8A6024', // Deep warm ochre -> distinct dark gray in B&W
     headerText: '#FFFFFF',
-    tintBg: '#FFFBEB',
-    border: '#B45309',
-    accent: '#B45309',
-    inkStroke: '#78350F',
+    tintBg: '#FBF5EA',
+    border: '#9E6F2B',
+    accent: '#9E6F2B',
+    inkStroke: '#6E4B1B',
   },
   ethics: {
-    headerBg: '#9F1239', // Deep muted rose -> crisp dark charcoal in B&W
+    headerBg: '#8A3B4A', // Deep muted rose -> crisp dark charcoal in B&W
     headerText: '#FFFFFF',
-    tintBg: '#FFF1F2',
-    border: '#BE123C',
-    accent: '#BE123C',
-    inkStroke: '#881337',
+    tintBg: '#FBF2F4',
+    border: '#A84A5C',
+    accent: '#A84A5C',
+    inkStroke: '#73303D',
   },
 };
 

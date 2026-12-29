@@ -513,7 +513,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   <div className="text-[10px] font-bold tracking-wide text-[#111827]">
                     EYE-on-CI
                   </div>
-                  <div className="text-[9px] text-[#57534E] leading-tight">
+                  <div className="text-[9px] text-[#5C6B70] leading-tight">
                     {pickText(activeSet.name)}
                   </div>
                 </div>
@@ -526,7 +526,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3
-                      className={`font-display font-bold text-[#0C0A09] leading-snug ${
+                      className={`font-display font-bold text-[#264653] leading-snug ${
                         isCompact ? 'text-sm' : 'text-lg'
                       }`}
                     >
@@ -534,7 +534,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                     </h3>
                     {showSecondaryTitle && (
                       <div
-                        className={`font-semibold text-[#57534E] ${
+                        className={`font-semibold text-[#5C6B70] ${
                           isCompact ? 'text-[11px]' : 'text-xs'
                         }`}
                       >
@@ -550,7 +550,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 </div>
 
                 {!isCompact && primaryDesc && (
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#1C1917]">
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#222B2E]">
                     {primaryDesc}
                   </p>
                 )}
@@ -558,7 +558,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   bilingualMode &&
                   secondaryDesc &&
                   secondaryDesc.trim() !== primaryDesc.trim() && (
-                    <p className="mt-0.5 text-[10px] italic leading-snug text-[#57534E]">
+                    <p className="mt-0.5 text-[10px] not-italic leading-snug text-[#5C6B70]">
                       {secondaryDesc}
                     </p>
                   )}
@@ -590,7 +590,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       <span className="font-bold">{tr('תת-תגובה (Under):', 'Under:')} </span>
                       <span>{underPrimary}</span>
                       {bilingualMode && !isCompact && isHe && p.underDesc.en && (
-                        <div className="text-[9px] text-[#57534E]">Under: {p.underDesc.en}</div>
+                        <div className="text-[9px] text-[#5C6B70]">Under: {p.underDesc.en}</div>
                       )}
                     </div>
                   </div>
@@ -609,7 +609,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       </span>
                       <span>{flowPrimary}</span>
                       {bilingualMode && !isCompact && isHe && p.flowDesc.en && (
-                        <div className="text-[9px] text-[#57534E]">Flow: {p.flowDesc.en}</div>
+                        <div className="text-[9px] text-[#5C6B70]">Flow: {p.flowDesc.en}</div>
                       )}
                     </div>
                   </div>
@@ -620,7 +620,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       <span className="font-bold">{tr('תגובת יתר (Over):', 'Over:')} </span>
                       <span>{overPrimary}</span>
                       {bilingualMode && !isCompact && isHe && p.overDesc.en && (
-                        <div className="text-[9px] text-[#57534E]">Over: {p.overDesc.en}</div>
+                        <div className="text-[9px] text-[#5C6B70]">Over: {p.overDesc.en}</div>
                       )}
                     </div>
                   </div>
@@ -629,7 +629,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
 
               {/* Writing Lines for Personal Insight */}
               <div className="space-y-1.5 pt-0.5">
-                <div className="text-[9.5px] font-semibold text-[#57534E]">
+                <div className="text-[9.5px] font-semibold text-[#5C6B70]">
                   {tr('תובנה אישית:', 'Personal Insight:')}
                   {bilingualMode ? (isHe ? ' / Personal Insight' : ' / תובנה אישית') : ''}
                 </div>
@@ -646,7 +646,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
           {/* Card Footer */}
           <div
             style={{ backgroundColor: palette.tintBg, borderColor: `${palette.border}33` }}
-            className="flex items-center justify-between border-t px-3 py-1 text-[9px] text-[#57534E]"
+            className="flex items-center justify-between border-t px-3 py-1 text-[9px] text-[#5C6B70]"
           >
             <span>EYE-on-CI · {pickText(activeSet.name)}</span>
             <span>CC BY-NC-SA · zoharrb@gmail.com</span>
@@ -725,14 +725,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3
-                    className={`font-display font-bold text-[#0C0A09] ${
+                    className={`font-display font-bold text-[#264653] ${
                       isCompact ? 'text-sm' : 'text-lg'
                     }`}
                   >
                     {primaryTitle}
                   </h3>
                   {bilingualMode && secondaryTitle !== primaryTitle && (
-                    <div className="text-xs font-semibold text-[#57534E]">{secondaryTitle}</div>
+                    <div className="text-xs font-semibold text-[#5C6B70]">{secondaryTitle}</div>
                   )}
                 </div>
                 {isCompact && (
@@ -756,7 +756,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 <p
                   className={`${
                     isCompact ? 'text-[10.5px]' : 'text-xs'
-                  } italic leading-relaxed text-[#44403C]`}
+                  } not-italic leading-relaxed text-[#44403C]`}
                 >
                   “{secondaryQuote}”
                 </p>
@@ -767,8 +767,8 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
               style={{ borderColor: `${palette.border}40` }}
               className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-[10.5px]"
             >
-              <span className="font-bold text-[#0C0A09]">{primaryAuthor}</span>
-              <span className="text-[#57534E]">{secondaryAuthor}</span>
+              <span className="font-bold text-[#264653]">{primaryAuthor}</span>
+              <span className="text-[#5C6B70]">{secondaryAuthor}</span>
             </div>
           </div>
         </div>
@@ -776,7 +776,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
         {/* Footer */}
         <div
           style={{ backgroundColor: palette.tintBg, borderColor: `${palette.border}33` }}
-          className="flex items-center justify-between border-t px-3 py-1 text-[9px] text-[#57534E]"
+          className="flex items-center justify-between border-t px-3 py-1 text-[9px] text-[#5C6B70]"
         >
           <span>EYE-on-CI · {tr('קלפי השראה וציטוטים', 'Quotation Cards')}</span>
           <span>CC BY-NC-SA · zoharrb@gmail.com</span>
@@ -790,19 +790,19 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
       role="dialog"
       aria-modal="true"
       aria-label={tr('הדפסת תוצרים פיזיים לשיעור', 'Print Physical Class Materials')}
-      className="ci-print-modal-root fixed inset-0 z-[9000] flex flex-col bg-[#FAF9F6]"
+      className="ci-print-modal-root fixed inset-0 z-[9000] flex flex-col bg-[#FCFBF8]"
     >
       {/* Top Studio Toolbar (Hidden on print) */}
-      <header className="ci-no-print flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#D6D3D1] bg-white px-4 py-3 sm:px-6">
+      <header className="ci-no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#3B6978]/15 bg-[#FCFBF8]/95 px-4 py-3 backdrop-blur-md sm:px-6">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#3B6978] text-white">
             <Printer className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display truncate text-base font-bold text-[#0C0A09] sm:text-lg">
+            <h2 className="font-display truncate text-lg font-bold text-[#264653] sm:text-xl">
               {tr('הדפסת תוצרים פיזיים לשיעור', 'Physical Class Printables Studio')}
             </h2>
-            <p className="truncate text-xs text-[#57534E]">
+            <p className="truncate text-xs text-[#5C6B70]">
               {tr('סט פעיל:', 'Active Set:')} {pickText(activeSet.name)} ·{' '}
               {tr(
                 'צבעוני פשוט המותאם גם להדפסה בשחור-לבן',
@@ -812,31 +812,31 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Mode Switcher Tabs */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-1">
+        <div className="flex flex-wrap items-center gap-4">
+          {/* Clean Text-Only Mode Switcher Tabs with Ochre Active Underline */}
+          <div className="flex items-center gap-5 border-b border-[#3B6978]/10">
             <button
               type="button"
               onClick={() => setStudioTab('builder')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 studioTab === 'builder'
-                  ? 'bg-[#0F766E] text-white'
-                  : 'text-[#57534E] hover:text-[#0C0A09]'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[#3B6978]" />
               <span>{tr('מחולל כרטיסיות לשיעור', 'Card Deck Builder')}</span>
             </button>
             <button
               type="button"
               onClick={() => setStudioTab('attached')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 studioTab === 'attached'
-                  ? 'bg-[#0369A1] text-white'
-                  : 'text-[#57534E] hover:text-[#0C0A09]'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
-              <FileText className="h-3.5 w-3.5" />
+              <FileText className="h-3.5 w-3.5 text-[#3B6978]" />
               <span>{tr('כרטיסיות PDF מצורפות (2)', 'Attached PDF Decks (2)')}</span>
             </button>
           </div>
@@ -846,7 +846,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
               type="button"
               disabled={builtCards.length === 0}
               onClick={handlePrintDeck}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-45 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] disabled:opacity-45 whitespace-nowrap transition-colors"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>
@@ -861,7 +861,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
             type="button"
             onClick={onClose}
             aria-label={tr('סגור', 'Close')}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B6978]/15 bg-white text-[#5C6B70] hover:bg-[#FCFBF8] hover:text-[#264653]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -872,14 +872,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
       {studioTab === 'attached' ? (
         <div className="ci-no-print flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="mx-auto max-w-5xl space-y-5">
-            <div className="rounded-2xl border border-[#E7E5E4] bg-white p-5">
-              <h3 className="font-display text-base font-bold text-[#0C0A09]">
+            <div className="rounded-2xl border border-[#3B6978]/15 bg-white p-5">
+              <h3 className="font-display text-base font-bold text-[#264653]">
                 {tr(
                   'חבילות כרטיסיות מוכנות להדפסה (PDF מצורף)',
                   'Ready-to-Print PDF Card Decks (Attached)',
                 )}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+              <p className="mt-1 text-xs leading-relaxed text-[#5C6B70]">
                 {tr(
                   'שתי חבילות מקוריות ומעומדות להדפסה מיידית בסטודיו — כוללות איורים, קוד QR לכניסה לאפליקציה, קווי גזירה ומדריך למנחה.',
                   'Two original print-ready decks formatted for immediate studio printing — complete with illustrations, app QR code, cut lines, and facilitator notes.',
@@ -893,10 +893,10 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 return (
                   <div
                     key={deck.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#E7E5E4] bg-white p-5 space-y-4"
+                    className="flex flex-col justify-between rounded-2xl border border-[#3B6978]/15 bg-white p-5 space-y-4"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-medium text-[#57534E]">
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#5C6B70]">
                         <span style={{ color: deck.accentColor }} className="font-bold">
                           PDF
                         </span>
@@ -910,15 +910,15 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                         </span>
                       </div>
 
-                      <h4 className="font-display text-base font-bold text-[#0C0A09]">
+                      <h4 className="font-display text-base font-bold text-[#264653]">
                         {tr(deck.titleHe, deck.titleEn)}
                       </h4>
-                      <p className="text-xs leading-relaxed text-[#57534E]">
+                      <p className="text-xs leading-relaxed text-[#5C6B70]">
                         {tr(deck.subtitleHe, deck.subtitleEn)}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E7E5E4]">
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#3B6978]/15">
                       <a
                         href={deck.href}
                         download={deck.downloadName}
@@ -932,7 +932,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       <button
                         type="button"
                         onClick={() => setPreviewPdfId(isPreviewOpen ? null : deck.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] px-3 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#F0FDFA] whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs font-semibold text-[#222B2E] hover:bg-[#3B6978]/[0.06] whitespace-nowrap"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>
@@ -946,7 +946,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                         href={deck.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#E7E5E4] bg-white px-3 py-2 text-xs font-medium text-[#57534E] hover:text-[#0C0A09] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#3B6978]/15 bg-white px-3 py-2 text-xs font-medium text-[#5C6B70] hover:text-[#264653] whitespace-nowrap"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         <span>{tr('פתח בלשונית', 'Open Tab')}</span>
@@ -961,15 +961,15 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
               const activeDeck = ATTACHED_PRINTABLE_PDF_DECKS.find((d) => d.id === previewPdfId);
               if (!activeDeck) return null;
               return (
-                <div className="rounded-2xl border border-[#D6D3D1] bg-white overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-[#E7E5E4] px-4 py-2.5 bg-[#F7FAF9]">
-                    <span className="font-display text-xs font-bold text-[#0C0A09]">
+                <div className="rounded-2xl border border-[#3B6978]/15 bg-white overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-[#3B6978]/15 px-4 py-2.5 bg-[#FCFBF8]">
+                    <span className="font-display text-xs font-bold text-[#264653]">
                       {tr(activeDeck.titleHe, activeDeck.titleEn)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setPreviewPdfId(null)}
-                      className="rounded-lg p-1 text-[#57534E] hover:bg-white hover:text-[#0C0A09]"
+                      className="rounded-lg p-1 text-[#5C6B70] hover:bg-white hover:text-[#264653]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -987,14 +987,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
       ) : (
         <div className="flex flex-1 min-h-0 flex-col lg:flex-row">
           {/* Configurator Rail (Hidden on print) */}
-          <aside className="ci-no-print w-full shrink-0 overflow-y-auto border-b border-[#D6D3D1] bg-white p-4 space-y-5 lg:w-[370px] lg:border-b-0 lg:border-e">
+          <aside className="ci-no-print w-full shrink-0 overflow-y-auto border-b border-[#3B6978]/15 bg-white p-4 space-y-5 lg:w-[370px] lg:border-b-0 lg:border-e">
             {/* Active Set Banner */}
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#3B6978]/15 bg-[#3B6978]/[0.06] px-3 py-2.5">
               <div className="min-w-0">
-                <div className="text-[11px] font-medium text-[#0F766E]">
+                <div className="text-[11px] font-medium text-[#3B6978]">
                   {tr('מקור ברירת מחדל — הסט הפעיל', 'Default Source — Active Set')}
                 </div>
-                <div className="truncate font-display text-xs font-bold text-[#042F2E]">
+                <div className="truncate font-display text-xs font-bold text-[#264653]">
                   {pickText(activeSet.name)}
                 </div>
               </div>
@@ -1004,7 +1004,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   onClose();
                   openProfileSetSelector();
                 }}
-                className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#14B8A6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/40 whitespace-nowrap"
+                className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/35 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3B6978] hover:bg-[#3B6978]/12/40 whitespace-nowrap"
               >
                 <Layers className="h-3 w-3" />
                 <span>{tr('החלף סט', 'Switch Set')}</span>
@@ -1013,10 +1013,10 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
 
             {/* 1. Deck Content Type */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-[#0C0A09]">
+              <div className="text-xs font-bold text-[#264653]">
                 {tr('1. סוג הכרטיסיות להדפסה', '1. Card Deck Type')}
               </div>
-              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#F7FAF9] p-1 border border-[#E7E5E4]">
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#FCFBF8] p-1 border border-[#3B6978]/15">
                 {(
                   [
                     { id: 'reflection', he: 'רפלקציה', en: 'Reflection' },
@@ -1030,8 +1030,8 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                     onClick={() => setContentMode(item.id)}
                     className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       contentMode === item.id
-                        ? 'bg-[#0F766E] text-white'
-                        : 'text-[#57534E] hover:text-[#0C0A09]'
+                        ? 'bg-[#3B6978] text-white'
+                        : 'text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
                     {tr(item.he, item.en)}
@@ -1043,13 +1043,13 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
             {/* 2. Axis Selection */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0C0A09]">
+                <span className="text-xs font-bold text-[#264653]">
                   {tr('2. בחירת צירים (מתוך הסט הפעיל)', '2. Select Axes (Active Set)')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedAxisIds(activeAxes.map((a) => a.type))}
-                  className="text-[11px] font-semibold text-[#0F766E] hover:underline"
+                  className="text-[11px] font-semibold text-[#3B6978] hover:underline"
                 >
                   {tr('בחר הכל', 'Select All')}
                 </button>
@@ -1075,7 +1075,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-start text-xs font-semibold transition-colors ${
                         selected
                           ? ''
-                          : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F7FAF9]'
+                          : 'border-[#3B6978]/15 bg-white text-[#5C6B70] hover:bg-[#FCFBF8]'
                       }`}
                     >
                       <span className="truncate">
@@ -1090,9 +1090,9 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
 
             {/* 3. Parameters Picker (for Reflection / Combined) */}
             {(contentMode === 'reflection' || contentMode === 'combined') && (
-              <div className="space-y-2.5 border-t border-[#E7E5E4] pt-4">
+              <div className="space-y-2.5 border-t border-[#3B6978]/15 pt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#0C0A09]">
+                  <span className="text-xs font-bold text-[#264653]">
                     {tr('3. בחירת פרמטרים', '3. Select Parameters')} ({selectedParamIds.length})
                   </span>
                 </div>
@@ -1101,28 +1101,28 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   <button
                     type="button"
                     onClick={() => applyParamPreset('intro3')}
-                    className="rounded-lg border border-[#14B8A6]/50 bg-[#F0FDFA] px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60"
+                    className="rounded-lg border border-[#3B6978]/35/50 bg-[#3B6978]/[0.06] px-2.5 py-1 text-[11px] font-semibold text-[#3B6978] hover:bg-[#3B6978]/12"
                   >
                     {tr('היכרות (3 לציר)', 'Intro (3 / axis)')}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyParamPreset('expansion')}
-                    className="rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-medium text-[#1C1917] hover:bg-[#F0F9FF]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1 text-[11px] font-medium text-[#222B2E] hover:bg-[#F0F9FF]"
                   >
                     {tr('כולל הרחבה', '+ Expansion')}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyParamPreset('all')}
-                    className="rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-medium text-[#1C1917] hover:bg-[#F0F9FF]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1 text-[11px] font-medium text-[#222B2E] hover:bg-[#F0F9FF]"
                   >
                     {tr('כל הסט', 'All')}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyParamPreset('none')}
-                    className="rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1 text-[11px] font-medium text-[#57534E] hover:text-[#BE123C]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1 text-[11px] font-medium text-[#5C6B70] hover:text-[#BE123C]"
                   >
                     {tr('נקה', 'Clear')}
                   </button>
@@ -1138,19 +1138,19 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       return (
                         <div
                           key={ax.slotId}
-                          className="rounded-xl border border-[#E7E5E4] bg-[#FAF9F6]/60 overflow-hidden"
+                          className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8]/60 overflow-hidden"
                         >
                           <button
                             type="button"
                             onClick={() =>
                               setExpandedPickerAxis(isExpanded ? null : ax.type)
                             }
-                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-[#1C1917] hover:bg-white"
+                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-[#222B2E] hover:bg-white"
                           >
                             <span className="truncate">
                               {pickText(ax.letter)}. {pickText(ax.shortLabel)}
                             </span>
-                            <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-[#57534E] tabular-nums">
+                            <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-[#5C6B70] tabular-nums">
                               <span>
                                 {pickedCount}/{list.length}
                               </span>
@@ -1163,24 +1163,24 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                           </button>
 
                           {isExpanded && (
-                            <div className="max-h-44 overflow-y-auto border-t border-[#E7E5E4] bg-white p-2 space-y-1">
+                            <div className="max-h-44 overflow-y-auto border-t border-[#3B6978]/15 bg-white p-2 space-y-1">
                               {list.map((p, idx) => {
                                 const checked = selectedParamIds.includes(p.id);
                                 return (
                                   <label
                                     key={p.id}
-                                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-[#F7FAF9]"
+                                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-[#FCFBF8]"
                                   >
                                     <input
                                       type="checkbox"
                                       checked={checked}
                                       onChange={() => toggleParam(p.id)}
-                                      className="h-3.5 w-3.5 rounded accent-[#0F766E]"
+                                      className="h-3.5 w-3.5 rounded accent-[#3B6978]"
                                     />
-                                    <span className="font-mono-tabular text-[10px] text-[#78716C] w-5">
+                                    <span className="font-mono-tabular text-[10px] text-[#5C6B70]/80 w-5">
                                       {idx + 1}.
                                     </span>
-                                    <span className="truncate text-[#1C1917]">
+                                    <span className="truncate text-[#222B2E]">
                                       {pickText(p.title)}
                                     </span>
                                   </label>
@@ -1197,15 +1197,15 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
 
             {/* 4. Quotations Picker (for Quotes / Combined) */}
             {(contentMode === 'quotes' || contentMode === 'combined') && (
-              <div className="space-y-2.5 border-t border-[#E7E5E4] pt-4">
+              <div className="space-y-2.5 border-t border-[#3B6978]/15 pt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#0C0A09]">
+                  <span className="text-xs font-bold text-[#264653]">
                     {tr('ציטוטים והשראה לשיעור', 'Class Quotations')} ({selectedQuoteIds.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowAddCustomQuote((s) => !s)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3B6978] hover:underline"
                   >
                     <Plus className="h-3 w-3" />
                     <span>{tr('הוסף ציטוט אישי', 'Add Custom')}</span>
@@ -1223,14 +1223,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   <button
                     type="button"
                     onClick={() => applyQuotePreset('all')}
-                    className="rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-medium text-[#1C1917]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1 text-[11px] font-medium text-[#222B2E]"
                   >
                     {tr('+ כאן ועכשיו', '+ Here & Now')}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyQuotePreset('none')}
-                    className="rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1 text-[11px] font-medium text-[#57534E]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1 text-[11px] font-medium text-[#5C6B70]"
                   >
                     {tr('נקה', 'Clear')}
                   </button>
@@ -1239,12 +1239,12 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 {showAddCustomQuote && (
                   <form
                     onSubmit={handleAddCustomQuote}
-                    className="space-y-2 rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-3"
+                    className="space-y-2 rounded-xl border border-[#3B6978]/35/45 bg-[#3B6978]/[0.06] p-3"
                   >
                     <select
                       value={customAxisId}
                       onChange={(e) => setCustomAxisId(e.target.value as ReflectionAxisId)}
-                      className="w-full rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-xs text-[#1C1917]"
+                      className="w-full rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1.5 text-xs text-[#222B2E]"
                     >
                       {activeAxes.map((ax) => (
                         <option key={ax.slotId} value={ax.type}>
@@ -1257,34 +1257,34 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       value={customTitle}
                       onChange={(e) => setCustomTitle(e.target.value)}
                       placeholder={tr('כותרת קצרה לקלף...', 'Short card title...')}
-                      className="w-full rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-xs text-[#1C1917]"
+                      className="w-full rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1.5 text-xs text-[#222B2E]"
                     />
                     <textarea
                       rows={2}
                       value={customQuoteText}
                       onChange={(e) => setCustomQuoteText(e.target.value)}
                       placeholder={tr('טקסט הציטוט או ההנחיה לשיעור...', 'Quote or class prompt text...')}
-                      className="w-full rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-xs text-[#1C1917]"
+                      className="w-full rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1.5 text-xs text-[#222B2E]"
                     />
                     <input
                       type="text"
                       value={customAuthor}
                       onChange={(e) => setCustomAuthor(e.target.value)}
                       placeholder={tr('מחבר/ת או מקור (אופציונלי)...', 'Author or source (optional)...')}
-                      className="w-full rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-xs text-[#1C1917]"
+                      className="w-full rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1.5 text-xs text-[#222B2E]"
                     />
                     <div className="flex justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => setShowAddCustomQuote(false)}
-                        className="rounded-lg px-2.5 py-1 text-xs text-[#57534E]"
+                        className="rounded-lg px-2.5 py-1 text-xs text-[#5C6B70]"
                       >
                         {tr('ביטול', 'Cancel')}
                       </button>
                       <button
                         type="submit"
                         disabled={!customQuoteText.trim()}
-                        className="rounded-lg bg-[#0F766E] px-3 py-1 text-xs font-semibold text-white disabled:opacity-45"
+                        className="rounded-lg bg-[#3B6978] px-3 py-1 text-xs font-semibold text-white disabled:opacity-45"
                       >
                         {tr('הוסף לסט', 'Add Card')}
                       </button>
@@ -1292,7 +1292,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   </form>
                 )}
 
-                <div className="max-h-48 overflow-y-auto space-y-1 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6]/60 p-2">
+                <div className="max-h-48 overflow-y-auto space-y-1 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8]/60 p-2">
                   {allQuotes
                     .filter((q) => selectedAxisIds.includes(q.axisId))
                     .map((q) => {
@@ -1309,10 +1309,10 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                             className="mt-0.5 h-3.5 w-3.5 rounded accent-[#0369A1]"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate font-semibold text-[#1C1917]">
+                            <div className="truncate font-semibold text-[#222B2E]">
                               {isHe ? q.titleHe : q.titleEn}
                             </div>
-                            <div className="truncate text-[10px] text-[#57534E]">
+                            <div className="truncate text-[10px] text-[#5C6B70]">
                               {isHe ? q.authorHe : q.authorEn}
                             </div>
                           </div>
@@ -1324,8 +1324,8 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
             )}
 
             {/* 5. Print Appearance & Layout */}
-            <div className="space-y-3 border-t border-[#E7E5E4] pt-4">
-              <div className="text-xs font-bold text-[#0C0A09]">
+            <div className="space-y-3 border-t border-[#3B6978]/15 pt-4">
+              <div className="text-xs font-bold text-[#264653]">
                 {tr('עיצוב ופריסת הדפסה (A4)', 'Print Palette & A4 Layout')}
               </div>
 
@@ -1335,8 +1335,8 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   onClick={() => setColorMode('simple_color')}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
                     colorMode === 'simple_color'
-                      ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
-                      : 'border-[#E7E5E4] bg-white text-[#57534E]'
+                      ? 'border-[#3B6978] bg-[#3B6978]/[0.06] text-[#3B6978]'
+                      : 'border-[#3B6978]/15 bg-white text-[#5C6B70]'
                   }`}
                 >
                   <Palette className="h-3.5 w-3.5" />
@@ -1348,7 +1348,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
                     colorMode === 'bw'
                       ? 'border-[#18181B] bg-[#18181B] text-white'
-                      : 'border-[#E7E5E4] bg-white text-[#57534E]'
+                      : 'border-[#3B6978]/15 bg-white text-[#5C6B70]'
                   }`}
                 >
                   <Quote className="h-3.5 w-3.5" />
@@ -1363,7 +1363,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
                     pageLayout === '2_per_page'
                       ? 'border-[#0369A1] bg-[#F0F9FF] text-[#0369A1]'
-                      : 'border-[#E7E5E4] bg-white text-[#57534E]'
+                      : 'border-[#3B6978]/15 bg-white text-[#5C6B70]'
                   }`}
                 >
                   <Rows2 className="h-3.5 w-3.5" />
@@ -1375,7 +1375,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
                     pageLayout === '4_per_page'
                       ? 'border-[#0369A1] bg-[#F0F9FF] text-[#0369A1]'
-                      : 'border-[#E7E5E4] bg-white text-[#57534E]'
+                      : 'border-[#3B6978]/15 bg-white text-[#5C6B70]'
                   }`}
                 >
                   <Grid2x2 className="h-3.5 w-3.5" />
@@ -1383,13 +1383,13 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 </button>
               </div>
 
-              <div className="space-y-1.5 text-xs text-[#1C1917]">
+              <div className="space-y-1.5 text-xs text-[#222B2E]">
                 <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={bilingualMode}
                     onChange={(e) => setBilingualMode(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded accent-[#0F766E]"
+                    className="h-3.5 w-3.5 rounded accent-[#3B6978]"
                   />
                   <span>{tr('טקסט דו-לשוני על הקלף', 'Bilingual card text')}</span>
                 </label>
@@ -1399,7 +1399,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                     type="checkbox"
                     checked={includeCoverIndex}
                     onChange={(e) => setIncludeCoverIndex(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded accent-[#0F766E]"
+                    className="h-3.5 w-3.5 rounded accent-[#3B6978]"
                   />
                   <span>
                     {tr('כלול עמוד הנחיה ואינדקס למנחה', 'Include Facilitator Guide & Index page')}
@@ -1413,10 +1413,10 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
           <div className="flex-1 overflow-y-auto bg-[#ECEAE4] p-4 sm:p-6">
             {builtCards.length === 0 ? (
               <div className="ci-no-print mx-auto mt-12 max-w-md rounded-2xl border border-dashed border-[#A8A29E] bg-white p-8 text-center space-y-3">
-                <p className="font-display text-sm font-bold text-[#0C0A09]">
+                <p className="font-display text-sm font-bold text-[#264653]">
                   {tr('לא נבחרו כרטיסיות להדפסה', 'No cards selected for printing')}
                 </p>
-                <p className="text-xs text-[#57534E]">
+                <p className="text-xs text-[#5C6B70]">
                   {tr(
                     'בחר לפחות ציר אחד ופרמטרים או ציטוטים מהתפריט כדי ליצור גיליונות A4 מוכנים להדפסה.',
                     'Select at least one axis and parameters or quotations to generate print-ready A4 sheets.',
@@ -1425,7 +1425,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
               </div>
             ) : (
               <div className="mx-auto max-w-[210mm] space-y-6">
-                <div className="ci-no-print flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
+                <div className="ci-no-print flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C6B70]">
                   <span>
                     {tr(
                       'תצוגה מקדימה להדפסה: {cards} כרטיסיות · {pages} עמודי A4',
@@ -1445,26 +1445,26 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
 
                 {/* Optional Page 1: Facilitator Cover & Card Index */}
                 {includeCoverIndex && (
-                  <section className="ci-print-sheet rounded-xl border border-[#D6D3D1] bg-white p-7 shadow-sm space-y-5">
+                  <section className="ci-print-sheet rounded-xl border border-[#3B6978]/15 bg-white p-7 shadow-sm space-y-5">
                     <div className="border-b-2 border-[#18181B] pb-3 flex items-end justify-between gap-4">
                       <div>
-                        <div className="text-[10px] font-semibold tracking-wider text-[#57534E]">
+                        <div className="text-[10px] font-semibold tracking-wider text-[#5C6B70]">
                           EYE-on-CI · {pickText(activeSet.name)}
                         </div>
-                        <h1 className="font-display text-xl font-bold text-[#0C0A09] mt-0.5">
+                        <h1 className="font-display text-xl font-bold text-[#264653] mt-0.5">
                           {tr(
                             'ערכה פיזית לשיעור: קלפי רפלקציה והשראה',
                             'Physical Class Deck: Reflection & Quotation Cards',
                           )}
                         </h1>
                       </div>
-                      <div className="text-end text-xs font-semibold text-[#57534E] tabular-nums">
+                      <div className="text-end text-xs font-semibold text-[#5C6B70] tabular-nums">
                         {tr('{cards} קלפים', '{cards} cards', { cards: builtCards.length })}
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#D6D3D1] bg-[#FAF9F6] p-4 space-y-1.5 text-xs leading-relaxed text-[#1C1917]">
-                      <div className="font-display font-bold text-[#0C0A09]">
+                    <div className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-4 space-y-1.5 text-xs leading-relaxed text-[#222B2E]">
+                      <div className="font-display font-bold text-[#264653]">
                         {tr('הנחיה למנחה ואופני שימוש', 'Facilitator Guide & Class Formats')}
                       </div>
                       <p>
@@ -1481,7 +1481,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       </p>
                     </div>
 
-                    <div className="overflow-hidden rounded-xl border border-[#D6D3D1]">
+                    <div className="overflow-hidden rounded-xl border border-[#3B6978]/15">
                       <table className="w-full text-start text-[11px]">
                         <thead className="bg-[#18181B] text-white">
                           <tr>
@@ -1501,14 +1501,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                           {builtCards.map((c) => {
                             const pal = getPalette(c.axisId);
                             return (
-                              <tr key={c.id} className="even:bg-[#FAF9F6]">
+                              <tr key={c.id} className="even:bg-[#FCFBF8]">
                                 <td className="px-2.5 py-1.5 font-mono-tabular font-bold text-[#111827]">
                                   {c.indexNumber}
                                 </td>
                                 <td className="px-2.5 py-1.5 font-semibold" style={{ color: pal.accent }}>
                                   {pickText(c.axis.letter)}. {pickText(c.axis.shortLabel)}
                                 </td>
-                                <td className="px-2.5 py-1.5 font-semibold text-[#0C0A09]">
+                                <td className="px-2.5 py-1.5 font-semibold text-[#264653]">
                                   {c.kind === 'reflection' && c.param
                                     ? pickText(c.param.title)
                                     : c.quote
@@ -1517,7 +1517,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                                         : c.quote.titleEn
                                       : ''}
                                 </td>
-                                <td className="px-2.5 py-1.5 text-[#57534E]">
+                                <td className="px-2.5 py-1.5 text-[#5C6B70]">
                                   {c.kind === 'reflection' && c.param
                                     ? pickText(c.param.flowDesc)
                                     : c.quote
@@ -1533,7 +1533,7 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                       </table>
                     </div>
 
-                    <div className="pt-2 text-center text-[10px] text-[#57534E]">
+                    <div className="pt-2 text-center text-[10px] text-[#5C6B70]">
                       CC BY-NC-SA · Zohar Rabinovitch · zoharrb@gmail.com
                     </div>
                   </section>
@@ -1543,14 +1543,14 @@ export const PrintableMaterialsModal: React.FC<PrintableMaterialsModalProps> = (
                 {paginatedCardSheets.map((sheetCards, sheetIdx) => (
                   <section
                     key={sheetIdx}
-                    className="ci-print-sheet rounded-xl border border-[#D6D3D1] bg-white p-5 shadow-sm"
+                    className="ci-print-sheet rounded-xl border border-[#3B6978]/15 bg-white p-5 shadow-sm"
                   >
                     {pageLayout === '2_per_page' ? (
                       <div className="flex flex-col justify-between gap-3">
                         {sheetCards.map((card, idx) => (
                           <React.Fragment key={card.id}>
                             {idx > 0 && (
-                              <div className="flex items-center gap-2 py-1 text-[10px] text-[#78716C]">
+                              <div className="flex items-center gap-2 py-1 text-[10px] text-[#5C6B70]/80">
                                 <div className="h-px flex-1 border-t border-dashed border-[#A8A29E]" />
                                 <Scissors className="h-3 w-3 shrink-0" />
                                 <span>{tr('גזירה / CUT HERE', 'CUT HERE')}</span>

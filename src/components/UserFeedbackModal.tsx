@@ -104,26 +104,26 @@ export const UserFeedbackModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => setFeedbackOpen(false)}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#3B6978]/15 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#3B6978]/12 bg-[#FCFBF8] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#0F766E]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#3B6978]/15 bg-white text-[#3B6978]">
               <MessageSquarePlus className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-[#0C0A09]">
+              <h2 className="font-display text-lg font-bold text-[#264653]">
                 {tr('משוב משתמש והצעות לפיתוח', 'User Feedback & Suggestions')}
               </h2>
-              <p className="text-xs text-[#57534E]">
+              <p className="text-xs text-[#5C6B70]">
                 {siteConfig.brandName} · {tr('מסך נוכחי:', 'Screen:')} {activeTab}
               </p>
             </div>
@@ -131,7 +131,7 @@ export const UserFeedbackModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setFeedbackOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white text-[#57534E] hover:text-[#0C0A09]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#3B6978]/15 bg-white text-[#5C6B70] hover:text-[#264653]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -141,7 +141,7 @@ export const UserFeedbackModal: React.FC = () => {
         {/* Scrollable Content */}
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {!isVerified ? (
-            <div className="space-y-3 rounded-xl border border-[#DCE8F5] bg-[#F0F7FF]/60 p-4">
+            <div className="space-y-3 rounded-xl border border-[#3B6978]/15 bg-[#F0F7FF]/60 p-4">
               <p className="text-xs leading-relaxed text-[#1E293B]">
                 {tr(
                   'כדי לשמור את המשוב בענן בצורה מאובטחת ולאפשר לצוות להגיב אליך, יש להתחבר תחילה עם חשבון Google (הנתונים המקומיים שלך יישארו כפי שהם).',
@@ -172,7 +172,7 @@ export const UserFeedbackModal: React.FC = () => {
                   maxLength={120}
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export const UserFeedbackModal: React.FC = () => {
                       className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                         active
                           ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                          : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
+                          : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#475569] hover:bg-[#F0F7FF]'
                       }`}
                     >
                       {tr(opt.labelHe, opt.labelEn)}
@@ -242,7 +242,7 @@ export const UserFeedbackModal: React.FC = () => {
                   'ספר/י לנו מה עובד לך היטב, מה חסר, איזו כרטיסיית תרגול תרצה/י לראות או על תקלה שנתקלת בה...',
                   'Share what feels helpful, ideas for new practice cards, or any bug you noticed...',
                 )}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -263,7 +263,7 @@ export const UserFeedbackModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFeedbackOpen(false)}
-                className="rounded-xl border border-[#DCE8F5] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+                className="rounded-xl border border-[#3B6978]/15 px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
               >
                 {tr('סגור', 'Close')}
               </button>
@@ -284,11 +284,11 @@ export const UserFeedbackModal: React.FC = () => {
 
           {/* User's own feedback history */}
           {isVerified && ownFeedbacks.length > 0 && (
-            <div className="border-t border-[#DCE8F5] pt-4 space-y-2.5">
+            <div className="border-t border-[#3B6978]/15 pt-4 space-y-2.5">
               <h3 className="font-display text-xs font-bold text-[#1E293B]">
                 {tr('המשובים ששלחת לאחרונה', 'Your Submitted Feedback')} ({ownFeedbacks.length})
               </h3>
-              <div className="divide-y divide-[#DCE8F5] rounded-xl border border-[#DCE8F5] bg-[#FBFDFF]">
+              <div className="divide-y divide-[#DCE8F5] rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8]">
                 {ownFeedbacks.slice(0, 5).map((fb) => {
                   const st = getStatusMeta(fb.status, tr);
                   return (
@@ -303,7 +303,7 @@ export const UserFeedbackModal: React.FC = () => {
                       </div>
                       <p className="text-xs leading-relaxed text-[#1E293B]">{fb.message}</p>
                       {fb.managerNote && (
-                        <div className="rounded-lg border border-[#DCE8F5] bg-white px-3 py-2 text-xs text-[#3730A3]">
+                        <div className="rounded-lg border border-[#3B6978]/15 bg-white px-3 py-2 text-xs text-[#3730A3]">
                           <strong className="font-semibold">
                             {tr('תגובת מנהל:', 'Manager Reply:')}{' '}
                           </strong>

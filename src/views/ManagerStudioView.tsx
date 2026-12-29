@@ -201,7 +201,7 @@ export const ManagerStudioView: React.FC = () => {
 
   if (!isActiveManager || !authUser?.email) {
     return (
-      <div className="rounded-2xl border border-[#DCE8F5] bg-white p-8 text-center">
+      <div className="rounded-2xl border border-[#3B6978]/15 bg-white p-8 text-center">
         <Shield className="mx-auto h-8 w-8 text-[#94A3B8]" />
         <h1 className="mt-3 text-base font-semibold text-[#1E293B]">
           {tr('גישה למנהלים מורשים בלבד', 'Authorized Manager Access Required')}
@@ -581,20 +581,20 @@ export const ManagerStudioView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Studio Header */}
-      <section className="rounded-2xl border border-[#DCE8F5] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <section className="space-y-4 border-b border-[#3B6978]/12 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold text-[#4F46E5]">
+            <div className="text-xs font-semibold text-[#3B6978]">
               {isSuperManager
                 ? tr('סופר-מנהל (Super Manager)', 'Super Manager Console')
                 : tr('מנהל תוכן (Content Manager)', 'Content Manager Studio')}
               {' · '}
               <span>{authorEmail}</span>
             </div>
-            <h1 className="font-display mt-1 text-xl font-bold text-[#3730A3]">
+            <h1 className="font-display mt-1 text-2xl font-bold text-[#264653]">
               {tr('סטודיו ניהול התוכן והמקורות', 'Manager Content & NotebookLM Studio')}
             </h1>
-            <p className="mt-0.5 text-xs text-[#475569]">
+            <p className="mt-0.5 text-xs text-[#5C6B70]">
               {tr(
                 'כל פרסום מתעדכן מיידית בקטלוג המשותף לכל משתמשי האפליקציה.',
                 'Published recommendations, guides, inquiries, and flashcards go live immediately for all users.',
@@ -602,82 +602,91 @@ export const ManagerStudioView: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openGuideTopic('GUIDE_MANAGER_WORKFLOW')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE8F5] bg-[#F0F7FF] px-3 py-1.5 text-xs font-semibold text-[#2A82C5] hover:bg-[#DCE8F5]/60 whitespace-nowrap"
-            >
-              <Info className="h-3.5 w-3.5" />
-              <span>{tr('מדריך למנהל תוכן', 'Manager Guide')}</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => openGuideTopic('GUIDE_MANAGER_WORKFLOW')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/20 bg-[#3B6978]/[0.06] px-3.5 py-1.5 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/12 whitespace-nowrap transition-colors"
+          >
+            <Info className="h-3.5 w-3.5" />
+            <span>{tr('מדריך למנהל תוכן', 'Manager Guide')}</span>
+          </button>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-1">
+        {/* Clean Text-Only Studio Tabs with Ochre Active Underline */}
+        <div className="flex flex-wrap items-center gap-5 border-b border-[#3B6978]/10">
+          <button
+            type="button"
+            onClick={() => setTab('content')}
+            className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              tab === 'content'
+                ? 'border-[#D8A458] text-[#264653]'
+                : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            {tr('תוכן וכרטיסיות', 'Cards & Content')}
+          </button>
+
+          {managerPrivileges.editRecommendationsAndGuides && (
             <button
               type="button"
-              onClick={() => setTab('content')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                tab === 'content' ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white'
+              onClick={() => setTab('titles')}
+              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                tab === 'titles'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              {tr('תוכן וכרטיסיות', 'Cards & Content')}
+              <Heading className="h-3.5 w-3.5" />
+              {tr('כותרות ואודות', 'Titles & About')}
             </button>
+          )}
 
-            {managerPrivileges.editRecommendationsAndGuides && (
-              <button
-                type="button"
-                onClick={() => setTab('titles')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                  tab === 'titles' ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white'
-                }`}
-              >
-                <Heading className="h-3.5 w-3.5" />
-                {tr('כותרות ואודות', 'Titles & About')}
-              </button>
-            )}
+          <button
+            type="button"
+            onClick={() => setTab('feedback')}
+            className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              tab === 'feedback'
+                ? 'border-[#D8A458] text-[#264653]'
+                : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
+            }`}
+          >
+            <Inbox className="h-3.5 w-3.5" />
+            <span>{tr('משובי משתמשים', 'User Feedback')}</span>
+            <span className="font-mono-tabular opacity-85">
+              ({allFeedbacks.filter((f) => f.status === 'new').length})
+            </span>
+          </button>
 
+          {managerPrivileges.importTextAndNotebookLM && (
             <button
               type="button"
-              onClick={() => setTab('feedback')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                tab === 'feedback' ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white'
+              onClick={() => setTab('import')}
+              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                tab === 'import'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
-              <Inbox className="h-3.5 w-3.5" />
-              <span>{tr('משובי משתמשים', 'User Feedback')}</span>
-              <span className="font-mono-tabular opacity-85">
-                ({allFeedbacks.filter((f) => f.status === 'new').length})
-              </span>
+              <FileText className="h-3.5 w-3.5" />
+              {tr('NotebookLM ו-Docs', 'NotebookLM & Docs')}
             </button>
+          )}
 
-            {managerPrivileges.importTextAndNotebookLM && (
-              <button
-                type="button"
-                onClick={() => setTab('import')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                  tab === 'import' ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white'
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5" />
-                {tr('NotebookLM ו-Docs', 'NotebookLM & Docs')}
-              </button>
-            )}
-
-            {isSuperManager && (
-              <button
-                type="button"
-                onClick={() => setTab('roster')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                  tab === 'roster' ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-white'
-                }`}
-              >
-                <Users className="h-3.5 w-3.5" />
-                {tr('מנהלים והרשאות', 'Managers & Roles')}
-              </button>
-            )}
-            </div>
-          </div>
+          {isSuperManager && (
+            <button
+              type="button"
+              onClick={() => setTab('roster')}
+              className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-1 pb-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                tab === 'roster'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              {tr('מנהלים והרשאות', 'Managers & Roles')}
+            </button>
+          )}
         </div>
 
         {statusMsg && (
@@ -697,17 +706,17 @@ export const ManagerStudioView: React.FC = () => {
       {tab === 'content' && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Selector */}
-          <aside className="space-y-4 rounded-2xl border border-[#DCE8F5] bg-white p-5 lg:col-span-4">
-            <div className="flex flex-wrap gap-1.5">
+          <aside className="space-y-4 rounded-3xl border border-[#3B6978]/15 bg-white/80 p-5 lg:col-span-4">
+            <div className="flex flex-wrap gap-3.5 border-b border-[#3B6978]/10">
               {managerPrivileges.editRecommendationsAndGuides && (
                 <>
                   <button
                     type="button"
                     onClick={() => setContentKind('recommendation')}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap ${
+                    className={`-mb-px border-b-2 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                       contentKind === 'recommendation'
-                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                        : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569]'
+                        ? 'border-[#D8A458] text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
                     {tr('כרטיסיות תרגול', 'Practice Cards')}
@@ -715,10 +724,10 @@ export const ManagerStudioView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setContentKind('guide')}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap ${
+                    className={`-mb-px border-b-2 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                       contentKind === 'guide'
-                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                        : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569]'
+                        ? 'border-[#D8A458] text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
                     {tr('מדריכי ⓘ', 'Guide Topics')}
@@ -726,10 +735,10 @@ export const ManagerStudioView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setContentKind('matrix')}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap ${
+                    className={`-mb-px border-b-2 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                       contentKind === 'matrix'
-                        ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                        : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569]'
+                        ? 'border-[#D8A458] text-[#264653]'
+                        : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                     }`}
                   >
                     {tr('דגשי מטריצה (120)', 'Matrix Highlights (120)')}
@@ -740,10 +749,10 @@ export const ManagerStudioView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setContentKind('inquiry')}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap ${
+                  className={`-mb-px border-b-2 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                     contentKind === 'inquiry'
-                      ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                      : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569]'
+                      ? 'border-[#D8A458] text-[#264653]'
+                      : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                   }`}
                 >
                   {tr('דיאלוגים וכרטיסיות לימוד', 'Inquiries & Flashcards')}
@@ -798,7 +807,7 @@ export const ManagerStudioView: React.FC = () => {
                     .map((r) => (
                     <div
                       key={r.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2"
                     >
                       <button
                         type="button"
@@ -869,7 +878,7 @@ export const ManagerStudioView: React.FC = () => {
                   {inquiries.map((inq) => (
                     <div
                       key={inq.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2"
                     >
                       <button
                         type="button"
@@ -915,7 +924,7 @@ export const ManagerStudioView: React.FC = () => {
                     className={`w-full rounded-xl border px-3 py-2 text-start text-xs font-medium ${
                       guideDraft.id === g.id
                         ? 'border-[#4F46E5] bg-[#F0F7FF] text-[#4F46E5]'
-                        : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#1E293B]'
+                        : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#1E293B]'
                     }`}
                   >
                     {pickCuratedString(language, g.titleHe, g.titleEn, g.translations, 'title')}
@@ -933,7 +942,7 @@ export const ManagerStudioView: React.FC = () => {
                     value={matrixSearchQuery}
                     onChange={(e) => setMatrixSearchQuery(e.target.value)}
                     placeholder={tr('חפש מתוך 120 מושגים...', 'Search 120 concepts...')}
-                    className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-1.5 ps-8 pe-7 text-xs"
+                    className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] py-1.5 ps-8 pe-7 text-xs"
                   />
                   {matrixSearchQuery && (
                     <button
@@ -949,7 +958,7 @@ export const ManagerStudioView: React.FC = () => {
                 <select
                   value={matrixFilterAxis}
                   onChange={(e) => setMatrixFilterAxis(e.target.value as 'all' | ReflectionAxisId)}
-                  className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-1.5 text-xs"
+                  className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-1.5 text-xs"
                 >
                   <option value="all">
                     {tr('כל 4 הצירים ({count})', 'All 4 Axes ({count})', {
@@ -975,14 +984,14 @@ export const ManagerStudioView: React.FC = () => {
                         className={`w-full rounded-xl border px-3 py-2 text-start text-xs ${
                           active
                             ? 'border-[#4F46E5] bg-[#F0F7FF] font-semibold text-[#312E81]'
-                            : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#1E293B]'
+                            : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#1E293B]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate">
                             #{p.order ?? p.index} {pickText(p.title)}
                           </span>
-                          {note?.highlighted && <span className="text-[#D97706]">★</span>}
+                          {note?.highlighted && <span className="text-[#9E6F2B]">★</span>}
                         </div>
                         <div className="mt-0.5 text-[10px] text-[#64748B]">
                           {getAxisShortLabel(p.axisId)}
@@ -996,7 +1005,7 @@ export const ManagerStudioView: React.FC = () => {
           </aside>
 
           {/* Right Form Editor */}
-          <section className="rounded-2xl border border-[#DCE8F5] bg-white p-6 lg:col-span-8">
+          <section className="rounded-2xl border border-[#3B6978]/15 bg-white p-6 lg:col-span-8">
             {contentKind === 'recommendation' && (
               <form onSubmit={handlePublishRec} className="space-y-4">
                 <h2 className="text-base font-semibold text-[#1E293B]">
@@ -1011,7 +1020,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={recForm.shortTitle}
                       onChange={(e) => setRecForm({ ...recForm, shortTitle: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1021,7 +1030,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={recForm.shortTitleEn}
                       onChange={(e) => setRecForm({ ...recForm, shortTitleEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1034,7 +1043,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={recForm.subtitleTag}
                       onChange={(e) => setRecForm({ ...recForm, subtitleTag: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1044,7 +1053,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={recForm.subtitleTagEn}
                       onChange={(e) => setRecForm({ ...recForm, subtitleTagEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1054,7 +1063,7 @@ export const ManagerStudioView: React.FC = () => {
                       onChange={(e) =>
                         setRecForm({ ...recForm, axisType: e.target.value as SomaticAxisType })
                       }
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     >
                       {!activeAxes.some((a) => a.type === recForm.axisType) && (
                         <option value={recForm.axisType}>{recForm.axisType} (Legacy)</option>
@@ -1079,7 +1088,7 @@ export const ManagerStudioView: React.FC = () => {
                       value={recForm.summaryPreview}
                       onChange={(e) => setRecForm({ ...recForm, summaryPreview: e.target.value })}
                       placeholder={tr('למשל: 4 דקות כוונון סנסורי לפני ג׳אם', 'e.g. 4-min sensory tuning before jam')}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1095,7 +1104,7 @@ export const ManagerStudioView: React.FC = () => {
                           hasInteractivePractice: Boolean(e.target.value) || recForm.hasInteractivePractice,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     >
                       <option value="">{tr('אוטומטי לפי ציר', 'Auto by Axis')}</option>
                       {Object.values(GUIDED_SCORES).map((sc) => (
@@ -1105,7 +1114,7 @@ export const ManagerStudioView: React.FC = () => {
                       ))}
                     </select>
                   </div>
-                  <label className="flex items-center gap-2.5 rounded-xl border border-[#DCE8F5] bg-teal-50/50 px-3.5 py-2.5 text-xs font-medium text-[#0F766E]">
+                  <label className="flex items-center gap-2.5 rounded-xl border border-[#3B6978]/15 bg-[#3B6978]/[0.06]/50 px-3.5 py-2.5 text-xs font-medium text-[#3B6978]">
                     <input
                       type="checkbox"
                       checked={Boolean(recForm.hasInteractivePractice)}
@@ -1130,7 +1139,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={4}
                       value={recForm.fullExplanation}
                       onChange={(e) => setRecForm({ ...recForm, fullExplanation: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                     />
                   </div>
                   <div>
@@ -1140,7 +1149,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={4}
                       value={recForm.fullExplanationEn}
                       onChange={(e) => setRecForm({ ...recForm, fullExplanationEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                     />
                   </div>
                 </div>
@@ -1156,7 +1165,7 @@ export const ManagerStudioView: React.FC = () => {
                       onChange={(e) =>
                         setRecForm({ ...recForm, practicalSteps: e.target.value.split('\n') })
                       }
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                   <div>
@@ -1169,7 +1178,7 @@ export const ManagerStudioView: React.FC = () => {
                       onChange={(e) =>
                         setRecForm({ ...recForm, practicalStepsEn: e.target.value.split('\n') })
                       }
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                 </div>
@@ -1182,14 +1191,14 @@ export const ManagerStudioView: React.FC = () => {
                       value={recForm.quoteText}
                       onChange={(e) => setRecForm({ ...recForm, quoteText: e.target.value })}
                       placeholder="Quote text"
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs"
                     />
                     <input
                       type="text"
                       value={recForm.quoteAuthor}
                       onChange={(e) => setRecForm({ ...recForm, quoteAuthor: e.target.value })}
                       placeholder="Author"
-                      className="mt-1.5 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs"
                     />
                   </div>
                   <div>
@@ -1199,14 +1208,14 @@ export const ManagerStudioView: React.FC = () => {
                       value={recForm.quoteTextEn}
                       onChange={(e) => setRecForm({ ...recForm, quoteTextEn: e.target.value })}
                       placeholder="Quote text (EN)"
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs"
                     />
                     <input
                       type="text"
                       value={recForm.quoteAuthorEn}
                       onChange={(e) => setRecForm({ ...recForm, quoteAuthorEn: e.target.value })}
                       placeholder="Author (EN)"
-                      className="mt-1.5 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs"
                     />
                   </div>
                 </div>
@@ -1237,7 +1246,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={inqForm.title}
                       onChange={(e) => setInqForm({ ...inqForm, title: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1247,7 +1256,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={inqForm.titleEn || ''}
                       onChange={(e) => setInqForm({ ...inqForm, titleEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1260,7 +1269,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={2}
                       value={inqForm.relatedStudyQuestion}
                       onChange={(e) => setInqForm({ ...inqForm, relatedStudyQuestion: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                   <div>
@@ -1270,7 +1279,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={2}
                       value={inqForm.relatedStudyQuestionEn || ''}
                       onChange={(e) => setInqForm({ ...inqForm, relatedStudyQuestionEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                 </div>
@@ -1283,7 +1292,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={2}
                       value={inqForm.somaticPrinciple}
                       onChange={(e) => setInqForm({ ...inqForm, somaticPrinciple: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                   <div>
@@ -1293,7 +1302,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={2}
                       value={inqForm.somaticPrincipleEn || ''}
                       onChange={(e) => setInqForm({ ...inqForm, somaticPrincipleEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                 </div>
@@ -1306,7 +1315,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={2}
                       value={inqForm.initialGuidePrompt || ''}
                       onChange={(e) => setInqForm({ ...inqForm, initialGuidePrompt: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                   <div>
@@ -1315,7 +1324,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={inqForm.authorReference}
                       onChange={(e) => setInqForm({ ...inqForm, authorReference: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1345,7 +1354,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={guideDraft.titleHe}
                       onChange={(e) => setGuideDraft({ ...guideDraft, titleHe: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
@@ -1355,7 +1364,7 @@ export const ManagerStudioView: React.FC = () => {
                       type="text"
                       value={guideDraft.titleEn}
                       onChange={(e) => setGuideDraft({ ...guideDraft, titleEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1367,7 +1376,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={4}
                       value={guideDraft.explanationHe}
                       onChange={(e) => setGuideDraft({ ...guideDraft, explanationHe: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                     />
                   </div>
                   <div>
@@ -1377,7 +1386,7 @@ export const ManagerStudioView: React.FC = () => {
                       rows={4}
                       value={guideDraft.explanationEn}
                       onChange={(e) => setGuideDraft({ ...guideDraft, explanationEn: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                     />
                   </div>
                 </div>
@@ -1404,7 +1413,7 @@ export const ManagerStudioView: React.FC = () => {
                   </h2>
                 </div>
 
-                <div className="grid gap-2.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-4 text-xs sm:grid-cols-3">
+                <div className="grid gap-2.5 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-4 text-xs sm:grid-cols-3">
                   <div>
                     <div className="font-semibold text-[#2A82C5]">Under</div>
                     <p className="mt-1 text-[#475569]">
@@ -1412,20 +1421,20 @@ export const ManagerStudioView: React.FC = () => {
                     </p>
                   </div>
                   <div>
-                    <div className="font-semibold text-[#0F766E]">Flow</div>
+                    <div className="font-semibold text-[#3B6978]">Flow</div>
                     <p className="mt-1 text-[#475569]">
                       {pickText(activeMatrixParam.flowDesc)}
                     </p>
                   </div>
                   <div>
-                    <div className="font-semibold text-[#D97706]">Over</div>
+                    <div className="font-semibold text-[#9E6F2B]">Over</div>
                     <p className="mt-1 text-[#475569]">
                       {pickText(activeMatrixParam.overDesc)}
                     </p>
                   </div>
                 </div>
 
-                <label className="flex items-center gap-2.5 rounded-xl border border-[#DCE8F5] bg-amber-50/50 px-3.5 py-2.5 text-xs font-semibold text-[#92400E]">
+                <label className="flex items-center gap-2.5 rounded-xl border border-[#3B6978]/15 bg-[#FBF5EA]/50 px-3.5 py-2.5 text-xs font-semibold text-[#8A6024]">
                   <input
                     type="checkbox"
                     checked={paramHighlightedDraft}
@@ -1449,7 +1458,7 @@ export const ManagerStudioView: React.FC = () => {
                       value={paramNoteHeDraft}
                       onChange={(e) => setParamNoteHeDraft(e.target.value)}
                       placeholder={tr('הוסף דגש או תרגיל לסדנה סביב פרמטר זה...', 'Optional note for students/dancers...')}
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                   <div>
@@ -1461,7 +1470,7 @@ export const ManagerStudioView: React.FC = () => {
                       value={paramNoteEnDraft}
                       onChange={(e) => setParamNoteEnDraft(e.target.value)}
                       placeholder="Optional note for dancers..."
-                      className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs"
                     />
                   </div>
                 </div>
@@ -1498,8 +1507,8 @@ export const ManagerStudioView: React.FC = () => {
 
       {/* TAB: Global Titles, Headings, About & Developer Contact */}
       {tab === 'titles' && managerPrivileges.editRecommendationsAndGuides && (
-        <form onSubmit={handlePublishSiteConfig} className="space-y-6 rounded-2xl border border-[#DCE8F5] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE8F5] pb-4">
+        <form onSubmit={handlePublishSiteConfig} className="space-y-6 rounded-2xl border border-[#3B6978]/15 bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3B6978]/15 pb-4">
             <div>
               <h2 className="font-display text-base font-bold text-[#3730A3]">
                 {tr('ניהול כותרות האפליקציה, דף הבית, אודות ופרטי קשר לפיתוח', 'Manage App Headings, Home Copy, About & Developer Contact')}
@@ -1514,7 +1523,7 @@ export const ManagerStudioView: React.FC = () => {
             <button
               type="button"
               onClick={() => setSiteDraft({ ...DEFAULT_SITE_CONFIG })}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{tr('שחזר ברירת מחדל בטיוטה', 'Reset Draft to Defaults')}</span>
@@ -1532,7 +1541,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={120}
                 value={siteDraft.brandName}
                 onChange={(e) => setSiteDraft({ ...siteDraft, brandName: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1544,7 +1553,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.brandTaglineHe}
                 onChange={(e) => setSiteDraft({ ...siteDraft, brandTaglineHe: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1556,7 +1565,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.brandTaglineEn}
                 onChange={(e) => setSiteDraft({ ...siteDraft, brandTaglineEn: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -1571,7 +1580,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.homeKickerHe}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeKickerHe: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1583,7 +1592,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.homeKickerEn}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeKickerEn: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1596,7 +1605,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={200}
                 value={siteDraft.homeTitleHe}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeTitleHe: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1609,7 +1618,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={200}
                 value={siteDraft.homeTitleEn}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeTitleEn: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1621,7 +1630,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={600}
                 value={siteDraft.homeSubtitleHe}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeSubtitleHe: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
               />
             </div>
             <div>
@@ -1633,7 +1642,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={600}
                 value={siteDraft.homeSubtitleEn}
                 onChange={(e) => setSiteDraft({ ...siteDraft, homeSubtitleEn: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
               />
             </div>
             <div>
@@ -1646,7 +1655,7 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.practiceSectionTitleHe}
                 onChange={(e) => setSiteDraft({ ...siteDraft, practiceSectionTitleHe: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -1659,13 +1668,13 @@ export const ManagerStudioView: React.FC = () => {
                 maxLength={160}
                 value={siteDraft.practiceSectionTitleEn}
                 onChange={(e) => setSiteDraft({ ...siteDraft, practiceSectionTitleEn: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
           </div>
 
-          <div className="border-t border-[#DCE8F5] pt-5 space-y-4">
-            <h3 className="font-display text-sm font-bold text-[#0F766E]">
+          <div className="border-t border-[#3B6978]/15 pt-5 space-y-4">
+            <h3 className="font-display text-sm font-bold text-[#3B6978]">
               {tr('תוכן אודות (About) ופרטי קשר לפיתוח', 'About Copy & Developer Contact')}
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1679,7 +1688,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={200}
                   value={siteDraft.aboutTitleHe}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutTitleHe: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1692,7 +1701,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={200}
                   value={siteDraft.aboutTitleEn}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutTitleEn: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1704,7 +1713,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={3000}
                   value={siteDraft.aboutDescriptionHe}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutDescriptionHe: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                 />
               </div>
               <div>
@@ -1716,7 +1725,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={3000}
                   value={siteDraft.aboutDescriptionEn}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutDescriptionEn: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                 />
               </div>
               <div>
@@ -1728,7 +1737,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={1500}
                   value={siteDraft.aboutPhilosophyHe}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutPhilosophyHe: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                 />
               </div>
               <div>
@@ -1740,7 +1749,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={1500}
                   value={siteDraft.aboutPhilosophyEn}
                   onChange={(e) => setSiteDraft({ ...siteDraft, aboutPhilosophyEn: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm"
                 />
               </div>
             </div>
@@ -1756,7 +1765,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={120}
                   value={siteDraft.developerName}
                   onChange={(e) => setSiteDraft({ ...siteDraft, developerName: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1768,7 +1777,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={160}
                   value={siteDraft.developerEmail}
                   onChange={(e) => setSiteDraft({ ...siteDraft, developerEmail: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1780,7 +1789,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={300}
                   value={siteDraft.developerWebsite}
                   onChange={(e) => setSiteDraft({ ...siteDraft, developerWebsite: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1792,7 +1801,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={160}
                   value={siteDraft.developerRoleHe}
                   onChange={(e) => setSiteDraft({ ...siteDraft, developerRoleHe: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -1804,7 +1813,7 @@ export const ManagerStudioView: React.FC = () => {
                   maxLength={160}
                   value={siteDraft.developerRoleEn}
                   onChange={(e) => setSiteDraft({ ...siteDraft, developerRoleEn: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -1824,8 +1833,8 @@ export const ManagerStudioView: React.FC = () => {
 
       {/* TAB: User Feedback Inbox */}
       {tab === 'feedback' && (
-        <section className="space-y-4 rounded-2xl border border-[#DCE8F5] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE8F5] pb-4">
+        <section className="space-y-4 rounded-2xl border border-[#3B6978]/15 bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3B6978]/15 pb-4">
             <div>
               <h2 className="font-display text-base font-bold text-[#3730A3]">
                 {tr('תיבת משובי משתמשים', 'User Feedback Inbox')}
@@ -1838,7 +1847,7 @@ export const ManagerStudioView: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-1">
               {(['all', 'new', 'reviewed', 'resolved'] as const).map((st) => {
                 const count =
                   st === 'all'
@@ -1871,7 +1880,7 @@ export const ManagerStudioView: React.FC = () => {
           </div>
 
           {allFeedbacks.filter((f) => feedbackFilter === 'all' || f.status === feedbackFilter).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#DCE8F5] p-8 text-center text-sm text-[#475569]">
+            <div className="rounded-xl border border-dashed border-[#3B6978]/15 p-8 text-center text-sm text-[#475569]">
               {tr('אין משובים להצגה בסינון הנוכחי.', 'No user feedback entries match this filter yet.')}
             </div>
           ) : (
@@ -1939,7 +1948,7 @@ export const ManagerStudioView: React.FC = () => {
                               className={`rounded-lg border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
                                 fb.status === nextStatus
                                   ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                                  : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
+                                  : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#475569] hover:bg-[#F0F7FF]'
                               }`}
                             >
                               {nextStatus === 'new'
@@ -1962,7 +1971,7 @@ export const ManagerStudioView: React.FC = () => {
                         </div>
                       </div>
 
-                      <p className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5 text-sm leading-relaxed text-[#1E293B]">
+                      <p className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5 text-sm leading-relaxed text-[#1E293B]">
                         {fb.message}
                       </p>
 
@@ -1978,13 +1987,13 @@ export const ManagerStudioView: React.FC = () => {
                             'הוסף הערת מנהל / תגובה שתוצג למשתמש...',
                             'Add manager note or reply visible to the user...',
                           )}
-                          className="flex-1 rounded-xl border border-[#DCE8F5] bg-white px-3 py-2 text-xs text-[#1E293B]"
+                          className="flex-1 rounded-xl border border-[#3B6978]/15 bg-white px-3 py-2 text-xs text-[#1E293B]"
                         />
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => handleUpdateFeedback(fb.id, fb.status, fb.managerNote)}
-                          className="rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] disabled:opacity-50 whitespace-nowrap"
+                          className="rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#264653] disabled:opacity-50 whitespace-nowrap"
                         >
                           {tr('שמור תגובה', 'Save Reply')}
                         </button>
@@ -2001,12 +2010,12 @@ export const ManagerStudioView: React.FC = () => {
       {tab === 'import' && managerPrivileges.importTextAndNotebookLM && (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Google Docs Picker & Text File Upload */}
-          <section className="space-y-4 rounded-2xl border border-[#DCE8F5] bg-white p-6 lg:col-span-5">
+          <section className="space-y-4 rounded-2xl border border-[#3B6978]/15 bg-white p-6 lg:col-span-5">
             <h2 className="text-base font-semibold text-[#1E293B]">
               {tr('1. חבר Google Docs או העלה טקסט NotebookLM', '1. Connect Google Docs or Upload NotebookLM Text')}
             </h2>
 
-            <div className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-4 space-y-3">
+            <div className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-4 space-y-3">
               <div className="text-xs font-semibold text-[#2A82C5]">
                 Google Drive & Google Docs OAuth
               </div>
@@ -2016,7 +2025,7 @@ export const ManagerStudioView: React.FC = () => {
                   value={docSearch}
                   onChange={(e) => setDocSearch(e.target.value)}
                   placeholder={tr('סנן לפי שם מסמך...', 'Filter Google Docs by name...')}
-                  className="flex-1 rounded-lg border border-[#DCE8F5] bg-white px-3 py-1.5 text-xs"
+                  className="flex-1 rounded-lg border border-[#3B6978]/15 bg-white px-3 py-1.5 text-xs"
                 />
                 <button
                   type="button"
@@ -2038,7 +2047,7 @@ export const ManagerStudioView: React.FC = () => {
                       key={d.id}
                       type="button"
                       onClick={() => handlePickGoogleDoc(d)}
-                      className="flex w-full items-center justify-between rounded-lg border border-[#DCE8F5] bg-white px-3 py-2 text-start text-xs hover:bg-[#F0F7FF]"
+                      className="flex w-full items-center justify-between rounded-lg border border-[#3B6978]/15 bg-white px-3 py-2 text-start text-xs hover:bg-[#F0F7FF]"
                     >
                       <span className="truncate font-medium text-[#1E293B]">{d.name}</span>
                       <span className="text-[#4F46E5] shrink-0">{tr('טען', 'Import')}</span>
@@ -2048,11 +2057,11 @@ export const ManagerStudioView: React.FC = () => {
               )}
             </div>
 
-            <div className="rounded-xl border border-dashed border-[#DCE8F5] bg-[#FBFDFF] p-4 space-y-2">
+            <div className="rounded-xl border border-dashed border-[#3B6978]/15 bg-[#FCFBF8] p-4 space-y-2">
               <div className="text-xs font-semibold text-[#1E293B]">
                 {tr('העלאת קובץ טקסט / NotebookLM (.txt, .md)', 'Upload NotebookLM Export (.txt, .md)')}
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#DCE8F5] bg-white px-3.5 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#3B6978]/15 bg-white px-3.5 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF]">
                 <Upload className="h-3.5 w-3.5 text-[#4F46E5]" />
                 <span>{tr('בחר קובץ מהמכשיר', 'Choose .txt or .md file')}</span>
                 <input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={handleUploadTextFile} className="hidden" />
@@ -2061,7 +2070,7 @@ export const ManagerStudioView: React.FC = () => {
           </section>
 
           {/* Right: Raw Text Editor & AI Structure Trigger */}
-          <section className="space-y-4 rounded-2xl border border-[#DCE8F5] bg-white p-6 lg:col-span-7">
+          <section className="space-y-4 rounded-2xl border border-[#3B6978]/15 bg-white p-6 lg:col-span-7">
             <h2 className="text-base font-semibold text-[#1E293B]">
               {tr('2. עבד תוכן עם AI ופרסם לקטלוג', '2. Structure Source Text with AI')}
             </h2>
@@ -2076,7 +2085,7 @@ export const ManagerStudioView: React.FC = () => {
                   value={rawSourceTitle}
                   onChange={(e) => setRawSourceTitle(e.target.value)}
                   placeholder="NotebookLM: Steve Paxton Archive"
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -2088,7 +2097,7 @@ export const ManagerStudioView: React.FC = () => {
                   onChange={(e) =>
                     setImportTargetKind(e.target.value as 'recommendation' | 'inquiry')
                   }
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 >
                   <option value="recommendation">{tr('כרטיסיית תרגול סומטית', 'Somatic Practice Card')}</option>
                   <option value="inquiry">{tr('דיאלוג וכרטיסיית לימוד', 'Inquiry & Study Flashcard')}</option>
@@ -2108,7 +2117,7 @@ export const ManagerStudioView: React.FC = () => {
                   'הדבק כאן הערות סדנה, סיכום NotebookLM או מסמך מקור...',
                   'Paste NotebookLM study guide text or load a Google Doc from the left panel...',
                 )}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5 text-sm"
               />
             </div>
 
@@ -2135,7 +2144,7 @@ export const ManagerStudioView: React.FC = () => {
           {/* Add Manager Form */}
           <form
             onSubmit={handleAddManager}
-            className="space-y-4 rounded-2xl border border-[#DCE8F5] bg-white p-6 lg:col-span-5"
+            className="space-y-4 rounded-2xl border border-[#3B6978]/15 bg-white p-6 lg:col-span-5"
           >
             <h2 className="text-base font-semibold text-[#1E293B]">
               {tr('הוספת מנהל או סופר-מנהל', 'Add Manager or Super Manager')}
@@ -2149,7 +2158,7 @@ export const ManagerStudioView: React.FC = () => {
                 value={newMgrEmail}
                 onChange={(e) => setNewMgrEmail(e.target.value)}
                 placeholder="teacher@example.com"
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
               />
             </div>
 
@@ -2162,7 +2171,7 @@ export const ManagerStudioView: React.FC = () => {
                   type="text"
                   value={newMgrName}
                   onChange={(e) => setNewMgrName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -2170,7 +2179,7 @@ export const ManagerStudioView: React.FC = () => {
                 <select
                   value={newMgrRole}
                   onChange={(e) => setNewMgrRole(e.target.value as 'manager' | 'super_manager')}
-                  className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-sm"
                 >
                   <option value="manager">Manager</option>
                   <option value="super_manager">Super Manager</option>
@@ -2178,7 +2187,7 @@ export const ManagerStudioView: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5 text-xs">
               <div className="font-semibold text-[#1E293B]">
                 {tr('הרשאות פרטניות:', 'Privileges:')}
               </div>
@@ -2224,7 +2233,7 @@ export const ManagerStudioView: React.FC = () => {
           </form>
 
           {/* Existing Roster */}
-          <section className="space-y-3 rounded-2xl border border-[#DCE8F5] bg-white p-6 lg:col-span-7">
+          <section className="space-y-3 rounded-2xl border border-[#3B6978]/15 bg-white p-6 lg:col-span-7">
             <h2 className="text-base font-semibold text-[#1E293B]">
               {tr('רשימת המנהלים וההרשאות', 'Managers & Privileges Roster')}
             </h2>
@@ -2261,7 +2270,7 @@ export const ManagerStudioView: React.FC = () => {
                                 role: e.target.value as 'manager' | 'super_manager',
                               })
                             }
-                            className="rounded-lg border border-[#DCE8F5] bg-[#FBFDFF] px-2 py-1 text-xs"
+                            className="rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2 py-1 text-xs"
                           >
                             <option value="manager">Manager</option>
                             <option value="super_manager">Super Manager</option>
@@ -2273,7 +2282,7 @@ export const ManagerStudioView: React.FC = () => {
                             className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                               mgr.active
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : 'border-amber-200 bg-amber-50 text-amber-800'
+                                : 'border-[#D8A458]/30 bg-[#FBF5EA] text-[#8A6024]'
                             }`}
                           >
                             {mgr.active ? tr('פעיל', 'Active') : tr('מושהה', 'Inactive')}
@@ -2292,7 +2301,7 @@ export const ManagerStudioView: React.FC = () => {
                     </div>
 
                     <div className="grid gap-2 text-xs sm:grid-cols-3">
-                      <label className="flex items-center gap-1.5 rounded-lg border border-[#DCE8F5] bg-[#FBFDFF] px-2.5 py-1.5">
+                      <label className="flex items-center gap-1.5 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1.5">
                         <input
                           type="checkbox"
                           disabled={isRoot}
@@ -2303,7 +2312,7 @@ export const ManagerStudioView: React.FC = () => {
                         />
                         <span>{tr('כרטיסיות ומדריכים', 'Recs & Guides')}</span>
                       </label>
-                      <label className="flex items-center gap-1.5 rounded-lg border border-[#DCE8F5] bg-[#FBFDFF] px-2.5 py-1.5">
+                      <label className="flex items-center gap-1.5 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1.5">
                         <input
                           type="checkbox"
                           disabled={isRoot}
@@ -2314,7 +2323,7 @@ export const ManagerStudioView: React.FC = () => {
                         />
                         <span>{tr('דיאלוגים וכרטיסיות לימוד', 'Inquiries & Cards')}</span>
                       </label>
-                      <label className="flex items-center gap-1.5 rounded-lg border border-[#DCE8F5] bg-[#FBFDFF] px-2.5 py-1.5">
+                      <label className="flex items-center gap-1.5 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1.5">
                         <input
                           type="checkbox"
                           disabled={isRoot}
@@ -2335,17 +2344,17 @@ export const ManagerStudioView: React.FC = () => {
       {/* Custom In-Page Confirmation Modals (Never window.confirm) */}
       {confirmRemoveEmail && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
           onClick={() => setConfirmRemoveEmail(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border border-[#3B6978]/15 bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-base font-bold text-[#0C0A09]">
+            <h3 className="font-display text-base font-bold text-[#264653]">
               {tr('הסרת מנהל מהרשימה', 'Remove Manager')}
             </h3>
-            <p className="mt-2 text-xs text-[#57534E]">
+            <p className="mt-2 text-xs text-[#5C6B70]">
               {tr(
                 'להסיר את {email} מרשימת המנהלים המורשים?',
                 'Remove {email} from the Manager Roster?',
@@ -2356,7 +2365,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmRemoveEmail(null)}
-                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
+                className="rounded-lg border border-[#3B6978]/15 px-3 py-1.5 text-xs font-medium text-[#5C6B70]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -2378,17 +2387,17 @@ export const ManagerStudioView: React.FC = () => {
 
       {confirmDeleteContent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
           onClick={() => setConfirmDeleteContent(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border border-[#3B6978]/15 bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-base font-bold text-[#0C0A09]">
+            <h3 className="font-display text-base font-bold text-[#264653]">
               {tr('מחיקת תוכן ערוך', 'Delete Curated Item')}
             </h3>
-            <p className="mt-2 text-xs text-[#57534E]">
+            <p className="mt-2 text-xs text-[#5C6B70]">
               {tr(
                 'למחוק לצמיתות את "{label}" מהקטלוג המשותף?',
                 'Permanently delete "{label}" from the live shared catalog?',
@@ -2399,7 +2408,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmDeleteContent(null)}
-                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
+                className="rounded-lg border border-[#3B6978]/15 px-3 py-1.5 text-xs font-medium text-[#5C6B70]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>
@@ -2425,17 +2434,17 @@ export const ManagerStudioView: React.FC = () => {
 
       {confirmDeleteFeedbackId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
           onClick={() => setConfirmDeleteFeedbackId(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border-2 border-[#D6D3D1] bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-2xl border border-[#3B6978]/15 bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-base font-bold text-[#0C0A09]">
+            <h3 className="font-display text-base font-bold text-[#264653]">
               {tr('מחיקת משוב משתמש', 'Delete User Feedback')}
             </h3>
-            <p className="mt-2 text-xs text-[#57534E]">
+            <p className="mt-2 text-xs text-[#5C6B70]">
               {tr(
                 'האם למחוק לצמיתות את פניית המשוב הזו?',
                 'Permanently delete this user feedback submission?',
@@ -2445,7 +2454,7 @@ export const ManagerStudioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmDeleteFeedbackId(null)}
-                className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#57534E]"
+                className="rounded-lg border border-[#3B6978]/15 px-3 py-1.5 text-xs font-medium text-[#5C6B70]"
               >
                 {tr('ביטול', 'Cancel')}
               </button>

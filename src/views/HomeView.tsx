@@ -101,39 +101,10 @@ export const HomeView: React.FC = () => {
 
   const currentQuote = HERE_AND_NOW_QUOTES[quoteIndex] || HERE_AND_NOW_QUOTES[0];
 
-  const handleTakeToJam = () => {
+  const handleQuickMomentLog = () => {
     setReflectionModePreset('quick');
     setActiveTab('reflection');
   };
-
-  const focusPrompts: Array<{
-    id: string;
-    labelHe: string;
-    labelEn: string;
-    onClick: () => void;
-  }> = [
-    {
-      id: 'weight-transfer',
-      labelHe: 'העברת משקל',
-      labelEn: 'Weight Transfer',
-      onClick: () => {
-        setReflectionModePreset('quick');
-        setActiveTab('reflection');
-      },
-    },
-    {
-      id: 'touch-listening',
-      labelHe: 'מגע וקשב',
-      labelEn: 'Touch & Listening',
-      onClick: () => setActiveTab('inquiries'),
-    },
-    {
-      id: 'here-and-now-breath',
-      labelHe: 'כאן ועכשיו — נשימה ומיקוד',
-      labelEn: 'Here & Now — Breath & Presence',
-      onClick: () => setActiveTab('progress'),
-    },
-  ];
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-2xl flex-col items-center justify-center px-3 py-6 text-center sm:px-6 sm:py-10">
@@ -203,39 +174,54 @@ export const HomeView: React.FC = () => {
           <blockquote className="font-quote not-italic max-w-lg text-lg font-normal leading-relaxed text-[#2F3E46] sm:text-xl sm:leading-relaxed">
             “{tr(currentQuote.quoteHe, currentQuote.quoteEn)}”
           </blockquote>
-
-          {/* Primary Rounded Ocean-Slate CTA */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleTakeToJam}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#3B6978] px-7 py-3 text-sm font-semibold text-white shadow-sm shadow-[#3B6978]/25 transition-all hover:bg-[#2C525E] active:scale-[0.98] whitespace-nowrap"
-            >
-              <Sparkles className="h-4 w-4 shrink-0 text-[#F7EFE1]" />
-              <span>{tr('אני לוקח/ת את זה לג׳אם', 'Take this to the jam')}</span>
-              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
-            </button>
-          </div>
         </div>
       </section>
 
-      {/* Soft Focus & Movement Prompt Chips */}
-      <div className="mt-6 w-full max-w-xl space-y-2.5">
-        <div className="text-xs font-medium text-[#5C6B70]">
-          {tr('הצעות למיקוד ותנועה', 'Focus & Movement Prompts')}
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {focusPrompts.map((prompt) => (
-            <button
-              key={prompt.id}
-              type="button"
-              onClick={prompt.onClick}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#3B6978]/15 bg-[#EBF1F3]/85 px-4 py-2 text-xs font-medium text-[#264653] transition-colors hover:border-[#3B6978]/30 hover:bg-[#D8E4E8]/90 whitespace-nowrap"
-            >
-              {tr(prompt.labelHe, prompt.labelEn)}
-            </button>
-          ))}
-        </div>
+      {/* Single Clear, Wide Primary Action Button */}
+      <div className="mt-5 w-full max-w-xl">
+        <button
+          type="button"
+          onClick={handleQuickMomentLog}
+          className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[#3B6978] px-7 py-3.5 text-base font-semibold text-white shadow-sm shadow-[#3B6978]/25 transition-all hover:bg-[#2C525E] active:scale-[0.99]"
+        >
+          <Sparkles className="h-4 w-4 shrink-0 text-[#F7EFE1]" />
+          <span>{tr('תיעוד רגע מהיר', 'Quick moment log')}</span>
+          <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+        </button>
+
+        {/* Quiet Secondary Deep-Dive Links Row */}
+        <nav
+          aria-label={tr('קישורי העמקה מהירים', 'Quick deep-dive links')}
+          className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-[#5C6B70]"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveTab('records')}
+            className="py-1 text-[#3B6978] underline-offset-4 transition-colors hover:text-[#264653] hover:underline"
+          >
+            {tr('יומן תנועה', 'Movement Journal')}
+          </button>
+          <span aria-hidden="true" className="text-[#3B6978]/30">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('inquiries')}
+            className="py-1 text-[#3B6978] underline-offset-4 transition-colors hover:text-[#264653] hover:underline"
+          >
+            {tr('חקר ומיקוד', 'Inquiries & Focus')}
+          </button>
+          <span aria-hidden="true" className="text-[#3B6978]/30">
+            ·
+          </span>
+          <button
+            type="button"
+            onClick={openProfileSetSelector}
+            className="py-1 text-[#3B6978] underline-offset-4 transition-colors hover:text-[#264653] hover:underline"
+          >
+            {tr('החלפת סט', 'Switch Set')}
+          </button>
+        </nav>
       </div>
 
       {/* Gentle Onboarding Guide Link + Subtle Bottom Install Text Link */}

@@ -40,7 +40,7 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
   infoText,
   infoPrompt,
   fullGuideLabel,
-  accentColor = '#0D9488',
+  accentColor = '#3B6978',
   accentBgColor,
   accentBorderColor,
   isDone = false,
@@ -64,9 +64,6 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
   const resolvedGuideLabel =
     fullGuideLabel || tr('למדריך המורחב ←', 'Open Full Guide →');
 
-  const resolvedBorder = accentBorderColor || accentColor;
-  const resolvedTintBg = accentBgColor || `${accentColor}0D`;
-
   return (
     <>
       {isBubbleOpen && (
@@ -76,7 +73,7 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
             e.stopPropagation();
             setIsBubbleOpen(false);
           }}
-          className="fixed inset-0 z-[9990] bg-[#0C0A09]/20 backdrop-blur-[2.5px]"
+          className="fixed inset-0 z-[9990] bg-[#222B2E]/20 backdrop-blur-[2.5px]"
         />
       )}
 
@@ -84,53 +81,57 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
         style={
           isOpen
             ? {
-                borderColor: resolvedBorder,
-                boxShadow: `0 12px 30px -14px ${accentColor}38`,
+                borderColor: accentBorderColor ? `${accentBorderColor}55` : undefined,
+                boxShadow: '0 14px 32px -20px rgba(38, 70, 83, 0.16)',
               }
-            : {
-                borderColor: '#E7E5E4',
-              }
+            : undefined
         }
-        className={`rounded-2xl border bg-white transition-all duration-300 ${
-          isOpen ? 'relative z-10' : 'hover:border-[#D6D3D1]'
+        className={`transition-all duration-300 ${
+          isOpen
+            ? 'relative z-10 my-2.5 rounded-3xl border border-[#3B6978]/15 bg-white/80 backdrop-blur-xs'
+            : 'border-b border-[#3B6978]/10 bg-transparent hover:bg-[#3B6978]/[0.03]'
         } ${dimmed && !isOpen ? 'ci-bg-dim-blur' : ''} ${
           isBubbleOpen ? 'relative z-[9995]' : ''
         } ${className}`}
       >
         <div
-          style={isOpen ? { backgroundColor: resolvedTintBg } : undefined}
-          className="flex items-center justify-between gap-2 rounded-t-2xl px-4 py-3.5 sm:px-5 transition-colors"
+          style={isOpen && accentBgColor ? { backgroundColor: `${accentBgColor}75` } : undefined}
+          className={`flex items-center justify-between gap-2 transition-colors ${
+            isOpen
+              ? 'rounded-t-3xl px-4 py-4 sm:px-6'
+              : 'px-1.5 py-4 sm:px-2'
+          }`}
         >
           <button
             type="button"
             onClick={onToggle}
             aria-expanded={isOpen}
-            className="flex min-w-0 flex-1 items-center gap-2.5 text-start focus:outline-none"
+            className="flex min-w-0 flex-1 items-center gap-3 text-start focus:outline-none"
           >
             <span
-              className="h-3 w-3 shrink-0 rounded-full ring-2 ring-white shadow-2xs"
+              className="h-2.5 w-2.5 shrink-0 rounded-full opacity-85"
               style={{ backgroundColor: accentColor }}
             />
             <div className="min-w-0 flex-1">
               <span
                 style={isOpen ? { color: accentColor } : undefined}
-                className="font-display truncate text-sm font-bold text-[#0C0A09] sm:text-base block transition-colors"
+                className="font-display block truncate text-base font-bold text-[#264653] sm:text-lg transition-colors"
               >
                 {title}
               </span>
               {subtitle && (
-                <span className="block truncate text-xs text-[#57534E] mt-0.5">
+                <span className="mt-0.5 block truncate text-xs text-[#5C6B70]">
                   {subtitle}
                 </span>
               )}
             </div>
             {badgeText && (
-              <span className="shrink-0 rounded-md border border-[#E7E5E4] bg-[#F7FAF9] px-2 py-0.5 text-[11px] font-medium text-[#57534E]">
+              <span className="shrink-0 text-[11px] font-medium text-[#5C6B70]">
                 {badgeText}
               </span>
             )}
             {isDone && (
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3B6978]/10 text-[#3B6978]">
                 <Check className="h-3 w-3" />
               </span>
             )}
@@ -146,10 +147,10 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
               aria-label={infoAriaLabel || tr('הסבר על {title}', 'Info about {title}', { title })}
               aria-expanded={isBubbleOpen}
               title={infoAriaLabel || tr('הסבר על {title}', 'Info about {title}', { title })}
-              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
                 isBubbleOpen
-                  ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-2xs'
-                  : 'border-transparent text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0D9488]'
+                  ? 'bg-[#3B6978] text-white shadow-2xs'
+                  : 'text-[#5C6B70] hover:bg-[#3B6978]/[0.08] hover:text-[#3B6978]'
               }`}
             >
               <Info className="h-4 w-4" />
@@ -159,7 +160,7 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
               type="button"
               onClick={onToggle}
               aria-label={isOpen ? 'Collapse' : 'Expand'}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#57534E] transition-colors hover:bg-white/80 hover:text-[#0C0A09]"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#5C6B70] transition-colors hover:bg-[#3B6978]/[0.06] hover:text-[#264653]"
             >
               <ChevronDown
                 style={isOpen ? { color: accentColor } : undefined}
@@ -175,11 +176,11 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
         {isBubbleOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative z-[9999] mx-4 mb-3.5 rounded-xl border-2 border-[#D6D3D1] bg-white p-4 text-start shadow-xl sm:mx-5"
+            className="relative z-[9999] mx-2 mb-4 rounded-2xl border border-[#3B6978]/20 bg-[#FCFBF8] p-4 text-start shadow-xl sm:mx-5"
           >
-            <div className="flex items-start justify-between gap-2 mb-2 pb-2 border-b border-[#E7E5E4]">
-              <div className="flex items-center gap-1.5 font-display text-xs font-bold text-[#0C0A09]">
-                <Info className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+            <div className="mb-2 flex items-start justify-between gap-2 border-b border-[#3B6978]/10 pb-2">
+              <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[#264653]">
+                <Info className="h-3.5 w-3.5 shrink-0 text-[#3B6978]" />
                 <span>{bubbleHeading}</span>
               </div>
               <button
@@ -189,24 +190,24 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
                   setIsBubbleOpen(false);
                 }}
                 aria-label={tr('סגור בועת הסבר', 'Close explanation bubble')}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#0C0A09]"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:text-[#264653]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <p className="text-xs leading-relaxed text-[#1C1917]">
+            <p className="text-xs leading-relaxed text-[#222B2E]">
               {bubbleDescription}
             </p>
 
             {infoPrompt && (
-              <p className="mt-2.5 border-t border-[#E7E5E4] pt-2 text-xs italic text-[#0F766E]">
+              <p className="font-quote not-italic mt-2.5 border-t border-[#3B6978]/10 pt-2 text-xs text-[#3B6978]">
                 “{infoPrompt}”
               </p>
             )}
 
             {onInfoClick && (
-              <div className="mt-2.5 flex justify-end border-t border-[#E7E5E4] pt-2">
+              <div className="mt-2.5 flex justify-end border-t border-[#3B6978]/10 pt-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -214,9 +215,9 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
                     setIsBubbleOpen(false);
                     onInfoClick();
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#3B6978] hover:text-[#264653] hover:underline"
                 >
-                  <Sparkles className="h-3 w-3" />
+                  <Sparkles className="h-3 w-3 text-[#D8A458]" />
                   <span>{resolvedGuideLabel}</span>
                 </button>
               </div>
@@ -225,11 +226,11 @@ export const MinimalDisclosureBox: React.FC<MinimalDisclosureBoxProps> = ({
         )}
 
         {isOpen && (
-          <div className="border-t-2 border-[#D6D3D1] px-4 py-4 sm:px-5 space-y-4">
+          <div className="space-y-4 border-t border-[#3B6978]/10 px-4 py-5 sm:px-6">
             {children}
 
             {footerActions && (
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E7E5E4] pt-3">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#3B6978]/10 pt-3.5">
                 {footerActions}
               </div>
             )}

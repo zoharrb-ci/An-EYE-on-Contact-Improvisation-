@@ -97,6 +97,19 @@ const AppShell: React.FC = () => {
     });
   }
 
+  const mobileNavItems: Array<{
+    id: AppNavTab;
+    labelHe: string;
+    labelEn: string;
+    Icon: React.FC<{ className?: string }>;
+  }> = [
+    { id: 'home', labelHe: 'ראשי', labelEn: 'Home', Icon: Home },
+    { id: 'records', labelHe: 'יומן', labelEn: 'Journal', Icon: BookOpen },
+    { id: 'reflection', labelHe: '+ תיעוד', labelEn: '+ Log', Icon: PlusCircle },
+    { id: 'inquiries', labelHe: 'חקר', labelEn: 'Inquire', Icon: MessageSquare },
+    { id: 'profile', labelHe: 'פרופיל', labelEn: 'Profile', Icon: User },
+  ];
+
   const activeNav = navItems.find((n) => n.id === activeTab) || navItems[0];
   const isHomeTab = activeTab === 'home';
 
@@ -421,66 +434,53 @@ const AppShell: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Bottom Navigation — Watercolor Sketchbook Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#3B6978]/10 bg-[#FCFBF8]/95 px-1.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-        {navItems.slice(0, 6).map(({ id, labelHe, labelEn, Icon }) => {
-          const active = activeTab === id;
+      {/* Mobile Bottom Navigation — 5 Spacious Thumb-Friendly Tabs */}
+      <nav
+        aria-label={tr('ניווט ראשי', 'Primary navigation')}
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-[#3B6978]/10 bg-[#FCFBF8]/95 px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+      >
+        {mobileNavItems.map(({ id, labelHe, labelEn, Icon }) => {
+          const active =
+            activeTab === id ||
+            (id === 'profile' && (activeTab === 'progress' || activeTab === 'manager'));
           const isReflectionBtn = id === 'reflection';
           return (
             <button
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`flex min-h-[42px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-all ${
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-all ${
                 isReflectionBtn
-                  ? `rounded-full px-3.5 py-1.5 text-white shadow-sm shadow-[#3B6978]/25 ${
+                  ? `mx-auto rounded-full px-3.5 py-2 text-white shadow-sm shadow-[#3B6978]/25 ${
                       active
                         ? 'bg-[#2C525E] ring-2 ring-[#3B6978]/30'
                         : 'bg-[#3B6978] hover:bg-[#2C525E]'
                     }`
                   : active
-                    ? 'px-1.5 py-0.5 text-[#264653]'
-                    : 'px-1.5 py-0.5 text-[#5C6B70]'
+                    ? 'px-1 py-0.5 text-[#264653]'
+                    : 'px-1 py-0.5 text-[#5C6B70]'
               }`}
             >
               {isReflectionBtn ? (
                 <>
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate max-w-[54px]">{tr(labelHe, labelEn)}</span>
+                  <span className="whitespace-nowrap">{tr(labelHe, labelEn)}</span>
                 </>
               ) : (
                 <>
                   <span
-                    className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
                       active ? 'bg-[#D8A458]/25 text-[#264653]' : 'bg-transparent'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="truncate max-w-[54px]">{tr(labelHe, labelEn)}</span>
+                  <span className="truncate max-w-[64px]">{tr(labelHe, labelEn)}</span>
                 </>
               )}
             </button>
           );
         })}
-        {isActiveManager && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('manager')}
-            className={`flex min-h-[42px] flex-col items-center justify-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium ${
-              activeTab === 'manager' ? 'text-[#264653]' : 'text-[#5C6B70]'
-            }`}
-          >
-            <span
-              className={`flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                activeTab === 'manager' ? 'bg-[#D8A458]/25 text-[#264653]' : 'bg-transparent'
-              }`}
-            >
-              <Shield className="h-4 w-4" />
-            </span>
-            <span className="truncate max-w-[54px]">{tr('ניהול', 'Studio')}</span>
-          </button>
-        )}
       </nav>
 
       {/* Global Modals */}
@@ -506,9 +506,9 @@ const AppShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 start-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-2xl border border-[#14B8A6] bg-[#042F2E] px-4 py-3 text-xs text-white shadow-lg lg:bottom-6"
+          className="fixed bottom-20 start-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-2xl border border-[#D8A458]/50 bg-[#264653] px-4 py-3 text-xs text-[#FCFBF8] shadow-lg lg:bottom-6"
         >
-          <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#5EEAD4]" />
+          <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#D8A458]" />
           <p className="flex-1 leading-relaxed">{matrixSetToast}</p>
           <button
             type="button"

@@ -94,21 +94,21 @@ export const MiniAxesMapLogo: React.FC<{ className?: string }> = ({
     {/* Inner Flow balance ring */}
     <polygon
       points="12,6.4 17.6,12 12,17.6 6.4,12"
-      stroke="#0F766E"
+      stroke="#3B6978"
       strokeWidth="1.3"
       strokeDasharray="2 1.5"
-      fill="#10B981"
-      fillOpacity="0.18"
+      fill="#3B6978"
+      fillOpacity="0.14"
     />
     {/* 4 Axis spokes from center */}
-    <line x1="12" y1="12" x2="12" y2="2.2" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="21.8" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="12" y2="21.8" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
-    <line x1="12" y1="12" x2="2.2" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.65" />
+    <line x1="12" y1="12" x2="12" y2="2.2" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.6" />
+    <line x1="12" y1="12" x2="21.8" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.6" />
+    <line x1="12" y1="12" x2="12" y2="21.8" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.6" />
+    <line x1="12" y1="12" x2="2.2" y2="12" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.6" />
     {/* 4 Vertex dots */}
-    <circle cx="12" cy="2.2" r="1.6" fill="#2A82C5" />
-    <circle cx="21.8" cy="12" r="1.6" fill="#0F766E" />
-    <circle cx="12" cy="21.8" r="1.6" fill="#F36523" />
-    <circle cx="2.2" cy="12" r="1.6" fill="#7C3AED" />
+    <circle cx="12" cy="2.2" r="1.6" fill="#3B6978" />
+    <circle cx="21.8" cy="12" r="1.6" fill="#2D6A8F" />
+    <circle cx="12" cy="21.8" r="1.6" fill="#D8A458" />
+    <circle cx="2.2" cy="12" r="1.6" fill="#A84A5C" />
   </svg>
 );

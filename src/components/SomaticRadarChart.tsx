@@ -59,15 +59,15 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
     .join(' ');
 
   return (
-    <div className="rounded-2xl border border-[#DCE8F5] bg-white p-5">
+    <div className="rounded-3xl border border-[#3B6978]/15 bg-white/80 p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-[#1E293B]">
+          <h3 className="font-display text-base font-bold text-[#264653]">
             {liveAxisBalances
               ? tr('מצפן הוויסות בסשן זה (4 צירים)', 'Session Regulation Compass (4 Axes)')
               : tr('מפת הנוכחות כאן ועכשיו (4 צירים: Under ↔ Flow ↔ Over)', 'Here & Now 4-Axis Presence Map')}
           </h3>
-          <p className="text-xs text-[#475569]">
+          <p className="text-xs text-[#5C6B70]">
             {tr(
               'הטבעת המודגשת באמצע מייצגת איזון וזרימת Flow · פנים = Under · חוץ = Over',
               'Highlighted middle ring = Integrative Flow · Inner = Under · Outer = Over',
@@ -96,9 +96,9 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
         <svg viewBox="0 0 320 304" className="h-auto w-full max-w-[320px]">
           <defs>
             <linearGradient id="radarFillV2" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#4EB8A6" stopOpacity="0.28" />
-              <stop offset="55%" stopColor="#2A82C5" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.26" />
+              <stop offset="0%" stopColor="#3B6978" stopOpacity="0.24" />
+              <stop offset="55%" stopColor="#6B9AA8" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#D8A458" stopOpacity="0.22" />
             </linearGradient>
           </defs>
 
@@ -106,7 +106,8 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           <polygon
             points={makeRingPolygon(ringOver)}
             fill="none"
-            stroke="#CBD5E1"
+            stroke="#3B6978"
+            strokeOpacity="0.2"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -114,10 +115,10 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           {/* Middle Highlighted Flow Golden Ring */}
           <polygon
             points={makeRingPolygon(ringFlow)}
-            fill="#0F766E"
-            fillOpacity="0.04"
-            stroke="#0F766E"
-            strokeOpacity="0.55"
+            fill="#D8A458"
+            fillOpacity="0.06"
+            stroke="#D8A458"
+            strokeOpacity="0.7"
             strokeWidth="1.8"
           />
 
@@ -125,7 +126,8 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           <polygon
             points={makeRingPolygon(ringUnder)}
             fill="none"
-            stroke="#CBD5E1"
+            stroke="#3B6978"
+            strokeOpacity="0.2"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -140,7 +142,8 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                 y1={cy}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="#DCE8F5"
+                stroke="#3B6978"
+                strokeOpacity="0.15"
                 strokeWidth="1"
               />
             );
@@ -150,7 +153,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           <polygon
             points={polygonPoints}
             fill="url(#radarFillV2)"
-            stroke="#4F46E5"
+            stroke="#3B6978"
             strokeWidth="2.2"
             strokeLinejoin="round"
             style={{ transition: 'all 200ms cubic-bezier(0.16, 1, 0.3, 1)' }}
@@ -168,7 +171,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                   cy={pt.y}
                   r="4.5"
                   fill={axis.slotColor}
-                  stroke="#FFFFFF"
+                  stroke="#FCFBF8"
                   strokeWidth="1.5"
                 />
                 <text
@@ -176,7 +179,7 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                   y={labelPt.y}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fill="#1E293B"
+                  fill="#264653"
                   fontSize="11"
                   fontWeight="600"
                 >
@@ -196,13 +199,13 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
           return (
             <div
               key={axis.slotId}
-              className="flex flex-col gap-0.5 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2"
+              className="flex flex-col gap-0.5 rounded-2xl border border-[#3B6978]/12 bg-[#FCFBF8] px-3 py-2"
             >
               <div className="flex items-center justify-between gap-1">
                 <button
                   type="button"
                   onClick={() => openGuideTopic(axis.guideTopicId)}
-                  className="flex items-center gap-1.5 truncate text-start text-xs font-semibold text-[#1E293B] hover:text-[#2A82C5]"
+                  className="flex items-center gap-1.5 truncate text-start text-xs font-semibold text-[#264653] hover:text-[#3B6978]"
                 >
                   <span
                     className="inline-block h-2 w-2 shrink-0 rounded-full"
@@ -229,8 +232,8 @@ export const SomaticRadarChart: React.FC<SomaticRadarChartProps> = ({
                   onOpenFullGuide={() => openGuideTopic(axis.guideTopicId)}
                 />
               </div>
-              <span className="text-[11px] font-medium text-[#0F766E]">{pole.label}</span>
-              <span className="line-clamp-1 text-[11px] text-[#475569]">{pole.description}</span>
+              <span className="text-[11px] font-medium text-[#3B6978]">{pole.label}</span>
+              <span className="line-clamp-1 text-[11px] text-[#5C6B70]">{pole.description}</span>
             </div>
           );
         })}

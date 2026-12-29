@@ -192,27 +192,27 @@ export const ArchiveAppConnectionModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-3 sm:p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-3 sm:p-5 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={tr('חיבור לאפליקציית הארכיון', 'Archive App Connection')}
       onClick={() => setArchiveModalOpen(false)}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#D6D3D1] bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#3B6978]/15 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Modal Header */}
-        <div className="flex items-start justify-between gap-3 border-b-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#3B6978]/12 bg-[#FCFBF8] px-5 py-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#0F766E]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#3B6978]/15 bg-white text-[#3B6978]">
               <Archive className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-display truncate text-base font-bold text-[#0C0A09] sm:text-lg">
+              <h2 className="font-display truncate text-base font-bold text-[#264653] sm:text-lg">
                 {tr('חיבור לאפליקציית הארכיון', 'Archive App Connection & Sync')}
               </h2>
-              <p className="text-xs text-[#57534E]">
+              <p className="text-xs text-[#5C6B70]">
                 {tr(
                   'מעבר מהיר לאפליקציית הארכיון וגשר דו-כיווני להעברת רשומות ומחקר סומטי',
                   'Direct launch and two-way data bridge with the Contact Improvisation Archive App',
@@ -224,7 +224,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setArchiveModalOpen(false)}
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#57534E] hover:text-[#0C0A09]"
+            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl border border-[#3B6978]/15 bg-white text-[#5C6B70] hover:text-[#264653]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -234,7 +234,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5 text-start">
           {/* 1. Primary Launch Button & Active Archive Link */}
-          <div className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-4 space-y-3">
+          <div className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#3730A3] flex items-center gap-1.5">
                 <Link2 className="h-3.5 w-3.5" />
@@ -270,20 +270,20 @@ export const ArchiveAppConnectionModal: React.FC = () => {
                   value={urlDraft}
                   onChange={(e) => setUrlDraft(e.target.value)}
                   placeholder="https://..."
-                  className="flex-1 rounded-xl border border-[#DCE8F5] bg-white px-3 py-2 text-xs font-mono text-[#1E293B] focus:border-[#4F46E5] focus:outline-none text-left"
+                  className="flex-1 rounded-xl border border-[#3B6978]/15 bg-white px-3 py-2 text-xs font-mono text-[#1E293B] focus:border-[#4F46E5] focus:outline-none text-left"
                 />
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleSaveUrl(urlDraft)}
-                    className="rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] whitespace-nowrap"
+                    className="rounded-xl bg-[#3B6978] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#264653] whitespace-nowrap"
                   >
                     {urlSavedToast ? tr('נשמר!', 'Saved!') : tr('עדכן קישור', 'Save URL')}
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyUrl}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#DCE8F5] bg-white px-3 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#3B6978]/15 bg-white px-3 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
                   >
                     {copiedLink ? (
                       <>
@@ -315,7 +315,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
                       className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                         active
                           ? 'border-[#3730A3] bg-[#EEF2FF] text-[#3730A3] font-semibold'
-                          : 'border-[#DCE8F5] bg-white text-[#475569] hover:bg-[#F0F7FF]'
+                          : 'border-[#3B6978]/15 bg-white text-[#475569] hover:bg-[#F0F7FF]'
                       }`}
                     >
                       {tr(preset.labelHe, preset.labelEn)}
@@ -327,7 +327,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
           </div>
 
           {/* 2. Two-Way Archive Data Sync Bridge */}
-          <div className="rounded-xl border border-[#DCE8F5] bg-white p-4 space-y-3">
+          <div className="rounded-xl border border-[#3B6978]/15 bg-white p-4 space-y-3">
             <div>
               <h3 className="text-xs font-bold text-[#1E293B]">
                 {tr(
@@ -347,16 +347,16 @@ export const ArchiveAppConnectionModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDownloadArchiveJson}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
               >
-                <Download className="h-4 w-4 text-[#0F766E] shrink-0" />
+                <Download className="h-4 w-4 text-[#3B6978] shrink-0" />
                 <span>{tr('הורד קובץ ארכיון (.json)', 'Download Archive (.json)')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyArchivePayload}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
               >
                 {copiedPayload ? (
                   <>
@@ -376,7 +376,7 @@ export const ArchiveAppConnectionModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
               >
                 <Upload className="h-4 w-4 text-[#4F46E5] shrink-0" />
                 <span>{tr('ייבוא קובץ מהארכיון (.json)', 'Import Archive File (.json)')}</span>
@@ -385,9 +385,9 @@ export const ArchiveAppConnectionModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPasteImport((s) => !s)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5 text-xs font-semibold text-[#1E293B] hover:bg-[#F0F7FF] transition-colors whitespace-nowrap"
               >
-                <Archive className="h-4 w-4 text-[#D97706] shrink-0" />
+                <Archive className="h-4 w-4 text-[#9E6F2B] shrink-0" />
                 <span>{tr('הדבקת נתונים מהארכיון', 'Paste Archive Data')}</span>
               </button>
             </div>
@@ -401,20 +401,20 @@ export const ArchiveAppConnectionModal: React.FC = () => {
             />
 
             {showPasteImport && (
-              <div className="space-y-2 pt-2 border-t border-[#DCE8F5]">
+              <div className="space-y-2 pt-2 border-t border-[#3B6978]/15">
                 <textarea
                   rows={4}
                   dir="ltr"
                   value={importJsonDraft}
                   onChange={(e) => setImportJsonDraft(e.target.value)}
                   placeholder='{"records": [...]}'
-                  className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-xs font-mono text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none text-left"
+                  className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-xs font-mono text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none text-left"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowPasteImport(false)}
-                    className="rounded-lg border border-[#DCE8F5] bg-white px-3 py-1.5 text-xs font-medium text-[#475569]"
+                    className="rounded-lg border border-[#3B6978]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#475569]"
                   >
                     {tr('ביטול', 'Cancel')}
                   </button>
@@ -446,11 +446,11 @@ export const ArchiveAppConnectionModal: React.FC = () => {
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end border-t-2 border-[#D6D3D1] bg-[#F7FAF9] px-5 py-3.5">
+        <div className="flex items-center justify-end border-t-2 border-[#3B6978]/15 bg-[#FCFBF8] px-5 py-3.5">
           <button
             type="button"
             onClick={() => setArchiveModalOpen(false)}
-            className="rounded-xl bg-[#0F766E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#042F2E] whitespace-nowrap"
+            className="rounded-xl bg-[#3B6978] px-5 py-2 text-xs font-semibold text-white hover:bg-[#264653] whitespace-nowrap"
           >
             {tr('סגור', 'Close')}
           </button>

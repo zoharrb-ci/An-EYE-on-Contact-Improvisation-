@@ -73,22 +73,22 @@ export const StorageExplainerModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0A09]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#264653]/35 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={tr('בחירה והסבר: אחסון מקומי מול אחסון ענן', 'Local vs. Cloud Storage Guide')}
       onClick={() => setStorageExplainerOpen(false)}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-[#D6D3D1] bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#3B6978]/15 bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b-2 border-[#D6D3D1] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#3B6978]/12 pb-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#0C0A09]">
+            <h2 className="font-display text-xl font-bold text-[#264653]">
               {tr('איך תרצה לשמור את יומן התנועה שלך?', 'How Would You Like to Store Your Reflections?')}
             </h2>
-            <p className="mt-1 text-sm text-[#57534E]">
+            <p className="mt-1 text-sm text-[#5C6B70]">
               {tr(
                 'בחר בין שמירה פרטית במכשיר זה בלבד לבין סנכרון בענן על חשבון Google שלך.',
                 'Choose between private device-only storage or encrypted Cloud Account sync across devices.',
@@ -98,7 +98,7 @@ export const StorageExplainerModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setStorageExplainerOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E5E4] text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3B6978]/15 text-[#5C6B70] hover:bg-[#FCFBF8] hover:text-[#264653]"
             aria-label={tr('סגור', 'Close')}
           >
             <X className="h-4 w-4" />
@@ -111,14 +111,14 @@ export const StorageExplainerModal: React.FC = () => {
           <div
             className={`flex flex-col justify-between rounded-xl border p-5 transition-colors ${
               storageMode === 'local'
-                ? 'border-[#4EB8A6] bg-[#F0F7FF]/55'
-                : 'border-[#DCE8F5] bg-[#FBFDFF]'
+                ? 'border-[#5F8D9C] bg-[#F0F7FF]/55'
+                : 'border-[#3B6978]/15 bg-[#FCFBF8]'
             }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <HardDrive className="h-5 w-5 text-[#4EB8A6]" />
+                  <HardDrive className="h-5 w-5 text-[#5F8D9C]" />
                   <h3 className="text-base font-semibold text-[#1E293B]">
                     {tr('אחסון מקומי (בדפדפן)', 'Local Browser Storage')}
                   </h3>
@@ -149,8 +149,8 @@ export const StorageExplainerModal: React.FC = () => {
               }}
               className={`mt-5 w-full rounded-lg border px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                 storageMode === 'local'
-                  ? 'border-[#4EB8A6] bg-[#4EB8A6] text-white'
-                  : 'border-[#DCE8F5] bg-white text-[#1E293B] hover:bg-[#F0F7FF]'
+                  ? 'border-[#5F8D9C] bg-[#5F8D9C] text-white'
+                  : 'border-[#3B6978]/15 bg-white text-[#1E293B] hover:bg-[#F0F7FF]'
               }`}
             >
               {storageMode === 'local'
@@ -164,7 +164,7 @@ export const StorageExplainerModal: React.FC = () => {
             className={`flex flex-col justify-between rounded-xl border p-5 transition-colors ${
               storageMode === 'cloud'
                 ? 'border-[#4F46E5] bg-[#F0F7FF]/75'
-                : 'border-[#DCE8F5] bg-[#FBFDFF]'
+                : 'border-[#3B6978]/15 bg-[#FCFBF8]'
             }`}
           >
             <div>
@@ -197,7 +197,7 @@ export const StorageExplainerModal: React.FC = () => {
             <div className="mt-5">
               {authUser ? (
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between rounded-lg border border-[#DCE8F5] bg-white px-3 py-2 text-xs">
+                  <div className="flex items-center justify-between rounded-lg border border-[#3B6978]/15 bg-white px-3 py-2 text-xs">
                     <span className="flex items-center gap-1.5 truncate font-medium text-[#1E293B]">
                       <ShieldCheck className="h-4 w-4 shrink-0 text-[#059669]" />
                       <span className="truncate">{authUser.email}</span>
@@ -241,7 +241,7 @@ export const StorageExplainerModal: React.FC = () => {
 
         {/* Local -> Cloud Migration Prompt */}
         {authUser && storageMode === 'cloud' && pendingMigrationCount > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE8F5] bg-[#F0F7FF] p-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3B6978]/15 bg-[#F0F7FF] p-4">
             <div className="text-xs text-[#1E293B]">
               <p className="font-semibold">
                 {tr(
@@ -261,7 +261,7 @@ export const StorageExplainerModal: React.FC = () => {
               <button
                 type="button"
                 onClick={dismissMigrationPrompt}
-                className="rounded-lg border border-[#DCE8F5] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-slate-50 whitespace-nowrap"
+                className="rounded-lg border border-[#3B6978]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#475569] hover:bg-slate-50 whitespace-nowrap"
               >
                 {tr('דלג', 'Skip')}
               </button>

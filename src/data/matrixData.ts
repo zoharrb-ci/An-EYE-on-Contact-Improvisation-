@@ -1744,7 +1744,7 @@ export const GUIDED_SCORES: Record<GuidedScoreId, GuidedScoreConfig> = {
     subtitleEn: '4-step quiet standing inquiry into skeletal reflexes & gravity trust',
     authorHe: 'סטיב פקסטון (Steve Paxton)',
     authorEn: 'Steve Paxton (1972)',
-    accentColor: '#0F766E',
+    accentColor: '#3B6978',
     axisId: 'mechanics',
     hasBreathingGuide: true,
     steps: [
@@ -1828,7 +1828,7 @@ export const GUIDED_SCORES: Record<GuidedScoreId, GuidedScoreConfig> = {
     subtitleEn: 'Interactive partner trainer practicing 3 non-verbal arm consent signals',
     authorHe: 'מרטין קיו (101 דרכים לומר לא)',
     authorEn: 'Martin Keogh (101 Ways to Say No)',
-    accentColor: '#D97706',
+    accentColor: '#B8873D',
     axisId: 'ethics',
     isTwoRiversInteractive: true,
     steps: [
@@ -2124,7 +2124,7 @@ export function getToneMatchedPracticeSuggestion(tone: HereAndNowTone): ToneMatc
         titleEn: '4-Min Sensory Tuning (Fluid Mass & 360° Skin)',
         reasonHe: 'שקט פנימי הוא שער מצוין למעבר הדרגתי מאדמה ומסת נוזלים אל ראיית Soft Focus פנורמית לפני הג׳אם.',
         reasonEn: 'Quiet attentiveness flows naturally from gravity and body-water awareness into panoramic Soft Focus.',
-        accentColor: '#0F766E',
+        accentColor: '#3B6978',
       };
     case 'grounded':
       return {
@@ -2137,7 +2137,7 @@ export function getToneMatchedPracticeSuggestion(tone: HereAndNowTone): ToneMatc
         titleEn: 'LMA Grounded Sink & Enclose or Two Rivers',
         reasonHe: 'כשאנו מוצפים או זקוקים לגבול ברור — תנועת שקיעה יציבה והיאספות זרועות מחזירה קרקע ובטחון לפני מפגש.',
         reasonEn: 'When seeking clear edges, Sink/Enclose centering or practicing Two Rivers signals restores solid safety fast.',
-        accentColor: '#D97706',
+        accentColor: '#B8873D',
       };
     case 'energized':
       return {

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
   Cloud,
+  Compass,
   FileJson,
   Globe,
   Home,
@@ -12,6 +14,7 @@ import {
   MessageSquarePlus,
   RotateCcw,
   Save,
+  Shield,
   ShieldCheck,
   Sparkles,
   Upload,
@@ -31,6 +34,8 @@ export const ProfileView: React.FC = () => {
   const {
     dancerProfile,
     setActiveTab,
+    isActiveManager,
+    isSuperManager,
     updateDancerProfile,
     recordViewMode,
     setRecordViewMode,
@@ -205,14 +210,14 @@ export const ProfileView: React.FC = () => {
   const anySectionOpen = openSection !== null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3 pb-24">
+    <div className="mx-auto max-w-3xl space-y-2 pb-24">
       <section
-        className={`flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
+        className={`flex items-center justify-between gap-3 border-b border-[#3B6978]/10 bg-transparent px-1 py-3.5 sm:px-2 ${
           anySectionOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
+          <h1 className="font-display truncate text-xl font-bold text-[#264653] sm:text-2xl">
             {tr('פרופיל והגדרות', 'Profile & Settings')}
           </h1>
           <InfoBubbleButton
@@ -229,12 +234,67 @@ export const ProfileView: React.FC = () => {
         <button
           type="button"
           onClick={() => setOpenSection('sets')}
-          className="inline-flex max-w-[55%] items-center gap-1.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors"
+          className="inline-flex max-w-[55%] items-center gap-1.5 rounded-full border border-[#3B6978]/15 bg-[#3B6978]/[0.06] px-3 py-1.5 text-[11px] font-semibold text-[#3B6978] hover:bg-[#3B6978]/12 transition-colors"
           title={tr('סט צירים ופרמטרים פעיל', 'Active Axis & Parameter Set')}
         >
-          <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+          <Layers className="h-3.5 w-3.5 shrink-0 text-[#3B6978]" />
           <span className="truncate">{pickText(activeMatrixSet.name)}</span>
         </button>
+      </section>
+
+      {/* Internal Quick Navigation: Here & Now (+ Manager Studio for Managers) */}
+      <section
+        className={`border-b border-[#3B6978]/10 py-3 ${
+          anySectionOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
+        <div className={`grid gap-2.5 ${isActiveManager ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+          <button
+            type="button"
+            onClick={() => setActiveTab('progress')}
+            className="flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border border-[#3B6978]/15 bg-white/80 px-4 py-3 text-start transition-colors hover:bg-[#3B6978]/[0.06]"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B6978]/[0.08] text-[#3B6978]">
+                <Compass className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-[#264653]">
+                  {tr('כאן ועכשיו ומפת נוכחות', 'Here & Now & Presence Map')}
+                </span>
+                <span className="block truncate text-xs text-[#5C6B70]">
+                  {tr('טון גופני, תרגולי Scores והתקדמות', 'Bodily tone, guided Scores & stats')}
+                </span>
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#3B6978] rtl:rotate-180" />
+          </button>
+
+          {isActiveManager && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('manager')}
+              className="flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border border-[#D8A458]/35 bg-[#FBF5EA]/85 px-4 py-3 text-start transition-colors hover:bg-[#F7EFE1]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D8A458]/20 text-[#9E6F2B]">
+                  <Shield className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-[#264653]">
+                    {isSuperManager
+                      ? tr('סופר-מנהל · סטודיו ניהול', 'Super Manager Studio')
+                      : tr('סטודיו מנהל', 'Manager Studio')}
+                  </span>
+                  <span className="block truncate text-xs text-[#5C6B70]">
+                    {tr('ניהול תכנים, סטים והרשאות', 'Manage content, sets & permissions')}
+                  </span>
+                </span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#9E6F2B] rtl:rotate-180" />
+            </button>
+          )}
+        </div>
       </section>
 
       <MinimalDisclosureBox
@@ -247,15 +307,15 @@ export const ProfileView: React.FC = () => {
           'Choose which 4-axis parameter set is active across all EYE-on-CI screens, or load an exported JSON file (eye-on-ci-all-sets-*.json). Switching sets preserves 100% of your history, journals, and reflections.',
         )}
         onInfoClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
-        accentColor="#0D9488"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'sets'}
       >
         <div className="space-y-4">
           {/* History preservation reassurance */}
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/80 p-3 text-xs text-[#115E59]">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#3B6978]/15 bg-[#3B6978]/[0.06] p-3 text-xs text-[#264653]">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#3B6978]" />
             <p className="leading-relaxed">
               {tr(
                 'מעבר בין סטים שומר במלואו על כל היסטוריית הלמידה, היומנים, הסימונים והרפלקציות הקודמות שלך — מכיוון שלכל פרמטר מזהה אחיד (parameter.id) הנשמר בין כל הסטים.',
@@ -280,9 +340,9 @@ export const ProfileView: React.FC = () => {
             )}
 
           {/* Active Data Source + Quick Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] px-3 py-2.5 text-[11px]">
-            <div className="flex flex-wrap items-center gap-2 text-[#57534E]">
-              <span className="font-semibold text-[#1C1917]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 text-[#5C6B70]">
+              <span className="font-semibold text-[#222B2E]">
                 {matrixBundle.source === 'json_file'
                   ? tr('קובץ JSON מקומי: {fileName}', 'Local JSON: {fileName}', {
                       fileName: importedMatrixFileName || tr('ייצוא', 'export'),
@@ -335,7 +395,7 @@ export const ProfileView: React.FC = () => {
                       ),
                     });
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-2 py-1 text-[11px] font-medium text-[#57534E] hover:text-red-600 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/15 bg-white px-2 py-1 text-[11px] font-medium text-[#5C6B70] hover:text-red-600 transition-colors whitespace-nowrap"
                 >
                   <X className="h-3 w-3" />
                   <span>{tr('נקה קובץ מקומי', 'Clear Local JSON')}</span>
@@ -347,7 +407,7 @@ export const ProfileView: React.FC = () => {
                   type="button"
                   onClick={handleResetToDefaultSet}
                   disabled={switchingSetId !== null}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#14B8A6] bg-[#F0FDFA] px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 disabled:opacity-50 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/35 bg-[#3B6978]/[0.06] px-2.5 py-1 text-[11px] font-semibold text-[#3B6978] hover:bg-[#3B6978]/12/70 disabled:opacity-50 transition-colors whitespace-nowrap"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>{tr('איפוס לברירת המחדל של המערכת', 'Reset to System Default')}</span>
@@ -400,18 +460,18 @@ export const ProfileView: React.FC = () => {
                   }}
                   className={`group rounded-2xl border-2 p-4 text-start transition-all ${
                     isActive
-                      ? 'border-[#0D9488] bg-[#F0FDFA]/50 shadow-xs'
-                      : 'cursor-pointer border-[#E7E5E4] bg-white hover:border-[#99F6E4] hover:bg-[#FAF9F6]'
+                      ? 'border-[#3B6978] bg-[#3B6978]/[0.06] shadow-xs'
+                      : 'cursor-pointer border-[#3B6978]/15 bg-white hover:border-[#3B6978]/20 hover:bg-[#FCFBF8]'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="font-display text-sm font-bold text-[#0C0A09] sm:text-base">
+                        <h3 className="font-display text-sm font-bold text-[#264653] sm:text-base">
                           {pickText(setItem.name)}
                         </h3>
                         {isActive && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-[#0D9488] px-2 py-0.5 text-[10px] font-bold text-white">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#3B6978] px-2 py-0.5 text-[10px] font-bold text-white">
                             <Check className="h-3 w-3" />
                             {tr('פעיל כעת', 'Active')}
                           </span>
@@ -423,16 +483,16 @@ export const ProfileView: React.FC = () => {
                         )}
                         {setItem.availableLanguages.length > 0 && (
                           <span
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E7E5E4] bg-[#FAF9F6] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#57534E]"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#3B6978]/15 bg-[#FCFBF8] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#5C6B70]"
                             title={tr('שפות תוכן זמינות בסט זה', 'Content languages available in this set')}
                           >
-                            <Globe className="h-2.5 w-2.5 text-[#0D9488]" />
+                            <Globe className="h-2.5 w-2.5 text-[#3B6978]" />
                             {setItem.availableLanguages.map((code) => code.toUpperCase()).join(' · ')}
                           </span>
                         )}
                       </div>
                       {(setItem.descriptionHe || setItem.descriptionEn) && (
-                        <p className="text-xs leading-relaxed text-[#57534E]">
+                        <p className="text-xs leading-relaxed text-[#5C6B70]">
                           {pickText(setItem.description)}
                         </p>
                       )}
@@ -446,7 +506,7 @@ export const ProfileView: React.FC = () => {
                           e.stopPropagation();
                           handleSelectSet(setItem.id);
                         }}
-                        className="shrink-0 rounded-xl border border-[#0D9488] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#0D9488] hover:text-white transition-colors disabled:opacity-50"
+                        className="shrink-0 rounded-xl border border-[#3B6978] bg-white px-3 py-1.5 text-xs font-semibold text-[#3B6978] hover:bg-[#2C525E] hover:text-white transition-colors disabled:opacity-50"
                       >
                         {isBusy
                           ? tr('מחליף...', 'Switching...')
@@ -489,12 +549,12 @@ export const ProfileView: React.FC = () => {
                   </div>
 
                   {/* Tier Quotas Summary */}
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E5E4]/80 pt-2.5 text-[11px] text-[#57534E]">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#3B6978]/15/80 pt-2.5 text-[11px] text-[#5C6B70]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[#1C1917]">
+                      <span className="font-semibold text-[#222B2E]">
                         {tr('מכסות 3 רמות לציר:', '3-Tier Quotas / Axis:')}
                       </span>
-                      <span className="rounded-md bg-[#F0FDFA] px-1.5 py-0.5 font-medium text-[#0F766E]">
+                      <span className="rounded-md bg-[#3B6978]/[0.06] px-1.5 py-0.5 font-medium text-[#3B6978]">
                         {tr('היכרות', 'Intro')}: 1–{setItem.thresholds.tier1Max}
                       </span>
                       <span className="rounded-md bg-[#F0F9FF] px-1.5 py-0.5 font-medium text-[#0369A1]">
@@ -525,9 +585,9 @@ export const ProfileView: React.FC = () => {
           'Update your display name, role in the space, touch and boundary communication preferences, and personal CI bio.',
         )}
         onInfoClick={() => openGuideTopic('GUIDE_PROFILE_INTENTIONS')}
-        accentColor="#0F766E"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'identity'}
       >
         <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -541,7 +601,7 @@ export const ProfileView: React.FC = () => {
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B]"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1E293B]"
               />
             </div>
             <div>
@@ -552,7 +612,7 @@ export const ProfileView: React.FC = () => {
                 type="text"
                 value={primaryRole}
                 onChange={(e) => setPrimaryRole(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B]"
+                className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1E293B]"
               />
             </div>
           </div>
@@ -565,7 +625,7 @@ export const ProfileView: React.FC = () => {
               rows={2}
               value={touchPreference}
               onChange={(e) => setTouchPreference(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B]"
+              className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm text-[#1E293B]"
             />
           </div>
 
@@ -577,7 +637,7 @@ export const ProfileView: React.FC = () => {
               rows={2}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B]"
+              className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm text-[#1E293B]"
             />
           </div>
 
@@ -620,7 +680,7 @@ export const ProfileView: React.FC = () => {
         <div className="space-y-3">
           {authUser ? (
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between rounded-xl border border-[#DCE8F5] bg-[#F0F7FF]/60 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-xl border border-[#3B6978]/15 bg-[#F0F7FF]/60 px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 truncate font-medium text-[#1E293B]">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-[#059669]" />
                   <span className="truncate">{authUser.email}</span>
@@ -634,14 +694,14 @@ export const ProfileView: React.FC = () => {
                   {tr('התנתק', 'Sign out')}
                 </button>
               </div>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-5 border-b border-[#3B6978]/10">
                 <button
                   type="button"
                   onClick={switchToLocalStorage}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap ${
+                  className={`-mb-px border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                     storageMode === 'local'
-                      ? 'border-[#4EB8A6] bg-[#4EB8A6] text-white'
-                      : 'border-[#DCE8F5] bg-white text-[#475569]'
+                      ? 'border-[#D8A458] text-[#264653]'
+                      : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                   }`}
                 >
                   {tr('השתמש במקומי', 'Use Local')}
@@ -650,10 +710,10 @@ export const ProfileView: React.FC = () => {
                   type="button"
                   onClick={requestCloudStorageWithSignIn}
                   disabled={authBusy}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap ${
+                  className={`-mb-px border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                     storageMode === 'cloud'
-                      ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                      : 'border-[#DCE8F5] bg-white text-[#475569]'
+                      ? 'border-[#D8A458] text-[#264653]'
+                      : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
                   }`}
                 >
                   {tr('השתמש בענן', 'Use Cloud')}
@@ -705,7 +765,7 @@ export const ProfileView: React.FC = () => {
         accentBorderColor="#0EA5E9"
         dimmed={anySectionOpen && openSection !== 'language'}
       >
-        <p className="text-xs text-[#57534E]">
+        <p className="text-xs text-[#5C6B70]">
           {langMeta.displayLabel} · {locality.countryCode}
         </p>
         <button
@@ -728,9 +788,9 @@ export const ProfileView: React.FC = () => {
           'Set default view modes for the Movement Journal and Inquiries screen, or reset local sample data.',
         )}
         onInfoClick={() => openGuideTopic('GUIDE_RECORDS_MODES')}
-        accentColor="#B45309"
-        accentBgColor="#FFFBEB"
-        accentBorderColor="#F59E0B"
+        accentColor="#9E6F2B"
+        accentBgColor="#FBF5EA"
+        accentBorderColor="#D8A458"
         dimmed={anySectionOpen && openSection !== 'preferences'}
       >
         <div className="space-y-3">
@@ -741,7 +801,7 @@ export const ProfileView: React.FC = () => {
             <select
               value={recordViewMode}
               onChange={(e) => setRecordViewMode(e.target.value as RecordViewMode)}
-              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs text-[#1E293B]"
+              className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs text-[#1E293B]"
             >
               <option value="cards">{tr('כרטיסיות', 'Cards')}</option>
               <option value="timeline">{tr('ציר זמן', 'Timeline')}</option>
@@ -757,7 +817,7 @@ export const ProfileView: React.FC = () => {
             <select
               value={conversationViewMode}
               onChange={(e) => setConversationViewMode(e.target.value as ConversationViewMode)}
-              className="mt-1 w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2 text-xs text-[#1E293B]"
+              className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2 text-xs text-[#1E293B]"
             >
               <option value="chat">{tr('שיחה חיה', 'Chat')}</option>
               <option value="accordion">{tr('שאלות ותשובות', 'Q&A')}</option>
@@ -766,7 +826,7 @@ export const ProfileView: React.FC = () => {
             </select>
           </div>
 
-          <div className="border-t border-[#DCE8F5] pt-3">
+          <div className="border-t border-[#3B6978]/15 pt-3">
             {!confirmReset ? (
               <button
                 type="button"
@@ -792,7 +852,7 @@ export const ProfileView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-[#DCE8F5] px-2.5 py-1 text-[#475569]"
+                  className="rounded-lg border border-[#3B6978]/15 px-2.5 py-1 text-[#475569]"
                 >
                   {tr('ביטול', 'Cancel')}
                 </button>
@@ -813,12 +873,12 @@ export const ProfileView: React.FC = () => {
         )}
         fullGuideLabel={tr('פתח חלון אודות ←', 'Open About Modal →')}
         onInfoClick={() => setAboutOpen(true)}
-        accentColor="#0F766E"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'about'}
       >
-        <div className="space-y-3.5 text-sm leading-relaxed text-[#1C1917]">
+        <div className="space-y-3.5 text-sm leading-relaxed text-[#222B2E]">
           <p>
             {tr(
               'אפליקציה זו נוצרה ברוח הקונטאקט, עם כוונה ללוות ולקדם למידה אישית תוך אפשור בחירה והתאמה של איך ומתי. מטרתה ליצור בסיס ידע נגיש מתרומה של ניסיון וזווית ראייה של תורמי התוכן. הממשק זמין כרגע ב־10 שפות, והמטריצה ובסיס הידע תומכים בתרגומים רב-לשוניים (Schema v2) עם גיבוי אוטומטי לאנגלית. ההתנסות ואופן היישום פתוחים לכם להתאמה. המשוב שלכם חשוב לבנייה המשותפת.',
@@ -826,8 +886,8 @@ export const ProfileView: React.FC = () => {
             )}
           </p>
 
-          <div className="rounded-xl border border-[#14B8A6]/35 bg-[#F0FDFA]/60 p-3.5 space-y-2 text-xs leading-relaxed text-[#1C1917]">
-            <p className="font-semibold text-[#0F766E]">
+          <div className="rounded-xl border border-[#3B6978]/35/35 bg-[#3B6978]/[0.06] p-3.5 space-y-2 text-xs leading-relaxed text-[#222B2E]">
+            <p className="font-semibold text-[#3B6978]">
               {tr(
                 'זוהר רבינוביץ׳ – הרפתקן, מכור לאתגרים. היום אני בוחר אותם ברכות ומודה בנימוס לאלה שלא נבחרו. מנחה אלתור וקונטקט משנת 1994. רוקד חלקים בי וחי חלקים ממה שרוקד.',
                 'Zohar Rabinovitch — Adventurer and challenge enthusiast; today I choose them gently and politely thank the ones left unchosen. Facilitating improvisation and Contact Improvisation since 1994. Dancing parts of myself and living parts of what I dance.',
@@ -839,7 +899,7 @@ export const ProfileView: React.FC = () => {
                 'My challenge today is to bring a distillation to each encounter — an infusion of minimal prompts that sparks a meaningful process for dancers, enabling personal growth right from where each person stands.',
               )}
             </p>
-            <p className="text-[#57534E]">
+            <p className="text-[#5C6B70]">
               {tr(
                 'בוגר החוג לתנועה ב־JAMD, השתתף בהפקות מחול שונות, השתלם בטיפול בתנועה, מגע וגשטלט. כיום מלמד ומטפל בקליניקה פרטית, לצד עיסוק בהוראה ובטכנולוגיות למידה.',
                 'Graduate of the Movement Department at JAMD, performed in various dance productions, and trained in movement therapy, touch work, and Gestalt. Today teaching and practicing in a private clinic alongside work in education and learning technologies.',
@@ -847,14 +907,14 @@ export const ProfileView: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-1 text-xs text-[#57534E]">
+          <div className="space-y-1 text-xs text-[#5C6B70]">
             <p>
               {tr(
                 'מוזמנים ליצור קשר דרך המשוב באפליקציה או ישירות למייל:',
                 'You are welcome to reach out via the in-app feedback or directly by email:',
               )}
             </p>
-            <p className="font-semibold text-[#0C0A09]">
+            <p className="font-semibold text-[#264653]">
               {siteConfig.developerName} ·{' '}
               <a
                 href={`mailto:${siteConfig.developerEmail}`}
@@ -874,15 +934,15 @@ export const ProfileView: React.FC = () => {
           <button
             type="button"
             onClick={() => setAboutOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] px-3.5 py-2 text-xs font-semibold text-[#1C1917]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2 text-xs font-semibold text-[#222B2E]"
           >
-            <Mail className="h-3.5 w-3.5 text-[#0D9488]" />
+            <Mail className="h-3.5 w-3.5 text-[#3B6978]" />
             <span>{tr('אודות', 'About')}</span>
           </button>
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B6978] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2C525E]"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
             <span>{tr('משוב משתמש', 'Feedback')}</span>
@@ -891,14 +951,14 @@ export const ProfileView: React.FC = () => {
       </MinimalDisclosureBox>
 
       <div
-        className={`sticky bottom-16 z-20 flex justify-end rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+        className={`sticky bottom-16 z-20 mt-4 flex justify-end rounded-full border border-[#3B6978]/15 bg-[#FCFBF8]/92 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-300 lg:bottom-4 ${
           anySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

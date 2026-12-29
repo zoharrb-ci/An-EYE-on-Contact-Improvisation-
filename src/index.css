@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Rubik', 'Heebo', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Frank Ruhl Libre', 'Lora', Georgia, serif;
+  --font-serif: 'Frank Ruhl Libre', 'Lora', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
   /* Typography — Creative Watercolor & Sketchbook Journal */
-  --ci-font-display: 'Rubik', 'DM Sans', sans-serif;
-  --ci-font-sans: 'Heebo', 'DM Sans', sans-serif;
+  --ci-font-sans: 'Rubik', 'Heebo', 'DM Sans', sans-serif;
+  --ci-font-display: 'Frank Ruhl Libre', 'Lora', Georgia, serif;
   --ci-font-hand: 'Caveat', 'Rubik', cursive;
   --ci-font-quote: 'Frank Ruhl Libre', 'Lora', Georgia, serif;
   --ci-font-mono: 'IBM Plex Mono', monospace;
@@ -15,51 +22,52 @@
   --ci-text-heading: #264653;
   --ci-text-primary: #222B2E;
   --ci-text-secondary: #5C6B70;
-  --ci-border-subtle: rgba(59, 105, 120, 0.15);
-  --ci-border-divider: rgba(59, 105, 120, 0.18);
+  --ci-border-subtle: rgba(59, 105, 120, 0.14);
+  --ci-border-divider: rgba(59, 105, 120, 0.12);
 
   /* Brand & Watercolor Accents — Ocean Slate Blue & Soft Ochre */
   --ci-brand-primary: #3B6978;
   --ci-brand-hover: #2C525E;
   --ci-brand-dark: #20404B;
-  --ci-watercolor-wash: #EBF1F3;
-  --ci-watercolor-wash-strong: #D8E4E8;
+  --ci-watercolor-wash: rgba(59, 105, 120, 0.06);
+  --ci-watercolor-wash-strong: #E4ECEF;
   --ci-accent-ochre: #D8A458;
-  --ci-accent-ochre-soft: #F7EFE1;
+  --ci-accent-ochre-dark: #9E6F2B;
+  --ci-accent-ochre-soft: #FBF5EA;
 
   /* 4 Axes Color Tokens (Harmonized with Watercolor Slate & Ochre) */
   --ci-axis-mechanics-accent: #3B6978;
   --ci-axis-mechanics-border: #6B9AA8;
-  --ci-axis-mechanics-bg: #EBF1F3;
+  --ci-axis-mechanics-bg: #F2F6F7;
   --ci-axis-mechanics-badge: #3B6978;
 
   --ci-axis-touch-accent: #2D6A8F;
   --ci-axis-touch-border: #64A1C4;
-  --ci-axis-touch-bg: #EEF5FA;
+  --ci-axis-touch-bg: #F1F6FA;
   --ci-axis-touch-badge: #2D6A8F;
 
-  --ci-axis-time-accent: #B07C34;
+  --ci-axis-time-accent: #A67532;
   --ci-axis-time-border: #D8A458;
-  --ci-axis-time-bg: #F7EFE1;
-  --ci-axis-time-badge: #C99142;
+  --ci-axis-time-bg: #FBF5EA;
+  --ci-axis-time-badge: #B8863D;
 
   --ci-axis-ethics-accent: #A84A5C;
   --ci-axis-ethics-border: #D47E8E;
-  --ci-axis-ethics-bg: #FAF0F2;
+  --ci-axis-ethics-bg: #FAF1F3;
   --ci-axis-ethics-badge: #A84A5C;
 
   /* 3 Diagnostic Degrees (Under / Flow / Over) */
-  --ci-under-bg: #EEF5FA;
+  --ci-under-bg: #F1F6FA;
   --ci-under-border: #BDD8E9;
   --ci-under-text: #1B3B50;
 
-  --ci-flow-bg: #EBF1F3;
+  --ci-flow-bg: #F2F6F7;
   --ci-flow-border: #B8D0D8;
   --ci-flow-text: #1F3A44;
 
-  --ci-over-bg: #F7EFE1;
+  --ci-over-bg: #FBF5EA;
   --ci-over-border: #E8CA97;
-  --ci-over-text: #4F3613;
+  --ci-over-text: #593E18;
 
   /* Elevation & Floating Portal Layer */
   --ci-z-portal-bubble: 9999;
@@ -74,8 +82,9 @@
   --text-tertiary: #7A868A;
 }
 
-html, body {
-  background-color: var(--ci-bg-body);
+html,
+body {
+  background-color: #FCFBF8;
   color: var(--ci-text-primary);
   font-family: var(--ci-font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
@@ -83,33 +92,43 @@ html, body {
   padding: 0;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: var(--ci-font-sans), system-ui, -apple-system, sans-serif;
+}
+
 .ci-paper-canvas {
   background-color: #FCFBF8;
-  background-image:
-    radial-gradient(ellipse 75% 55% at 15% 8%, rgba(216, 164, 88, 0.085) 0%, transparent 62%),
-    radial-gradient(ellipse 68% 58% at 88% 16%, rgba(59, 105, 120, 0.075) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 50% at 50% 96%, rgba(235, 241, 243, 0.55) 0%, transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+  background-image: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    rgba(216, 164, 88, 0.075) 0%,
+    transparent 65%
+  );
 }
 
 .ci-watercolor-card {
-  background:
-    radial-gradient(circle at 14% 18%, rgba(59, 105, 120, 0.10) 0%, transparent 56%),
-    radial-gradient(circle at 88% 82%, rgba(216, 164, 88, 0.11) 0%, transparent 54%),
-    linear-gradient(155deg, rgba(235, 241, 243, 0.72) 0%, rgba(252, 251, 248, 0.94) 55%, rgba(247, 239, 225, 0.45) 100%);
+  background-color: #FCFBF8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 14% 18%, rgba(59, 105, 120, 0.085) 0%, transparent 56%),
+    radial-gradient(circle at 88% 82%, rgba(216, 164, 88, 0.10) 0%, transparent 54%),
+    linear-gradient(155deg, rgba(235, 241, 243, 0.65) 0%, rgba(252, 251, 248, 0.94) 55%, rgba(247, 239, 225, 0.42) 100%);
   border: 1px solid rgba(59, 105, 120, 0.15);
   box-shadow:
-    0 14px 36px -18px rgba(38, 70, 83, 0.16),
-    0 2px 10px -4px rgba(38, 70, 83, 0.06),
+    0 14px 36px -18px rgba(38, 70, 83, 0.15),
+    0 2px 10px -4px rgba(38, 70, 83, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .font-display,
+.font-serif,
 h1,
 h2,
 h3 {
-  font-family: var(--ci-font-display), system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.015em;
+  font-family: var(--ci-font-display), Georgia, serif;
+  letter-spacing: -0.01em;
 }
 
 .font-hand {
@@ -119,6 +138,15 @@ h3 {
 .font-quote {
   font-family: var(--ci-font-quote), Georgia, serif;
   font-style: normal;
+}
+
+/* Never apply italic to Hebrew text or quotes anywhere in the app */
+[dir='rtl'] .italic,
+[dir='rtl'] em,
+[dir='rtl'] blockquote,
+.font-quote,
+.font-serif {
+  font-style: normal !important;
 }
 
 .font-mono-tabular {
@@ -132,8 +160,8 @@ h3 {
 
 /* Global Focus-Blur Utility when any detail drawer/section is expanded */
 .ci-bg-dim-blur {
-  opacity: 0.38;
-  filter: blur(1.6px);
+  opacity: 0.42;
+  filter: blur(1.4px);
   transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -148,12 +176,12 @@ h3 {
   0% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(13, 148, 136, 0.65));
+    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(59, 105, 120, 0.55));
   }
   20% {
     opacity: 0.25;
     transform: scale(0.93);
-    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(13, 148, 136, 0.65));
+    box-shadow: 0 0 0 0 var(--ci-pulse-color, rgba(59, 105, 120, 0.55));
   }
   45% {
     opacity: 1;

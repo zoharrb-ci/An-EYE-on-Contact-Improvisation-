@@ -131,10 +131,10 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
         title={tr('הסבר: {title}', 'Info: {title}', { title })}
         aria-label={tr('הסבר על {title}', 'Info about {title}', { title })}
         aria-expanded={isOpen}
-        className={`relative ${isOpen ? 'z-[9995]' : ''} ${buttonSizeClasses} rounded-lg border transition-colors flex items-center justify-center shrink-0 ${
+        className={`relative ${isOpen ? 'z-[9995]' : ''} ${buttonSizeClasses} rounded-full border transition-colors flex items-center justify-center shrink-0 ${
           isOpen
-            ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
-            : 'bg-[#F7FAF9] border-[#E7E5E4] text-[#0D9488] hover:bg-[#F0FDFA] hover:border-[#14B8A6]'
+            ? 'bg-[#3B6978] border-[#3B6978] text-white shadow-sm'
+            : 'bg-[#3B6978]/[0.06] border-[#3B6978]/15 text-[#3B6978] hover:bg-[#3B6978]/12 hover:border-[#3B6978]/30'
         }`}
       >
         <Info className={iconSizeClasses} />
@@ -152,7 +152,7 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                 e.stopPropagation();
                 setIsOpen(false);
               }}
-              className="fixed inset-0 z-[9990] bg-[#0C0A09]/25 backdrop-blur-[2.5px] transition-opacity"
+              className="fixed inset-0 z-[9990] bg-[#222B2E]/25 backdrop-blur-[2.5px] transition-opacity"
             />
 
             {/* Viewport-clamped Explanation Bubble */}
@@ -171,23 +171,23 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                 maxHeight: `${position.maxHeight}px`,
                 zIndex: 9999,
               }}
-              className="flex flex-col bg-white border-2 border-[#D6D3D1] rounded-2xl shadow-2xl text-start animate-in fade-in zoom-in-95 duration-150"
+              className="flex flex-col bg-[#FCFBF8] border border-[#3B6978]/20 rounded-2xl shadow-2xl text-start animate-in fade-in zoom-in-95 duration-150"
             >
               {/* Pointer triangle */}
               <div
                 aria-hidden="true"
                 style={{ left: `${position.arrowLeft}px` }}
-                className={`w-2.5 h-2.5 bg-white border-[#D6D3D1] absolute pointer-events-none ${
+                className={`w-2.5 h-2.5 bg-[#FCFBF8] border-[#3B6978]/20 absolute pointer-events-none ${
                   position.placement === 'bottom'
-                    ? '-top-[7px] border-t-2 border-r-2 rotate-[-45deg]'
-                    : '-bottom-[7px] border-b-2 border-l-2 rotate-[-45deg]'
+                    ? '-top-[6px] border-t border-r rotate-[-45deg]'
+                    : '-bottom-[6px] border-b border-l rotate-[-45deg]'
                 }`}
               />
 
               {/* Header */}
-              <div className="flex items-start justify-between gap-2 px-4 pt-3.5 pb-2 border-b border-[#E7E5E4] shrink-0">
-                <span className="font-display text-xs font-bold text-[#0C0A09] flex items-center gap-1.5 min-w-0">
-                  <Info className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
+              <div className="flex items-start justify-between gap-2 px-4 pt-3.5 pb-2 border-b border-[#3B6978]/10 shrink-0">
+                <span className="font-display text-sm font-bold text-[#264653] flex items-center gap-1.5 min-w-0">
+                  <Info className="w-3.5 h-3.5 text-[#3B6978] shrink-0" />
                   <span className="break-words">{title}</span>
                 </span>
                 <button
@@ -196,7 +196,7 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                     e.stopPropagation();
                     setIsOpen(false);
                   }}
-                  className="w-6 h-6 rounded-md text-[#57534E] hover:text-[#0C0A09] hover:bg-[#FAF9F6] flex items-center justify-center shrink-0"
+                  className="w-6 h-6 rounded-full text-[#5C6B70] hover:text-[#264653] hover:bg-[#3B6978]/[0.06] flex items-center justify-center shrink-0"
                   aria-label={tr('סגור בועת הסבר', 'Close info popover')}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -205,18 +205,18 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
 
               {/* Scrollable Body */}
               <div className="overflow-y-auto px-4 py-3 space-y-2.5">
-                <p className="text-xs text-[#1C1917] leading-relaxed font-normal whitespace-pre-line break-words">
+                <p className="text-xs text-[#222B2E] leading-relaxed font-normal whitespace-pre-line break-words">
                   {description}
                 </p>
 
                 {prompt && (
-                  <p className="text-[11px] text-[#57534E] italic pt-2 border-t border-[#E7E5E4] break-words">
+                  <p className="font-quote not-italic text-xs text-[#3B6978] pt-2 border-t border-[#3B6978]/10 break-words">
                     &ldquo;{prompt}&rdquo;
                   </p>
                 )}
 
                 {onOpenFullGuide && (
-                  <div className="pt-2 border-t border-[#E7E5E4] flex justify-end">
+                  <div className="pt-2 border-t border-[#3B6978]/10 flex justify-end">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -224,9 +224,9 @@ export const InfoBubbleButton: React.FC<InfoBubbleButtonProps> = ({
                         setIsOpen(false);
                         onOpenFullGuide();
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0D9488] hover:text-[#0F766E] transition-colors"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3B6978] hover:text-[#264653] transition-colors"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <Sparkles className="w-3 h-3 text-[#D8A458]" />
                       <span>{resolvedFullGuideLabel}</span>
                     </button>
                   </div>

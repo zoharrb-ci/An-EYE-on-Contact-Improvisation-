@@ -41,6 +41,8 @@ import { SomaticRadarChart } from '../components/SomaticRadarChart';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { MiniAxesMapLogo } from '../components/BrandLogo';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
+import { getNextSuggestionForNode } from '../utils/graphResolver';
+import { EcosystemNodeRef, GraphEdge } from '../types/graphLayer';
 
 type ReflectionSectionKey = ReflectionAxisId | 'session_insights';
 
@@ -82,6 +84,21 @@ const CONTACT_POINT_OPTIONS = [
   { he: 'ירכיים', en: 'Thighs' },
   { he: 'משטח הרצפה', en: 'Floor Surface' },
   { he: 'כפות רגליים', en: 'Soles of Feet' },
+];
+
+const QUICK_FOCUS_WORDS: Array<{ id: string; he: string; en: string }> = [
+  { id: 'yielding', he: 'הרפיה למשקל', en: 'Yielding to Weight' },
+  { id: 'flow', he: 'זרימה', en: 'Flow' },
+  { id: 'breath', he: 'נשימה', en: 'Breath' },
+  { id: 'touch_listening', he: 'קשב למגע', en: 'Touch Listening' },
+  { id: 'grounding', he: 'קרקוע', en: 'Grounding' },
+  { id: 'slowing', he: 'האטה', en: 'Slowing Down' },
+  { id: 'curiosity', he: 'סקרנות', en: 'Curiosity' },
+  { id: 'clarity', he: 'גבול בהיר', en: 'Clear Boundary' },
+  { id: 'playfulness', he: 'משחקיות', en: 'Playfulness' },
+  { id: 'balance', he: 'שיווי משקל', en: 'Balance' },
+  { id: 'holding', he: 'החזקה', en: 'Holding' },
+  { id: 'ease', he: 'קלילות', en: 'Ease' },
 ];
 
 function sliderValueToState(val: number): AxisRegulationState {
@@ -236,20 +253,46 @@ export const NewReflectionView: React.FC = () => {
 
   const [reflectionNotes, setReflectionNotes] = useState('');
   const [keyTakeaway, setKeyTakeaway] = useState('');
+  const [quickSelectedWords, setQuickSelectedWords] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+  const [savedNextSuggestion, setSavedNextSuggestion] = useState<GraphEdge | null>(null);
+
+  const toggleQuickFocusWord = (wordId: string) => {
+    setQuickSelectedWords((prev) => {
+      if (prev.includes(wordId)) {
+        return prev.filter((id) => id !== wordId);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), wordId];
+      }
+      return [...prev, wordId];
+    });
+  };
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(REFLECTION_DRAFT_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { notes?: unknown; takeaway?: unknown };
+      const parsed = JSON.parse(raw) as {
+        notes?: unknown;
+        takeaway?: unknown;
+        quickWords?: unknown;
+      };
       if (parsed && typeof parsed === 'object') {
         if (typeof parsed.notes === 'string' && parsed.notes) {
-          setReflectionNotes((prev) => (prev ? prev : parsed.notes as string));
+          setReflectionNotes((prev) => (prev ? prev : (parsed.notes as string)));
         }
         if (typeof parsed.takeaway === 'string' && parsed.takeaway) {
-          setKeyTakeaway((prev) => (prev ? prev : parsed.takeaway as string));
+          setKeyTakeaway((prev) => (prev ? prev : (parsed.takeaway as string)));
+        }
+        if (Array.isArray(parsed.quickWords)) {
+          const validIds = parsed.quickWords
+            .filter((item): item is string => typeof item === 'string')
+            .slice(0, 3);
+          if (validIds.length > 0) {
+            setQuickSelectedWords((prev) => (prev.length > 0 ? prev : validIds));
+          }
         }
       }
     } catch {
@@ -258,16 +301,20 @@ export const NewReflectionView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!reflectionNotes && !keyTakeaway) return;
+    if (!reflectionNotes && !keyTakeaway && quickSelectedWords.length === 0) return;
     try {
       localStorage.setItem(
         REFLECTION_DRAFT_KEY,
-        JSON.stringify({ notes: reflectionNotes, takeaway: keyTakeaway }),
+        JSON.stringify({
+          notes: reflectionNotes,
+          takeaway: keyTakeaway,
+          quickWords: quickSelectedWords,
+        }),
       );
     } catch {
       // Ignore storage quota or private-mode errors
     }
-  }, [reflectionNotes, keyTakeaway]);
+  }, [reflectionNotes, keyTakeaway, quickSelectedWords]);
 
   const maxAxisParamCount = useMemo(() => {
     const maxLen = Math.max(
@@ -525,8 +572,28 @@ export const NewReflectionView: React.FC = () => {
     setSaving(true);
     setSavedBanner(null);
     try {
+      const quickWordLabels = quickSelectedWords
+        .map((id) => QUICK_FOCUS_WORDS.find((w) => w.id === id))
+        .filter((w): w is { id: string; he: string; en: string } => Boolean(w))
+        .map((w) => tr(w.he, w.en));
+
+      const effectiveTitle =
+        title.trim() ||
+        (quickWordLabels.length > 0 ? quickWordLabels.join(' · ') : '');
+
+      const quickSummaryPrefix =
+        quickWordLabels.length > 0
+          ? `${tr('מיקוד ותחושות:', 'Focus & sensations:')} ${quickWordLabels.join(' · ')}`
+          : '';
+
+      const effectiveNotes = reflectionNotes.trim()
+        ? quickSummaryPrefix && !reflectionNotes.includes(quickSummaryPrefix)
+          ? `${quickSummaryPrefix}\n${reflectionNotes.trim()}`
+          : reflectionNotes.trim()
+        : quickSummaryPrefix;
+
       const saved = await saveNewRecord({
-        title,
+        title: effectiveTitle,
         partner,
         jamName,
         durationMinutes,
@@ -536,7 +603,7 @@ export const NewReflectionView: React.FC = () => {
         axisBalances,
         flaggedParameters: flaggedList,
         twoRiversState: tr('זרימה קשובה', 'Attuned Flow'),
-        reflectionNotes,
+        reflectionNotes: effectiveNotes,
         keyTakeaway,
         navigateToRecords,
       });
@@ -546,6 +613,19 @@ export const NewReflectionView: React.FC = () => {
         // Ignore storage errors
       }
       if (!navigateToRecords) {
+        const nodeRef: EcosystemNodeRef =
+          quickSelectedWords.includes('yielding') || quickSelectedWords.includes('balance')
+            ? 'param:mechanics_weight_sharing'
+            : quickSelectedWords.includes('holding') ||
+                quickSelectedWords.includes('breath') ||
+                quickSelectedWords.includes('ease') ||
+                activeAxisId === 'perception'
+              ? 'param:somatic_unwinding_effort'
+              : activeAxisId === 'behavior' || activeAxisId === 'ethics'
+                ? 'param:mechanics_weight_sharing'
+                : 'param:mechanics_grounding';
+
+        setSavedNextSuggestion(getNextSuggestionForNode(nodeRef));
         setSavedBanner(
           tr('הרשומה "{title}" נשמרה ביומן.', 'Saved "{title}" to your journal.', {
             title: saved.title,
@@ -554,6 +634,7 @@ export const NewReflectionView: React.FC = () => {
         setTitle('');
         setReflectionNotes('');
         setKeyTakeaway('');
+        setQuickSelectedWords([]);
         setFlaggedMap({});
         setParamSliderValues({});
         setOpenSection(null);
@@ -577,18 +658,22 @@ export const NewReflectionView: React.FC = () => {
     : 'transition-all duration-300';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-24">
-      {/* Compact Header (Title + Info icon + Axes Map Mini-Logo Button + Quick/Deep switch) */}
+    <div className="mx-auto max-w-3xl space-y-4 pb-24">
+      {/* Breathable Header (Title + Info icon + Quick/Deep tabs + Deep-mode tools) */}
       <section
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${dimmedBlurClass}`}
+        className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#3B6978]/10 bg-transparent px-1 pb-3.5 pt-2 sm:px-2 ${
+          mode === 'deep' ? dimmedBlurClass : ''
+        }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
-            {tr(
-              'תיעוד וחקירת 4 הצירים ({count} מושגים)',
-              '4-Axis Session Reflection ({count} Concepts)',
-              { count: totalActiveConcepts },
-            )}
+          <h1 className="font-display truncate text-xl font-bold text-[#264653] sm:text-2xl">
+            {mode === 'quick'
+              ? tr('תיעוד רגע מהיר · 60 שניות', 'Quick Moment Log · 60s')
+              : tr(
+                  'תיעוד וחקירת 4 הצירים ({count} מושגים)',
+                  '4-Axis Session Reflection ({count} Concepts)',
+                  { count: totalActiveConcepts },
+                )}
           </h1>
           <InfoBubbleButton
             size="md"
@@ -599,52 +684,39 @@ export const NewReflectionView: React.FC = () => {
               { count: totalActiveConcepts },
             )}
             description={tr(
-              'דף זה מאפשר לתעד מפגש קונטקט דרך 4 הצירים של הסט הפעיל ({setName}) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over). בכל ציר הפרמטרים מאורגנים ל-היכרות, הרחבה וחקר, עם סליידר אישי בכל פרמטר.',
-              'Reflect on your session across the 4 axes of your active set ({setName}) on a tri-polar scale (Under ↔ Flow ↔ Over). Each axis organizes concepts into Intro, Expansion, and Research with a slider per parameter.',
+              'דף זה מאפשר לתעד מפגש קונטקט במהירות (60 שניות מהסטודיו) או להעמיק דרך 4 הצירים של הסט הפעיל ({setName}) על סקאלה תלת-קוטבית (Under ↔ Flow ↔ Over).',
+              'Log a quick 60-second moment from the studio or dive deep across the 4 axes of your active set ({setName}) on a tri-polar scale (Under ↔ Flow ↔ Over).',
               { setName: pickText(activeSet.name) },
             )}
             prompt={tr(
-              'אין צורך למלא את כל הצירים — פתח רק את מה שנגע בך במפגש.',
-              'No need to fill every axis — open only what resonated today.',
+              'אין צורך למלא הכל — תעד רק את מה שנגע בך במפגש.',
+              'No need to fill everything — capture only what resonated today.',
             )}
             onOpenFullGuide={() => openGuideTopic('GUIDE_TRACKING_TYPES')}
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Button with small logo of the Axes Map */}
-          <button
-            type="button"
-            onClick={() => setIsAxesMapOpen((prev) => !prev)}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-              isAxesMapOpen
-                ? 'border-[#0D9488] bg-[#0D9488] text-white'
-                : 'border-[#14B8A6] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]/60'
-            }`}
-          >
-            <MiniAxesMapLogo className="h-4 w-4 shrink-0" />
-            <span>{tr('מפת 4 הצירים', '4-Axes Map')}</span>
-          </button>
-
-          <div className="flex items-center gap-1 rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-1">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Clean Text-Only Quick / Deep Mode Tabs with Ochre Active Underline */}
+          <div className="flex items-center gap-4 border-b border-[#3B6978]/10">
             <button
               type="button"
               onClick={() => handleModeSwitch('quick')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`-mb-px border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 mode === 'quick'
-                  ? 'bg-[#0D9488] text-white'
-                  : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
-              {tr('מהיר', 'Quick')}
+              {tr('מהיר (60 שנ׳)', 'Quick (60s)')}
             </button>
             <button
               type="button"
               onClick={() => handleModeSwitch('deep')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`-mb-px border-b-2 px-1 pb-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 mode === 'deep'
-                  ? 'bg-[#042F2E] text-white'
-                  : 'text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
+                  ? 'border-[#D8A458] text-[#264653]'
+                  : 'border-transparent text-[#5C6B70] hover:text-[#264653]'
               }`}
             >
               {tr('עומק ({count})', 'Deep ({count})', { count: totalActiveConcepts })}
@@ -652,44 +724,185 @@ export const NewReflectionView: React.FC = () => {
           </div>
 
           {mode === 'deep' && (
-            <button
-              type="button"
-              onClick={() => openScoreTimer('clinic_1on1', personalJourney.hereAndNowTone)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#042F2E] whitespace-nowrap"
-            >
-              <Clock className="h-3.5 w-3.5" />
-              <span>{tr('טיימר 20 דק׳', '20m Clinic')}</span>
-            </button>
+            <>
+              {/* Button with small logo of the Axes Map */}
+              <button
+                type="button"
+                onClick={() => setIsAxesMapOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isAxesMapOpen
+                    ? 'border-[#3B6978] bg-[#3B6978] text-white'
+                    : 'border-[#3B6978]/20 bg-[#3B6978]/[0.06] text-[#3B6978] hover:bg-[#3B6978]/12'
+                }`}
+              >
+                <MiniAxesMapLogo className="h-4 w-4 shrink-0" />
+                <span>{tr('מפת 4 הצירים', '4-Axes Map')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openScoreTimer('clinic_1on1', personalJourney.hereAndNowTone)}
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B6978] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>{tr('טיימר 20 דק׳', '20m Clinic')}</span>
+              </button>
+            </>
           )}
         </div>
       </section>
 
       {savedBanner && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{savedBanner}</span>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#3B6978]/25 bg-[#3B6978]/[0.06] px-4 py-3 text-xs font-medium text-[#264653]">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3B6978]" />
+              <span>{savedBanner}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSavedBanner(null);
+                setSavedNextSuggestion(null);
+              }}
+              className="text-[#3B6978] hover:text-[#264653]"
+              aria-label={tr('סגור', 'Dismiss')}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setSavedBanner(null)}
-            className="text-emerald-700 hover:text-emerald-900"
-            aria-label={tr('סגור', 'Dismiss')}
-          >
-            <X className="h-4 w-4" />
-          </button>
+
+          {savedNextSuggestion && (
+            <aside
+              aria-label={tr('הצעד הבא האפשרי', 'Possible next step')}
+              className="rounded-2xl border border-[#3B6978]/12 bg-white/80 px-4 py-3"
+            >
+              <div className="text-[11px] font-semibold text-[#9E6F2B]">
+                {tr('הצעד הבא האפשרי', 'Possible next step')}
+              </div>
+              <p className="mt-1 text-sm leading-relaxed text-[#264653]">
+                {tr(savedNextSuggestion.labelHe, savedNextSuggestion.labelEn)}
+              </p>
+            </aside>
+          )}
         </div>
       )}
 
+      {/* =====================================================================
+          QUICK MODE: "60 Seconds from the Studio" — Accessible 3-Step Flow
+         ===================================================================== */}
+      {mode === 'quick' ? (
+        <div className="space-y-6 pt-1">
+          {/* Step 1: Pick 1–3 sensation / focus words */}
+          <section className="space-y-3 rounded-3xl border border-[#3B6978]/15 bg-white/80 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#9E6F2B]">
+                  {tr('צעד 1 מתוך 3', 'Step 1 of 3')}
+                </span>
+                <h2 className="font-display text-lg font-bold text-[#264653]">
+                  {tr('מה בלט ברגע הזה? (בחירת 1–3 מילים)', 'What stood out right now? (Pick 1–3 words)')}
+                </h2>
+              </div>
+              <span className="font-mono-tabular shrink-0 rounded-full border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-1 text-xs font-semibold text-[#3B6978]">
+                {quickSelectedWords.length}/3
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              {QUICK_FOCUS_WORDS.map((word) => {
+                const selected = quickSelectedWords.includes(word.id);
+                return (
+                  <button
+                    key={word.id}
+                    type="button"
+                    onClick={() => toggleQuickFocusWord(word.id)}
+                    aria-pressed={selected}
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-all active:scale-[0.98] ${
+                      selected
+                        ? 'border-[#3B6978] bg-[#3B6978] text-white shadow-xs shadow-[#3B6978]/20'
+                        : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#264653] hover:border-[#3B6978]/35 hover:bg-[#3B6978]/[0.06]'
+                    }`}
+                  >
+                    {tr(word.he, word.en)}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Step 2: One sentence field (voice-dictation friendly) */}
+          <section className="space-y-3 rounded-3xl border border-[#3B6978]/15 bg-white/80 p-5 sm:p-6">
+            <div className="space-y-0.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#9E6F2B]">
+                {tr('צעד 2 מתוך 3', 'Step 2 of 3')}
+              </span>
+              <label
+                htmlFor="quick-key-takeaway"
+                className="font-display block text-lg font-bold text-[#264653]"
+              >
+                {tr('משפט אחד לקחת איתך', 'One sentence to carry with you')}
+              </label>
+              <p className="text-xs text-[#5C6B70]">
+                {tr(
+                  'אפשר לכתוב בקצרה או להכתיב בקול מהמקלדת של הטלפון — נשמר אוטומטית כטיוטה.',
+                  'Write briefly or voice-dictate from your phone keyboard — auto-saved as a draft.',
+                )}
+              </p>
+            </div>
+
+            <textarea
+              id="quick-key-takeaway"
+              rows={3}
+              value={keyTakeaway}
+              onChange={(e) => setKeyTakeaway(e.target.value)}
+              placeholder={tr(
+                'למשל: כשהאטתי לפני ההעברה, הכתפיים נמסו והמשקל עבר מעצמו...',
+                'e.g. When I slowed down before the transfer, my shoulders softened and weight flowed...',
+              )}
+              className="w-full rounded-2xl border border-[#3B6978]/15 bg-[#FCFBF8] px-4 py-3.5 text-base leading-relaxed text-[#222B2E] placeholder:text-[#5C6B70]/65 focus:border-[#3B6978] focus:bg-white focus:outline-none"
+            />
+          </section>
+
+          {/* Step 3: Clear Save Button + Deep Dive Link */}
+          <section className="space-y-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSave(true)}
+              className="inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[#3B6978] px-6 py-3.5 text-base font-semibold text-white shadow-sm shadow-[#3B6978]/25 transition-all hover:bg-[#2C525E] active:scale-[0.99] disabled:opacity-50"
+            >
+              <Sparkles className="h-4 w-4 shrink-0 text-[#F7EFE1]" />
+              <span>{tr('שמור ליומן', 'Save to Journal')}</span>
+            </button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => handleModeSwitch('deep')}
+                className="inline-flex items-center justify-center gap-1.5 py-2 text-sm font-medium text-[#3B6978] underline-offset-4 transition-colors hover:text-[#264653] hover:underline"
+              >
+                <span>
+                  {tr(
+                    'רוצה להעמיק בצירים ובפרמטרים? →',
+                    'Want to dive deeper into axes & parameters? →',
+                  )}
+                </span>
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <>
       {/* Collapsible Live 4-Axis Presence Map (toggled by the Axes Map button) */}
       {isAxesMapOpen && (
         <section
-          className={`rounded-2xl border border-[#0F766E]/30 bg-white p-4 shadow-xs space-y-3 ${dimmedBlurClass}`}
+          className={`rounded-3xl border border-[#3B6978]/15 bg-white/80 p-5 shadow-xs space-y-3 ${dimmedBlurClass}`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <MiniAxesMapLogo className="h-5 w-5 text-[#0F766E]" />
-              <h2 className="font-display text-sm font-bold text-[#0F766E]">
+              <MiniAxesMapLogo className="h-5 w-5 text-[#3B6978]" />
+              <h2 className="font-display text-base font-bold text-[#264653]">
                 {tr('מפת 4 הצירים (Under ↔ Flow ↔ Over)', '4-Axis Presence Map (Under ↔ Flow ↔ Over)')}
               </h2>
               <InfoBubbleButton
@@ -706,7 +919,7 @@ export const NewReflectionView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAxesMapOpen(false)}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCE8F5] text-[#64748B] hover:bg-[#F0F7FF]"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#3B6978]/15 text-[#5C6B70] hover:bg-[#3B6978]/[0.06]"
               aria-label={tr('סגור מפה', 'Close map')}
             >
               <X className="h-3.5 w-3.5" />
@@ -716,15 +929,15 @@ export const NewReflectionView: React.FC = () => {
         </section>
       )}
 
-      {/* PART 1: Single Active Somatic Axis Selector (Matrix-colored, no numbering/letters) */}
+      {/* PART 1: Single Active Somatic Axis Selector (Breathable unboxed row) */}
       <section className={`space-y-4 ${isSessionInsightsOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'}`}>
-        <div className="rounded-2xl border border-[#E7E5E4] bg-white p-3.5 space-y-3">
+        <div className="space-y-3 border-b border-[#3B6978]/10 pb-4">
           <div
             className={`flex items-center justify-between gap-2 transition-all duration-300 ${
-              isAxisOpen ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : ''
+              isAxisOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : ''
             }`}
           >
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#57534E]">
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#5C6B70]">
               <span
                 className="h-2.5 w-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: activeAxisMeta.badgeColor }}
@@ -735,7 +948,7 @@ export const NewReflectionView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleGoToPrevAxis}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#0C0A09]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#3B6978]/15 bg-white/70 px-3 py-1 text-[11px] font-semibold text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:text-[#264653] transition-colors"
               >
                 <ArrowLeft className="h-3 w-3 rtl:rotate-180" />
                 <span>{tr('ציר קודם', 'Prev Axis')}</span>
@@ -744,11 +957,11 @@ export const NewReflectionView: React.FC = () => {
                 type="button"
                 onClick={handleContinueToAnotherAxis}
                 style={{
-                  borderColor: activeAxisMeta.borderColor,
+                  borderColor: `${activeAxisMeta.borderColor}66`,
                   backgroundColor: activeAxisMeta.bgColor,
                   color: activeAxisMeta.accentColor,
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
               >
                 <span>{tr('ציר הבא', 'Next Axis')}</span>
                 <ArrowRight className="h-3 w-3 rtl:rotate-180" />
@@ -806,7 +1019,7 @@ export const NewReflectionView: React.FC = () => {
                   {axTouched && (
                     <span
                       className={`h-2 w-2 shrink-0 rounded-full ${
-                        isSelected ? 'bg-white ring-1 ring-white/60' : 'bg-[#0D9488]'
+                        isSelected ? 'bg-white ring-1 ring-white/60' : 'bg-[#3B6978]'
                       }`}
                     />
                   )}
@@ -862,8 +1075,8 @@ export const NewReflectionView: React.FC = () => {
                 { end: effectiveIntroEnd },
               ),
               params: introParams,
-              badgeBg: 'bg-[#F0FDFA] text-[#0F766E] border-[#14B8A6]/45',
-              accentBorder: 'border-[#14B8A6]',
+              badgeBg: 'bg-[#3B6978]/[0.06] text-[#3B6978] border-[#3B6978]/35/45',
+              accentBorder: 'border-[#3B6978]/35',
             },
             {
               id: 'expansion',
@@ -973,7 +1186,7 @@ export const NewReflectionView: React.FC = () => {
                     type="button"
                     disabled={saving}
                     onClick={() => handleSave(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] disabled:opacity-50 whitespace-nowrap"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>{tr('סיים ושמור', 'Finish & Save')}</span>
@@ -983,14 +1196,14 @@ export const NewReflectionView: React.FC = () => {
             >
               {/* Axis-Level Tri-Polar Summary Balance Slider */}
               <div
-                className={`rounded-xl border border-[#E7E5E4] bg-[#F7FAF9] p-4 space-y-2.5 transition-all duration-300 ${
+                className={`rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-4 space-y-2.5 transition-all duration-300 ${
                   anyTierOpenInAxis ? 'ci-bg-dim-blur' : ''
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className="text-xs font-bold"
-                    style={{ color: pole.state === 'flow' ? '#0F766E' : axis.accentColor }}
+                    style={{ color: pole.state === 'flow' ? '#3B6978' : axis.accentColor }}
                   >
                     {getSoftBalanceLabel(val, language)}
                   </span>
@@ -998,7 +1211,7 @@ export const NewReflectionView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateBalance(axis.type, 0)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E] hover:text-[#0F766E]"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5C6B70] hover:text-[#3B6978]"
                     >
                       <RotateCcw className="h-3 w-3" />
                       <span>{tr('אפס למרכז Flow', 'Center Flow')}</span>
@@ -1013,21 +1226,21 @@ export const NewReflectionView: React.FC = () => {
                   step={1}
                   value={val}
                   onChange={(e) => updateBalance(axis.type, Number(e.target.value))}
-                  className="h-3 touch-pan-y w-full cursor-pointer accent-[#0D9488]"
+                  className="h-3 touch-pan-y w-full cursor-pointer accent-[#3B6978]"
                 />
 
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#57534E]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C6B70]">
                   <span className="truncate">{pickText(axis.underLabel)}</span>
-                  <span className="shrink-0 font-semibold text-[#0F766E]">Flow</span>
+                  <span className="shrink-0 font-semibold text-[#3B6978]">Flow</span>
                   <span className="truncate text-end">{pickText(axis.overLabel)}</span>
                 </div>
 
-                <p className="text-xs text-[#1C1917] leading-relaxed">{pole.description}</p>
+                <p className="text-xs text-[#222B2E] leading-relaxed">{pole.description}</p>
               </div>
 
               {/* Tiers Block: היכרות / מתקדם / חקר */}
-              <div className="rounded-xl border border-[#E7E5E4] bg-white p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E7E5E4]">
+              <div className="rounded-xl border border-[#3B6978]/15 bg-white p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#3B6978]/15">
                   <InfoBubbleButton
                     size="sm"
                     align="start"
@@ -1052,8 +1265,8 @@ export const NewReflectionView: React.FC = () => {
                       onClick={() => setIsEditingQuotas((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         isEditingQuotas
-                          ? 'border-[#0D9488] bg-[#0D9488] text-white'
-                          : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#0F766E] hover:bg-[#F0FDFA]'
+                          ? 'border-[#3B6978] bg-[#3B6978] text-white'
+                          : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#3B6978] hover:bg-[#3B6978]/[0.06]'
                       }`}
                     >
                       <SlidersHorizontal className="h-3 w-3" />
@@ -1063,7 +1276,7 @@ export const NewReflectionView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowAxisSearch((s) => !s)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-medium text-[#0369A1] hover:bg-[#F0F9FF]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1 text-[11px] font-medium text-[#0369A1] hover:bg-[#F0F9FF]"
                     >
                       <Search className="h-3 w-3" />
                       <span>{tr('חיפוש', 'Search')}</span>
@@ -1073,9 +1286,9 @@ export const NewReflectionView: React.FC = () => {
 
                 {/* Inline Quota Editor (toggled by "ערוך מכסות") */}
                 {isEditingQuotas && (
-                  <div className="rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-3.5 space-y-2.5">
+                  <div className="rounded-xl border border-[#3B6978]/35/45 bg-[#3B6978]/[0.06] p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-xs font-bold text-[#0F766E]">
+                      <span className="font-display text-xs font-bold text-[#3B6978]">
                         {tr(
                           'עריכת מכסות: היכרות · הרחבה · חקר (סט: {t1}/{t2}/{t3})',
                           'Edit Quotas: Intro · Expansion · Research (Set: {t1}/{t2}/{t3})',
@@ -1092,7 +1305,7 @@ export const NewReflectionView: React.FC = () => {
                       <button
                         type="button"
                         onClick={resetTierQuotas}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3B6978] hover:underline"
                       >
                         <RotateCcw className="h-3 w-3" />
                         <span>
@@ -1110,8 +1323,8 @@ export const NewReflectionView: React.FC = () => {
                     </div>
 
                     <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
-                      <div className="rounded-lg border border-[#E7E5E4] bg-white p-2.5">
-                        <label className="block font-semibold text-[#0F766E]">
+                      <div className="rounded-lg border border-[#3B6978]/15 bg-white p-2.5">
+                        <label className="block font-semibold text-[#3B6978]">
                           {tr('היכרות (תוספת)', 'Intro (+Count)')}
                         </label>
                         <div className="mt-1 flex items-center justify-between gap-2">
@@ -1123,15 +1336,15 @@ export const NewReflectionView: React.FC = () => {
                             onChange={(e) =>
                               updateTierQuotas(Number(e.target.value) || defaultSetQuotas.intro, tierQuotas.expansion)
                             }
-                            className="font-mono-tabular w-16 rounded-lg border border-[#E7E5E4] px-2 py-1 text-xs font-bold text-[#0C0A09]"
+                            className="font-mono-tabular w-16 rounded-lg border border-[#3B6978]/15 px-2 py-1 text-xs font-bold text-[#264653]"
                           />
-                          <span className="text-[11px] text-[#57534E]">
+                          <span className="text-[11px] text-[#5C6B70]">
                             +{tierQuotas.intro} ({tr('עד {count}', 'Up to {count}', { count: introTotal })})
                           </span>
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-[#E7E5E4] bg-white p-2.5">
+                      <div className="rounded-lg border border-[#3B6978]/15 bg-white p-2.5">
                         <label className="block font-semibold text-[#0369A1]">
                           {tr('הרחבה (תוספת)', 'Expansion (+Count)')}
                         </label>
@@ -1144,7 +1357,7 @@ export const NewReflectionView: React.FC = () => {
                             onChange={(e) =>
                               updateTierQuotas(tierQuotas.intro, Number(e.target.value) || 0)
                             }
-                            className="font-mono-tabular w-16 rounded-lg border border-[#DCE8F5] px-2 py-1 text-xs font-bold text-[#1E293B]"
+                            className="font-mono-tabular w-16 rounded-lg border border-[#3B6978]/15 px-2 py-1 text-xs font-bold text-[#1E293B]"
                           />
                           <span className="text-[11px] text-[#475569]">
                             +{tierQuotas.expansion} ({tr('עד {count}', 'Up to {count}', { count: expansionTotal })})
@@ -1152,7 +1365,7 @@ export const NewReflectionView: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-[#DCE8F5] bg-white p-2.5">
+                      <div className="rounded-lg border border-[#3B6978]/15 bg-white p-2.5">
                         <label className="block font-semibold text-[#6D28D9]">
                           {tr('חקר (השלמה ל-{max})', 'Research (Up to {max})', {
                             max: maxAxisParamCount,
@@ -1182,7 +1395,7 @@ export const NewReflectionView: React.FC = () => {
                         setAxisSearchByAxis((prev) => ({ ...prev, [axis.type]: e.target.value }))
                       }
                       placeholder={tr('סנן מושגים או מקורות בציר זה...', 'Filter concepts in this axis...')}
-                      className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] py-2 ps-8 pe-8 text-xs text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] py-2 ps-8 pe-8 text-xs text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
                     />
                     {axisSearchByAxis[axis.type] && (
                       <button
@@ -1235,10 +1448,10 @@ export const NewReflectionView: React.FC = () => {
                         <div
                           className={`rounded-2xl border transition-all duration-300 ${
                             isTierOpen
-                              ? `${tConf.accentBorder} bg-[#F7FAF9] shadow-sm relative z-10`
+                              ? `${tConf.accentBorder} bg-[#FCFBF8] shadow-sm relative z-10`
                               : anyTierOpenInAxis
-                                ? 'border-[#E7E5E4] bg-white ci-bg-dim-blur'
-                                : 'border-[#E7E5E4] bg-white hover:border-[#D6D3D1]'
+                                ? 'border-[#3B6978]/15 bg-white ci-bg-dim-blur'
+                                : 'border-[#3B6978]/15 bg-white hover:border-[#3B6978]/15'
                           }`}
                         >
                         {/* Tier Accordion Header — only היכרות / מתקדם / חקר + arrow */}
@@ -1249,7 +1462,7 @@ export const NewReflectionView: React.FC = () => {
                               onClick={() => toggleTierOpen(axis.type, tConf.id, firstTierParamId)}
                               className="flex items-center gap-2 text-start min-w-0"
                             >
-                              <span className="font-display text-sm font-bold text-[#0C0A09]">
+                              <span className="font-display text-sm font-bold text-[#264653]">
                                 {tr(tConf.titleHe, tConf.titleEn)}
                               </span>
                             </button>
@@ -1262,7 +1475,7 @@ export const NewReflectionView: React.FC = () => {
                             />
 
                             {touchedInTier > 0 && (
-                              <span className="font-mono-tabular rounded-full bg-[#0D9488] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                              <span className="font-mono-tabular rounded-full bg-[#3B6978] px-1.5 py-0.5 text-[10px] font-bold text-white">
                                 {touchedInTier}
                               </span>
                             )}
@@ -1290,7 +1503,7 @@ export const NewReflectionView: React.FC = () => {
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                                   shouldHighlightIntroArrow
                                     ? 'ci-intro-arrow-blink shadow-sm'
-                                    : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E]'
+                                    : 'border-[#3B6978]/15 bg-white text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:border-[#3B6978]/35 hover:text-[#3B6978]'
                                 }`}
                               >
                                 <ChevronDown
@@ -1305,7 +1518,7 @@ export const NewReflectionView: React.FC = () => {
 
                         {/* Tier Parameters List (Opened on Request) — 1 Focused Parameter at a Time + Small Next Arrow, Rest Blurred */}
                         {isTierOpen && (
-                          <div className="space-y-3 border-t-2 border-[#D6D3D1] p-3.5">
+                          <div className="space-y-3 border-t-2 border-[#3B6978]/15 p-3.5">
                             {tConf.params.map((p, paramIdx) => {
                               const isParamOpen = expandedParamId === p.id;
                               const isFocusedParam = p.id === activeFocusedParamId || isParamOpen;
@@ -1342,7 +1555,7 @@ export const NewReflectionView: React.FC = () => {
                                   className={`rounded-xl border bg-white p-3.5 transition-all duration-300 space-y-2.5 ${
                                     isFocusedParam
                                       ? 'shadow-md relative z-10'
-                                      : 'border-[#E7E5E4] ci-bg-dim-blur cursor-pointer'
+                                      : 'border-[#3B6978]/15 ci-bg-dim-blur cursor-pointer'
                                   }`}
                                 >
                                   {/* Parameter Header: Title + i Info Bubble + State Badge + Details Toggle */}
@@ -1377,7 +1590,7 @@ export const NewReflectionView: React.FC = () => {
                                         <button
                                           type="button"
                                           onClick={() => resetParameterSlider(p.id)}
-                                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F766E]"
+                                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#3B6978]"
                                           title={tr('אפס סליידר פרמטר', 'Reset parameter slider')}
                                         >
                                           <RotateCcw className="h-3 w-3" />
@@ -1393,7 +1606,7 @@ export const NewReflectionView: React.FC = () => {
                                         }}
                                         aria-expanded={isParamOpen}
                                         aria-label={pickText(p.title)}
-                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:border-[#14B8A6] hover:text-[#0F766E] transition-colors"
+                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:border-[#3B6978]/35 hover:text-[#3B6978] transition-colors"
                                       >
                                         <ChevronDown
                                           className={`h-3.5 w-3.5 transition-transform ${
@@ -1405,17 +1618,17 @@ export const NewReflectionView: React.FC = () => {
                                   </div>
 
                                   {/* Parameter Tri-Polar Slider (מקם סליידר בכל פרמטר) */}
-                                  <div className="rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3 py-2.5 space-y-2">
+                                  <div className="rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3 py-2.5 space-y-2">
                                     <div className="flex items-center justify-between gap-2 text-[11px]">
                                       <span
                                         className="font-semibold"
                                         style={{
                                           color:
                                             activePoleState === 'flow'
-                                              ? '#0F766E'
+                                              ? '#3B6978'
                                               : activePoleState === 'under'
                                                 ? '#2A82C5'
-                                                : '#D97706',
+                                                : '#B8873D',
                                         }}
                                       >
                                         {hasSliderTouch || currentTag
@@ -1448,7 +1661,7 @@ export const NewReflectionView: React.FC = () => {
                                         )
                                       }
                                       aria-label={pickText(p.title)}
-                                      className="h-3 touch-pan-y w-full cursor-pointer accent-[#0F766E]"
+                                      className="h-3 touch-pan-y w-full cursor-pointer accent-[#3B6978]"
                                     />
 
                                     <div className="flex items-center justify-between gap-1 text-[10px]">
@@ -1468,8 +1681,8 @@ export const NewReflectionView: React.FC = () => {
                                         onClick={() => toggleFlagParameter(p.id, axis.type, 'flow')}
                                         className={`rounded-md px-2 py-0.5 font-semibold transition-colors ${
                                           currentTag === 'flow'
-                                            ? 'bg-[#0F766E] text-white'
-                                            : 'text-[#0F766E] hover:bg-[#CCFBF1]'
+                                            ? 'bg-[#3B6978] text-white'
+                                            : 'text-[#3B6978] hover:bg-[#3B6978]/12'
                                         }`}
                                       >
                                         Flow (0)
@@ -1479,8 +1692,8 @@ export const NewReflectionView: React.FC = () => {
                                         onClick={() => toggleFlagParameter(p.id, axis.type, 'over')}
                                         className={`rounded-md px-2 py-0.5 font-semibold transition-colors ${
                                           currentTag === 'over'
-                                            ? 'bg-[#D97706] text-white'
-                                            : 'text-[#D97706] hover:bg-[#FEF3C7]'
+                                            ? 'bg-[#C28E42] text-white'
+                                            : 'text-[#9E6F2B] hover:bg-[#F7EFE1]'
                                         }`}
                                       >
                                         Over (+1..+5)
@@ -1494,8 +1707,8 @@ export const NewReflectionView: React.FC = () => {
                                           activePoleState === 'under'
                                             ? 'text-[#2A82C5]'
                                             : activePoleState === 'over'
-                                              ? 'text-[#D97706]'
-                                              : 'text-[#0F766E]'
+                                              ? 'text-[#9E6F2B]'
+                                              : 'text-[#3B6978]'
                                         }
                                       >
                                         {activePoleState === 'under'
@@ -1510,24 +1723,24 @@ export const NewReflectionView: React.FC = () => {
 
                                   {/* Extended Full Parameter Details (Opened on Request) */}
                                   {isParamOpen && (
-                                    <div className="space-y-3 border-t-2 border-[#D6D3D1] pt-3">
+                                    <div className="space-y-3 border-t-2 border-[#3B6978]/15 pt-3">
                                       <div className="grid gap-2 text-xs sm:grid-cols-3">
                                         <div className="rounded-xl bg-[#F0F9FF] p-2.5 border border-[#BAE6FD] text-[#082F49]">
                                           <strong className="font-bold text-[#0369A1]">Under:</strong>{' '}
                                           {pickText(p.underDesc)}
                                         </div>
-                                        <div className="rounded-xl bg-[#ECFDF5] p-2.5 border border-[#A7F3D0] text-[#022C22]">
-                                          <strong className="font-bold text-[#0F766E]">Flow:</strong>{' '}
+                                        <div className="rounded-xl bg-[#ECFDF5] p-2.5 border border-[#A7F3D0] text-[#264653]">
+                                          <strong className="font-bold text-[#3B6978]">Flow:</strong>{' '}
                                           {pickText(p.flowDesc)}
                                         </div>
-                                        <div className="rounded-xl bg-[#FFFBEB] p-2.5 border border-[#FDE68A] text-[#451A03]">
-                                          <strong className="font-bold text-[#B45309]">Over:</strong>{' '}
+                                        <div className="rounded-xl bg-[#FBF5EA] p-2.5 border border-[#D8A458]/30 text-[#451A03]">
+                                          <strong className="font-bold text-[#9E6F2B]">Over:</strong>{' '}
                                           {pickText(p.overDesc)}
                                         </div>
                                       </div>
 
                                       {note && (isHe ? note.noteHe : note.noteEn || note.noteHe) && (
-                                        <p className="text-xs italic text-[#92400E]">
+                                        <p className="text-xs not-italic text-[#8A6024]">
                                           {isHe ? note.noteHe : note.noteEn || note.noteHe}
                                         </p>
                                       )}
@@ -1539,7 +1752,7 @@ export const NewReflectionView: React.FC = () => {
                                           >
                                             {tr(tConf.titleHe, tConf.titleEn)}
                                           </span>
-                                          <span className="text-xs italic text-[#312E81]">
+                                          <span className="text-xs not-italic text-[#312E81]">
                                             {pickText(p.reflectionPrompt)}
                                           </span>
                                         </div>
@@ -1552,7 +1765,7 @@ export const NewReflectionView: React.FC = () => {
                                                 personalJourney.hereAndNowTone,
                                               )
                                             }
-                                            className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0D9488] whitespace-nowrap"
+                                            className="inline-flex items-center gap-1 rounded-lg bg-[#3B6978] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap"
                                           >
                                             <Play className="h-3 w-3" />
                                             <span>
@@ -1572,7 +1785,7 @@ export const NewReflectionView: React.FC = () => {
                                     (nextParam || prevParam || nextTierFirstParam) && (
                                       <div className="flex items-center justify-between gap-2 pt-1">
                                         <div className="flex items-center gap-1.5">
-                                          <span className="font-mono-tabular text-[10px] font-semibold text-[#78716C]">
+                                          <span className="font-mono-tabular text-[10px] font-semibold text-[#5C6B70]/80">
                                             {paramIdx + 1} / {tConf.params.length}
                                           </span>
                                           {prevParam && (
@@ -1592,7 +1805,7 @@ export const NewReflectionView: React.FC = () => {
                                                 'Previous parameter: {name}',
                                                 { name: pickText(prevParam.title) },
                                               )}
-                                              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
+                                              className="flex h-6 w-6 items-center justify-center rounded-md border border-[#3B6978]/15 bg-[#FCFBF8] text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:text-[#3B6978] transition-colors"
                                             >
                                               <ArrowUp className="h-3 w-3" />
                                             </button>
@@ -1689,7 +1902,7 @@ export const NewReflectionView: React.FC = () => {
                             'Also show {tier} tier',
                             { tier: tr(nextHiddenTier.titleHe, nextHiddenTier.titleEn) },
                           )}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:border-[#14B8A6] hover:bg-[#F0FDFA] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] px-2.5 py-1 text-[11px] font-semibold text-[#3B6978] hover:border-[#3B6978]/35 hover:bg-[#3B6978]/[0.06] transition-colors whitespace-nowrap"
                         >
                           <Plus className="h-3 w-3" />
                           <span>{tr('הרחב עוד', 'Expand more')}</span>
@@ -1699,7 +1912,7 @@ export const NewReflectionView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleCollapseExtraTiers(axis.type)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2 py-1 text-[11px] font-medium text-[#78716C] hover:text-[#0F766E] hover:bg-[#F7FAF9] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2 py-1 text-[11px] font-medium text-[#5C6B70]/80 hover:text-[#3B6978] hover:bg-[#FCFBF8] transition-colors whitespace-nowrap"
                         >
                           <ChevronUp className="h-3 w-3" />
                           <span>{tr('צמצם', 'Show less')}</span>
@@ -1716,11 +1929,11 @@ export const NewReflectionView: React.FC = () => {
 
       {/* GRAPHICAL SEPARATION: Unified Session Details & Insights Questionnaire */}
       <div
-        className={`border-t-2 border-[#D6D3D1] pt-6 ${
+        className={`border-t-2 border-[#3B6978]/15 pt-6 ${
           isAxisOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
         }`}
       >
-        <div className="rounded-2xl border-2 border-[#D6D3D1] bg-[#F7FAF9] p-3.5 sm:p-4">
+        <div className="rounded-2xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5 sm:p-4">
           <MinimalDisclosureBox
             title={tr('פרטי מפגש ותובנות', 'Session Details & Insights')}
             isOpen={openSection === 'session_insights'}
@@ -1736,9 +1949,9 @@ export const NewReflectionView: React.FC = () => {
             )}
             onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
             infoAriaLabel={tr('מידע על פרטי מפגש ותובנות', 'Session details and insights info')}
-            accentColor="#0F766E"
-            accentBgColor="#F0FDFA"
-            accentBorderColor="#14B8A6"
+            accentColor="#3B6978"
+            accentBgColor="#F2F6F7"
+            accentBorderColor="#3B6978"
             isDone={Boolean(
               title.trim() || partner.trim() || reflectionNotes.trim() || keyTakeaway.trim(),
             )}
@@ -1787,16 +2000,16 @@ export const NewReflectionView: React.FC = () => {
               return (
                 <div className="space-y-4">
                   {/* Live Matrix Axes & Parameters Summary for the Notes Step */}
-                  <div className="rounded-xl border border-[#E7E5E4] bg-white p-3.5 space-y-3">
+                  <div className="rounded-xl border border-[#3B6978]/15 bg-white p-3.5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#0C0A09]">
+                      <span className="text-xs font-semibold text-[#264653]">
                         {tr(
                           'צירים ופרמטרים מהסט הפעיל ({setName})',
                           'Axes & Parameters from Active Set ({setName})',
                           { setName: pickText(activeSet.name) },
                         )}
                       </span>
-                      <span className="text-[11px] text-[#57534E]">
+                      <span className="text-[11px] text-[#5C6B70]">
                         {tr(
                           'לחץ על ציר לבחירת ציר מרכזי או על פרמטר להוספה להערות',
                           'Tap an axis to set focus, or a parameter to add to notes',
@@ -1836,7 +2049,7 @@ export const NewReflectionView: React.FC = () => {
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                               isPrimary || isTouched
                                 ? ''
-                                : 'border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:bg-white hover:text-[#0C0A09]'
+                                : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#5C6B70] hover:bg-white hover:text-[#264653]'
                             }`}
                           >
                             <span
@@ -1861,8 +2074,8 @@ export const NewReflectionView: React.FC = () => {
                     </div>
 
                     {/* Touched Matrix Parameters (or quick Intro concepts from selected axis) */}
-                    <div className="border-t border-[#E7E5E4] pt-2.5 space-y-1.5">
-                      <div className="text-[11px] font-medium text-[#57534E]">
+                    <div className="border-t border-[#3B6978]/15 pt-2.5 space-y-1.5">
+                      <div className="text-[11px] font-medium text-[#5C6B70]">
                         {resolvedFlagged.length > 0
                           ? tr(
                               'פרמטרים שסומנו בתיעוד ({count}) — לחץ לשילוב בהערות:',
@@ -1900,7 +2113,7 @@ export const NewReflectionView: React.FC = () => {
                                   style={{
                                     borderColor: axisMeta?.borderColor || '#E7E5E4',
                                     backgroundColor: axisMeta?.bgColor || '#F7FAF9',
-                                    color: axisMeta?.accentColor || '#0F766E',
+                                    color: axisMeta?.accentColor || '#3B6978',
                                   }}
                                   className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
                                 >
@@ -1936,7 +2149,7 @@ export const NewReflectionView: React.FC = () => {
                   {/* Session Details */}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('כותרת הרפלקציה', 'Reflection Title')}
                       </label>
                       <input
@@ -1947,11 +2160,11 @@ export const NewReflectionView: React.FC = () => {
                           'למשל: העברת משקל ונקודת מגע מתגלגלת',
                           'e.g. Weight sharing & rolling point of contact',
                         )}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('שם שותף/ה (או סולו)', 'Partner (or Solo)')}
                       </label>
                       <input
@@ -1959,14 +2172,14 @@ export const NewReflectionView: React.FC = () => {
                         value={partner}
                         onChange={(e) => setPartner(e.target.value)}
                         placeholder={tr('למשל: מאיה כ.', 'e.g. Maya K.')}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('מיקום / מסגרת', 'Jam, Clinic, or Workshop')}
                       </label>
                       <input
@@ -1974,11 +2187,11 @@ export const NewReflectionView: React.FC = () => {
                         value={jamName}
                         onChange={(e) => setJamName(e.target.value)}
                         placeholder={tr('למשל: ג׳אם שישי', 'e.g. Friday Open Jam')}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('משך בדקות', 'Duration (min)')}
                       </label>
                       <input
@@ -1988,17 +2201,17 @@ export const NewReflectionView: React.FC = () => {
                         step={5}
                         value={durationMinutes}
                         onChange={(e) => setDurationMinutes(Number(e.target.value) || 60)}
-                        className="font-mono-tabular mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="font-mono-tabular mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('ציר מרכזי (מתוך המטריצה)', 'Primary Matrix Axis')}
                       </label>
                       <select
                         value={pillarCategory}
                         onChange={(e) => setPillarCategory(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       >
                         {pillarOptions.map((opt) => {
                           const val = opt.label;
@@ -2013,7 +2226,7 @@ export const NewReflectionView: React.FC = () => {
                   </div>
 
                   <div>
-                    <div className="text-xs font-medium text-[#57534E]">
+                    <div className="text-xs font-medium text-[#5C6B70]">
                       {tr('נקודות מגע עיקריות', 'Primary Contact Surfaces')}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -2027,8 +2240,8 @@ export const NewReflectionView: React.FC = () => {
                             onClick={() => toggleContactPoint(label)}
                             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                               active
-                                ? 'border-[#0D9488] bg-[#0D9488] text-white'
-                                : 'border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                                ? 'border-[#3B6978] bg-[#3B6978] text-white'
+                                : 'border-[#3B6978]/15 bg-white text-[#5C6B70] hover:bg-[#3B6978]/[0.06] hover:text-[#3B6978]'
                             }`}
                           >
                             {label}
@@ -2039,9 +2252,9 @@ export const NewReflectionView: React.FC = () => {
                   </div>
 
                   {/* Unified Insights & Somatic Notes */}
-                  <div className="border-t border-[#E7E5E4] pt-4 space-y-3">
+                  <div className="border-t border-[#3B6978]/15 pt-4 space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('הערות רפלקציה — תחושות בגוף, במגע ובמפגש', 'Reflection Notes — Sensations, Touch & Dialogue')}
                       </label>
                       <textarea
@@ -2052,12 +2265,12 @@ export const NewReflectionView: React.FC = () => {
                           'למשל: איך הרגישו העברת המשקל, העור כאיבר חישה, אמנות ההמתנה או אמירת "לא" שקטה...',
                           'e.g. How weight sharing, skin sensing, the art of waiting, or a calm "No" felt in your body...',
                         )}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white p-3 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white p-3 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#57534E]">
+                      <label className="block text-xs font-medium text-[#5C6B70]">
                         {tr('תובנת מפתח אחת', 'One Key Takeaway')}
                       </label>
                       <input
@@ -2068,7 +2281,7 @@ export const NewReflectionView: React.FC = () => {
                           'משפט קצר לזכור לג׳אם הבא...',
                           'A short sentence to carry to the next jam...',
                         )}
-                        className="mt-1 w-full rounded-xl border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm text-[#0C0A09] focus:border-[#0D9488] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#3B6978]/15 bg-white px-3.5 py-2 text-sm text-[#264653] focus:border-[#3B6978] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2081,14 +2294,14 @@ export const NewReflectionView: React.FC = () => {
 
       {/* Always-Visible Step Navigation Bar: Continue to Another Axis OR Finish */}
       <div
-        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#3B6978]/15 bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
           isAnySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >
         <button
           type="button"
           onClick={handleContinueToAnotherAxis}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B6978]/35 bg-[#3B6978]/[0.06] px-3.5 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/12 whitespace-nowrap"
         >
           <span>{tr('המשך לציר אחר', 'Next / Another Axis')}</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -2098,7 +2311,7 @@ export const NewReflectionView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-3 py-2 text-xs font-medium text-[#57534E] hover:bg-[#F7FAF9] hover:text-[#0C0A09] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B6978]/15 bg-white px-3 py-2 text-xs font-medium text-[#5C6B70] hover:bg-[#FCFBF8] hover:text-[#264653] whitespace-nowrap"
           >
             <Home className="h-3.5 w-3.5" />
             <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
@@ -2108,13 +2321,15 @@ export const NewReflectionView: React.FC = () => {
             type="button"
             disabled={saving}
             onClick={() => handleSave(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] disabled:opacity-50 whitespace-nowrap"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{tr('סיים ושמור ביומן', 'Finish & Save Log')}</span>
           </button>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

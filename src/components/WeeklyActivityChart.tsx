@@ -10,7 +10,7 @@ export const WeeklyActivityChart: React.FC<{ weeklyData: DaySessionData[] }> = (
   const maxHours = Math.max(2.5, ...weeklyData.map((d) => d.hours));
 
   return (
-    <div className="rounded-2xl border border-[#DCE8F5] bg-white p-5">
+    <div className="rounded-2xl border border-[#3B6978]/15 bg-white p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-[#1E293B]">
@@ -43,7 +43,7 @@ export const WeeklyActivityChart: React.FC<{ weeklyData: DaySessionData[] }> = (
                     height: `${isPresent ? pct : 8}%`,
                     background: !isPresent
                       ? '#E2E8F0'
-                      : 'linear-gradient(180deg, #4EB8A6 0%, #2A82C5 100%)',
+                      : 'linear-gradient(180deg, #5F8D9C 0%, #2A82C5 100%)',
                   }}
                   title={`${dayName}: ${day.hours}h`}
                 />

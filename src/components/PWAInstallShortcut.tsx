@@ -120,36 +120,36 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
         <button
           type="button"
           onClick={handleInstallClick}
-          className="w-full py-2.5 px-4 rounded-xl bg-[#FFFDF9] hover:bg-[#FEF3C7]/40 text-[#2C2826] font-medium text-xs transition-all border border-[#E8E2D5] hover:border-[#D97706]/50 shadow-sm flex items-center justify-center gap-2 group"
+          className="w-full py-2.5 px-4 rounded-xl bg-[#FFFDF9] hover:bg-[#F7EFE1]/40 text-[#2C2826] font-medium text-xs transition-all border border-[#E8E2D5] hover:border-[#D8A458]/50 shadow-sm flex items-center justify-center gap-2 group"
           title={tr(
             'הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה',
             'Add EYE-on-CI shortcut to your mobile home screen or desktop',
           )}
         >
-          <Download className="w-3.5 h-3.5 text-[#D97706] group-hover:scale-110 transition-transform" />
+          <Download className="w-3.5 h-3.5 text-[#9E6F2B] group-hover:scale-110 transition-transform" />
           <span>{label}</span>
         </button>
       )}
 
       {showModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0C0A09]/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#264653]/35 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowModal(false)}
         >
           <div
-            className={`bg-white border-2 border-[#D6D3D1] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4 ${
+            className={`bg-white border border-[#3B6978]/15 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4 ${
               dir === 'rtl' ? 'text-right' : 'text-left'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-[#D6D3D1] pb-3 gap-2">
+            <div className="flex items-center justify-between border-b border-[#3B6978]/12 pb-3 gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <BrandLogo className="w-10 h-10 object-contain rounded-lg border border-[#E7E5E4] p-0.5 bg-white shrink-0" />
+                <BrandLogo className="w-10 h-10 object-contain rounded-lg border border-[#3B6978]/15 p-0.5 bg-white shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-display text-base font-bold text-[#0C0A09]">
+                  <h3 className="font-display text-base font-bold text-[#264653]">
                     {tr('התקנת קיצור דרך — EYE-on-CI', 'Install Shortcut — EYE-on-CI')}
                   </h3>
-                  <p className="text-xs text-[#57534E]">
+                  <p className="text-xs text-[#5C6B70]">
                     {tr(
                       'גישה מהירה מהטלפון הנייד או משולחן העבודה',
                       'Quick home-screen access on mobile or desktop',
@@ -160,7 +160,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-lg border border-[#E7E5E4] bg-[#F7FAF9] text-[#57534E] hover:text-[#0C0A09] flex items-center justify-center shrink-0"
+                className="w-8 h-8 rounded-lg border border-[#3B6978]/15 bg-[#FCFBF8] text-[#5C6B70] hover:text-[#264653] flex items-center justify-center shrink-0"
                 aria-label={tr('סגור', 'Close')}
               >
                 <X className="w-4 h-4" />
@@ -168,7 +168,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
             </div>
 
             {isInstallable && (
-              <div className="p-3.5 rounded-xl bg-[#FEF3C7]/40 border border-[#D97706]/30 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-[#F7EFE1]/40 border border-[#D8A458]/30 space-y-2.5">
                 <p className="text-xs text-[#2C2826] font-medium">
                   {tr(
                     'המכשיר שלך תומך בהתקנה ישירה בלחיצה אחת:',
@@ -181,7 +181,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
                     const ok = await install();
                     if (ok) setShowModal(false);
                   }}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#C28E42] hover:bg-[#8E6224] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Download className="w-4 h-4" />
                   <span>{tr('התקן כעת את EYE-on-CI', 'Install EYE-on-CI Now')}</span>
@@ -190,7 +190,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
             )}
 
             {isInIframe && (
-              <div className="p-3 rounded-xl bg-[#F0FDFA] border border-[#14B8A6]/40 space-y-2 text-xs text-[#0F766E]">
+              <div className="p-3 rounded-xl bg-[#3B6978]/[0.06] border border-[#3B6978]/35/40 space-y-2 text-xs text-[#3B6978]">
                 <p className="font-medium">
                   {tr(
                     'כדי להתקין קיצור דרך בנייד, פתח תחילה את האפליקציה בחלון דפדפן מלא:',
@@ -201,7 +201,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
                   href={liveAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2 px-3 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white font-medium text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full py-2 px-3 rounded-lg bg-[#3B6978] hover:bg-[#2C525E] text-white font-medium text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>{tr('פתח בחלון מלא להתקנה', 'Open Full Tab to Install')}</span>
@@ -209,18 +209,18 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
               </div>
             )}
 
-            <div className="space-y-3 text-xs text-[#57534E] leading-relaxed">
+            <div className="space-y-3 text-xs text-[#5C6B70] leading-relaxed">
               {/* Direct Live App Link Box */}
-              <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2">
+              <div className="p-3 rounded-xl bg-[#FBF5EA] border border-[#D8A458]/30 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#92400E]">
+                  <span className="font-semibold text-[#8A6024]">
                     {tr('כתובת האפליקציה הפעילה:', 'Active App Link:')}
                   </span>
                   <a
                     href={liveAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#D97706] hover:text-[#B45309] underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9E6F2B] hover:text-[#9E6F2B] underline"
                   >
                     <span>{tr('פתח בלשונית חדשה', 'Open in new tab')}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -247,7 +247,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#D97706]" />
+                        <Copy className="w-3.5 h-3.5 text-[#9E6F2B]" />
                         <span>{tr('העתק קישור', 'Copy link')}</span>
                       </>
                     )}
@@ -255,7 +255,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
                   <button
                     type="button"
                     onClick={handleDownloadDesktopShortcut}
-                    className="py-2 px-3 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white flex items-center justify-center gap-1.5 text-xs font-medium transition-colors shadow-xs"
+                    className="py-2 px-3 rounded-lg bg-[#C28E42] hover:bg-[#8E6224] text-white flex items-center justify-center gap-1.5 text-xs font-medium transition-colors shadow-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{tr('הורד קיצור דרך למחשב', 'Download Desktop Shortcut')}</span>
@@ -265,7 +265,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
 
               <div className="p-3 rounded-xl bg-white border border-[#E8E2D5] space-y-1.5">
                 <div className="flex items-center gap-2 font-medium text-[#2C2826]">
-                  <Smartphone className="w-4 h-4 text-[#D97706]" />
+                  <Smartphone className="w-4 h-4 text-[#9E6F2B]" />
                   <span>{tr('באייפון / אייפד (Safari):', 'iPhone / iPad (Safari):')}</span>
                 </div>
                 <p className="flex items-center gap-1.5 flex-wrap">
@@ -291,7 +291,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
               {!isIOS && (
                 <div className="p-3 rounded-xl bg-white border border-[#E8E2D5] space-y-1.5">
                   <div className="flex items-center gap-2 font-medium text-[#2C2826]">
-                    <Monitor className="w-4 h-4 text-[#D97706]" />
+                    <Monitor className="w-4 h-4 text-[#9E6F2B]" />
                     <span>
                       {tr(
                         'באנדרואיד או במחשב (Chrome / Edge):',
@@ -314,7 +314,7 @@ export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant 
                 </div>
               )}
 
-              <p className="text-[11px] text-[#78716C] px-1">
+              <p className="text-[11px] text-[#5C6B70]/80 px-1">
                 {tr(
                   'טיפ: אם התקנת בעבר קיצור דרך ישן שהחזיר שגיאת 404, מחק את הסמל הישן ממסך הבית והוסף אותו מחדש מהכתובת הפעילה כאן.',
                   'Tip: If you previously installed an older shortcut that showed a 404 error, remove the old icon from your home screen and add it again from the active link above.',

@@ -223,7 +223,7 @@ export const ProgressView: React.FC = () => {
       <button
         type="button"
         onClick={handleNextSection}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[#4F46E5]/30 bg-[#F0F7FF] px-3.5 py-2 text-xs font-semibold text-[#3730A3] hover:bg-[#DCE8F5]/70 whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/20 bg-[#3B6978]/[0.06] px-4 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/12 whitespace-nowrap transition-colors"
       >
         <span>{tr('המשך לנושא הבא', 'Continue to Next')}</span>
         <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -231,7 +231,7 @@ export const ProgressView: React.FC = () => {
       <button
         type="button"
         onClick={() => setActiveTab('home')}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE8F5] bg-white px-3.5 py-2 text-xs font-medium text-[#475569] hover:bg-[#F0F7FF] whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/15 bg-white px-4 py-2 text-xs font-medium text-[#5C6B70] hover:bg-[#3B6978]/[0.06] whitespace-nowrap transition-colors"
       >
         <Home className="h-3.5 w-3.5" />
         <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>
@@ -242,16 +242,16 @@ export const ProgressView: React.FC = () => {
   const anySectionOpen = openSection !== null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3 pb-24">
-      {/* Compact Header */}
+    <div className="mx-auto max-w-3xl space-y-2 pb-24">
+      {/* Breathable Header */}
       <section
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E5E4] bg-white px-4 py-3.5 sm:px-5 ${
+        className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#3B6978]/10 bg-transparent px-1 py-3.5 sm:px-2 ${
           anySectionOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <div className="min-w-0">
-            <h1 className="font-display truncate text-lg font-bold text-[#0C0A09] sm:text-xl">
+            <h1 className="font-display truncate text-xl font-bold text-[#264653] sm:text-2xl">
               {tr('כאן ועכשיו · תרגול וסקרנות', 'Here & Now · Practice & Curiosity')}
             </h1>
             <p className="text-xs font-semibold" style={{ color: activeTone.color }}>
@@ -273,7 +273,7 @@ export const ProgressView: React.FC = () => {
         <button
           type="button"
           onClick={() => openScoreTimer(toneSuggestion.scoreId, personalJourney.hereAndNowTone)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#2C525E] whitespace-nowrap transition-colors"
         >
           <Play className="h-3.5 w-3.5" />
           <span>{tr('תרגול מותאם עכשיו', 'Matched Score')}</span>
@@ -281,8 +281,8 @@ export const ProgressView: React.FC = () => {
       </section>
 
       {savedFeedback && (
-        <div className="flex items-center gap-2 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-xs font-medium text-[#022C22]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-[#3B6978]/20 bg-[#3B6978]/[0.07] px-4 py-2.5 text-xs font-medium text-[#264653]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#3B6978]" />
           <span>{savedFeedback}</span>
         </div>
       )}
@@ -299,9 +299,9 @@ export const ProgressView: React.FC = () => {
         )}
         infoPrompt={tr(toneSuggestion.reasonHe, toneSuggestion.reasonEn)}
         onInfoClick={() => openGuideTopic('GUIDE_PROGRESS_RADAR')}
-        accentColor="#0F766E"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'tone'}
         footerActions={renderSectionFooter()}
       >
@@ -315,8 +315,8 @@ export const ProgressView: React.FC = () => {
                 onClick={() => handleSelectTone(tone.id)}
                 className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-start transition-colors ${
                   selected
-                    ? 'border-[#0F766E] bg-[#F0F7FF]'
-                    : 'border-[#DCE8F5] bg-[#FBFDFF] hover:bg-[#F0F7FF]/60'
+                    ? 'border-[#3B6978] bg-[#F0F7FF]'
+                    : 'border-[#3B6978]/15 bg-[#FCFBF8] hover:bg-[#F0F7FF]/60'
                 }`}
               >
                 <span className="text-xs font-bold" style={{ color: tone.color }}>
@@ -328,7 +328,7 @@ export const ProgressView: React.FC = () => {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3.5">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-[#1E293B]">
               {tr(toneSuggestion.titleHe, toneSuggestion.titleEn)}
@@ -354,13 +354,13 @@ export const ProgressView: React.FC = () => {
             value={hereAndNowNoteDraft}
             onChange={(e) => setHereAndNowNoteDraft(e.target.value)}
             placeholder={tr('מילה או תחושה מהרגע הזה...', 'A brief word from this moment...')}
-            className="flex-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#0F766E] focus:bg-white focus:outline-none"
+            className="flex-1 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#3B6978] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             disabled={savingSection === 'note'}
             onClick={handleSaveHereAndNowNote}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#264653] disabled:opacity-50 whitespace-nowrap"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{tr('עדכן', 'Save')}</span>
@@ -442,20 +442,20 @@ export const ProgressView: React.FC = () => {
           'Download and print the attached PDF card decks (Reflection & Quotation cards), or build a custom class deck from your active set axes, parameters, and quotes — styled in simple colors that also print crisply in B&W.',
         )}
         onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-        accentColor="#0F766E"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'printables'}
         footerActions={renderSectionFooter()}
       >
         <div className="space-y-4">
           {/* Primary Launch Card for Active-Set Card Builder */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#14B8A6]/45 bg-[#F0FDFA] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3B6978]/35/45 bg-[#3B6978]/[0.06] p-4">
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="font-display text-sm font-bold text-[#042F2E]">
+              <div className="font-display text-sm font-bold text-[#264653]">
                 {tr('מחולל כרטיסיות לשיעור (מתוך הסט הפעיל)', 'Class Card Deck Builder (Active Set)')}
               </div>
-              <p className="text-xs leading-relaxed text-[#1C1917]">
+              <p className="text-xs leading-relaxed text-[#222B2E]">
                 {tr(
                   'סט פעיל: {setName} · בחירת צירים, פרמטרים וציטוטים, פריסת 2 או 4 קלפים בעמוד A4, צבעוני פשוט המותאם גם לשחור-לבן.',
                   'Active set: {setName} · Choose axes, parameters, and quotes, 2 or 4 cards per A4 sheet, simple print-safe color & B&W modes.',
@@ -467,7 +467,7 @@ export const ProgressView: React.FC = () => {
             <button
               type="button"
               onClick={() => openPrintStudio('builder')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>{tr('פתח מחולל כרטיסיות להדפסה', 'Open Print Card Builder')}</span>
@@ -477,7 +477,7 @@ export const ProgressView: React.FC = () => {
           {/* Attached Ready-to-Print PDF Decks */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#0C0A09]">
+              <span className="text-xs font-bold text-[#264653]">
                 {tr('כרטיסיות מצורפות מוכנות להדפסה (PDF)', 'Attached Ready-to-Print Decks (PDF)')}
               </span>
               <button
@@ -493,17 +493,17 @@ export const ProgressView: React.FC = () => {
               {ATTACHED_PRINTABLE_PDF_DECKS.map((deck) => (
                 <div
                   key={deck.id}
-                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#FAF9F6] p-3"
+                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#57534E]">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#5C6B70]">
                       <FileText className="h-3.5 w-3.5 shrink-0" style={{ color: deck.accentColor }} />
                       <span className="tabular-nums">
                         {tr('{cards} כרטיסיות', '{cards} cards', { cards: deck.cardsCount })} ·{' '}
                         {tr('{pages} עמודי A4', '{pages} A4 pages', { pages: deck.pagesCount })}
                       </span>
                     </div>
-                    <div className="font-display text-xs font-bold text-[#0C0A09]">
+                    <div className="font-display text-xs font-bold text-[#264653]">
                       {tr(deck.titleHe, deck.titleEn)}
                     </div>
                   </div>
@@ -520,7 +520,7 @@ export const ProgressView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openPrintStudio('attached')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#1C1917] hover:bg-[#F0FDFA] whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/15 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#222B2E] hover:bg-[#3B6978]/[0.06] whitespace-nowrap"
                     >
                       <span>{tr('צפייה', 'View')}</span>
                     </button>
@@ -542,7 +542,7 @@ export const ProgressView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowExtendedCards(true)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:border-[#14B8A6] hover:bg-[#F0FDFA] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#3B6978]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#3B6978] hover:border-[#3B6978]/35 hover:bg-[#3B6978]/[0.06] transition-colors whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{tr('הרחבה', 'Expand')}</span>
@@ -563,9 +563,9 @@ export const ProgressView: React.FC = () => {
           'Curiosity cards invite you to choose somatic research questions that interest you and adopt them as a gentle intention for your next session.',
         )}
         onInfoClick={() => openGuideTopic('AXIS_MECHANICS')}
-        accentColor="#B45309"
-        accentBgColor="#FFFBEB"
-        accentBorderColor="#F59E0B"
+        accentColor="#9E6F2B"
+        accentBgColor="#FBF5EA"
+        accentBorderColor="#D8A458"
         isDone={personalJourney.curiosityIds.length > 0}
         dimmed={anySectionOpen && openSection !== 'curiosity'}
         footerActions={renderSectionFooter()}
@@ -604,7 +604,7 @@ export const ProgressView: React.FC = () => {
                     className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
                         ? 'border-[#2A82C5] bg-[#2A82C5] text-white'
-                        : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#1E293B] hover:bg-[#F0F7FF]'
+                        : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#1E293B] hover:bg-[#F0F7FF]'
                     }`}
                   >
                     {isSelected ? tr('מסומן כסקרנות פעילה', 'Selected') : tr('סמן כסקרנות', 'Select Interest')}
@@ -665,7 +665,7 @@ export const ProgressView: React.FC = () => {
                   className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'border-[#4F46E5] bg-[#4F46E5] text-white'
-                      : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
+                      : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#475569] hover:bg-[#F0F7FF]'
                   }`}
                 >
                   {tr(h.labelHe, h.labelEn)}
@@ -679,7 +679,7 @@ export const ProgressView: React.FC = () => {
             value={statementDraft}
             onChange={(e) => setStatementDraft(e.target.value)}
             placeholder={tr('ניסוח קצר ורך לכוונה הקרובה...', 'Short gentle intention...')}
-            className="w-full rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
           />
 
           <div className="flex flex-wrap gap-2">
@@ -693,8 +693,8 @@ export const ProgressView: React.FC = () => {
                   onClick={() => handleToggleSupportNeed(label)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors text-start ${
                     active
-                      ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                      : 'border-[#DCE8F5] bg-[#FBFDFF] text-[#475569] hover:bg-[#F0F7FF]'
+                      ? 'border-[#3B6978] bg-[#3B6978] text-white'
+                      : 'border-[#3B6978]/15 bg-[#FCFBF8] text-[#475569] hover:bg-[#F0F7FF]'
                   }`}
                 >
                   {label}
@@ -715,7 +715,7 @@ export const ProgressView: React.FC = () => {
             </button>
           </div>
 
-          <div className="border-t border-[#DCE8F5] pt-3 space-y-2">
+          <div className="border-t border-[#3B6978]/15 pt-3 space-y-2">
             <div className="text-xs font-semibold text-[#C2410C]">
               {tr('הצעות תרגול מותאמות', 'Matched Practice Suggestions')}
             </div>
@@ -747,7 +747,7 @@ export const ProgressView: React.FC = () => {
               return (
                 <div
                   key={rec.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2.5"
                 >
                   <button
                     type="button"
@@ -818,9 +818,9 @@ export const ProgressView: React.FC = () => {
           'A personal collection of small moments, gestures, or insights that supported you in jams and classes.',
         )}
         onInfoClick={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-        accentColor="#0F766E"
-        accentBgColor="#F0FDFA"
-        accentBorderColor="#14B8A6"
+        accentColor="#3B6978"
+        accentBgColor="#F2F6F7"
+        accentBorderColor="#3B6978"
         dimmed={anySectionOpen && openSection !== 'moments'}
         footerActions={renderSectionFooter()}
       >
@@ -830,12 +830,12 @@ export const ProgressView: React.FC = () => {
             value={newMomentText}
             onChange={(e) => setNewMomentText(e.target.value)}
             placeholder={tr('הוסף רגע קטן שתמך בך...', 'Add a small supportive moment...')}
-            className="flex-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#0F766E] focus:bg-white focus:outline-none"
+            className="flex-1 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#3B6978] focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
             disabled={!newMomentText.trim()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5F58] disabled:opacity-45 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#264653] disabled:opacity-45 whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{tr('הוסף', 'Add')}</span>
@@ -846,10 +846,10 @@ export const ProgressView: React.FC = () => {
           {personalJourney.supportMoments.slice(0, momentsVisible).map((moment) => (
             <div
               key={moment.id}
-              className="flex items-start justify-between gap-3 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] p-3"
+              className="flex items-start justify-between gap-3 rounded-xl border border-[#3B6978]/15 bg-[#FCFBF8] p-3"
             >
               <div className="flex items-start gap-2 min-w-0">
-                <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-[#3B6978]" />
                 <div className="min-w-0">
                   <div className="text-[11px] font-semibold text-[#2A82C5]">{moment.dateStr}</div>
                   <p className="text-xs leading-relaxed text-[#1E293B]">{moment.text}</p>
@@ -873,7 +873,7 @@ export const ProgressView: React.FC = () => {
             onClick={() =>
               setMomentsVisible((c) => Math.min(personalJourney.supportMoments.length, c + 3))
             }
-            className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#0F766E]/45 py-2 text-xs font-semibold text-[#0F766E] hover:bg-teal-50/40"
+            className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#3B6978]/45 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/[0.06]/40"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{tr('עוד (+3)', 'More (+3)')}</span>
@@ -894,7 +894,7 @@ export const ProgressView: React.FC = () => {
                   setOpenSection(null);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2.5 py-1 text-xs font-medium text-[#78716C] hover:bg-white hover:text-[#0F766E] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2.5 py-1 text-xs font-medium text-[#5C6B70]/80 hover:bg-white hover:text-[#3B6978] transition-colors whitespace-nowrap"
             >
               <ChevronUp className="h-3.5 w-3.5" />
               <span>{tr('צמצם', 'Show less')}</span>
@@ -905,14 +905,14 @@ export const ProgressView: React.FC = () => {
 
       {/* Always-Visible Step Navigation Bar */}
       <div
-        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+        className={`sticky bottom-16 z-20 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-full border border-[#3B6978]/15 bg-[#FCFBF8]/92 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-300 lg:bottom-4 ${
           anySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >
         <button
           type="button"
           onClick={handleNextSection}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/20 bg-[#3B6978]/[0.06] px-4 py-2 text-xs font-semibold text-[#3B6978] hover:bg-[#3B6978]/12 whitespace-nowrap transition-colors"
         >
           <span>{tr('המשך לנושא הבא', 'Continue to Next')}</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
@@ -921,7 +921,7 @@ export const ProgressView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6978] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2C525E] whitespace-nowrap transition-colors"
         >
           <Home className="h-3.5 w-3.5" />
           <span>{tr('סיים וחזור לראשי', 'Finish & Home')}</span>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "edge_grounding_to_skin_360",
+    "from": "param:mechanics_grounding",
+    "to": "param:somatic_skin_360",
+    "relationType": "prepares",
+    "labelHe": "אחרי פגישה עם הכבידה, עברו להקשבה עורית 360°",
+    "labelEn": "After meeting gravity, shift into 360° skin listening",
+    "timing": "after",
+    "weight": 0.9,
+    "intensityLevel": "low",
+    "pathwayStage": "opening",
+    "axisSlotId": "somatic",
+    "verified": true
+  },
+  {
+    "id": "edge_weight_to_counterbalance",
+    "from": "param:mechanics_weight_sharing",
+    "to": "param:relational_counterbalance",
+    "relationType": "deepens",
+    "labelHe": "העברת משקל רכה פותחת אפשרות לשיווי משקל נגדי",
+    "labelEn": "Soft weight sharing opens the door to counterbalance",
+    "timing": "during",
+    "weight": 0.85,
+    "intensityLevel": "medium",
+    "pathwayStage": "deepening",
+    "axisSlotId": "relational",
+    "verified": true
+  },
+  {
+    "id": "edge_holding_to_archive_res",
+    "from": "param:somatic_unwinding_effort",
+    "to": "res:small_dance_intro",
+    "relationType": "references",
+    "labelHe": "קריאה/צפייה קצרה על 'הריקוד הקטן' והרפיית החזקה",
+    "labelEn": "Short reading/video on 'The Small Dance' and unwinding effort",
+    "timing": "after",
+    "weight": 0.8,
+    "intensityLevel": "low",
+    "pathwayStage": "integration",
+    "axisSlotId": "somatic",
+    "verified": true
+  }
+]
