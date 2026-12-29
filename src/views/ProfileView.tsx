@@ -20,6 +20,7 @@ import {
 import { useContactWays } from '../context/ContactWaysContext';
 import { ConversationViewMode, MatrixDataBundle, RecordViewMode } from '../types/contactWays';
 import { getLanguageMeta } from '../i18n/languages';
+import { APP_VERSION, formatAppLastUpdated } from '../utils/appVersion';
 import { GoogleSignInButton } from '../components/StorageExplainerModal';
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
@@ -857,10 +858,14 @@ export const ProfileView: React.FC = () => {
               {siteConfig.developerName} ·{' '}
               <a
                 href={`mailto:${siteConfig.developerEmail}`}
-                className="text-[#0F766E] underline decoration-[#14B8A6]/60 underline-offset-2 hover:text-[#0D9488]"
+                className="text-[#3B6978] underline decoration-[#3B6978]/40 underline-offset-2 hover:text-[#264653]"
               >
                 {siteConfig.developerEmail}
               </a>
+            </p>
+            <p className="font-mono-tabular pt-1 text-[11px] text-[#7A868A]">
+              {tr('גרסה', 'Version')} v{APP_VERSION} · {tr('עדכון אחרון', 'Last updated')}:{' '}
+              {formatAppLastUpdated(getLanguageMeta(language).localeTag, 'long')}
             </p>
           </div>
         </div>

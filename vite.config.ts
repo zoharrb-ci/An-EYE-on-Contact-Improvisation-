@@ -141,8 +141,8 @@ export default defineConfig(() => {
           short_name: 'EYE-on-CI',
           description:
             'Digital Learning Companion for Contact Improvisation across 4 somatic axes and 120 concepts.',
-          theme_color: '#FAF9F6',
-          background_color: '#FAF9F6',
+          theme_color: '#FCFBF8',
+          background_color: '#FCFBF8',
           display: 'standalone',
           start_url: './',
           scope: './',

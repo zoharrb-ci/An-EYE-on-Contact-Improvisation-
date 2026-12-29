@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, Layers, PlusCircle } from 'lucide-react';
+import { ArrowRight, Compass, Layers, Sparkles } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { PWAInstallShortcut } from '../components/PWAInstallShortcut';
@@ -81,6 +81,12 @@ export const HomeView: React.FC = () => {
       ? activeMatrixSet.name[language]!
       : tr(activeMatrixSet.nameHe, activeMatrixSet.nameEn);
 
+  const taglineText = tr(
+    siteConfig.brandTaglineHe,
+    siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
+  );
+  const isLatinTagline = /^[A-Za-z0-9\s\-·–—&/().,'!]+$/.test(taglineText.trim());
+
   const [quoteIndex, setQuoteIndex] = useState<number>(
     () => Math.floor(Date.now() / 60000) % HERE_AND_NOW_QUOTES.length,
   );
@@ -95,89 +101,155 @@ export const HomeView: React.FC = () => {
 
   const currentQuote = HERE_AND_NOW_QUOTES[quoteIndex] || HERE_AND_NOW_QUOTES[0];
 
+  const handleTakeToJam = () => {
+    setReflectionModePreset('quick');
+    setActiveTab('reflection');
+  };
+
+  const focusPrompts: Array<{
+    id: string;
+    labelHe: string;
+    labelEn: string;
+    onClick: () => void;
+  }> = [
+    {
+      id: 'weight-transfer',
+      labelHe: 'העברת משקל',
+      labelEn: 'Weight Transfer',
+      onClick: () => {
+        setReflectionModePreset('quick');
+        setActiveTab('reflection');
+      },
+    },
+    {
+      id: 'touch-listening',
+      labelHe: 'מגע וקשב',
+      labelEn: 'Touch & Listening',
+      onClick: () => setActiveTab('inquiries'),
+    },
+    {
+      id: 'here-and-now-breath',
+      labelHe: 'כאן ועכשיו — נשימה ומיקוד',
+      labelEn: 'Here & Now — Breath & Presence',
+      onClick: () => setActiveTab('progress'),
+    },
+  ];
+
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-2xl flex-col items-center justify-center px-4 py-12 text-center sm:py-20">
-      {/* Large Enlarged Logo with Generous Breathing Space */}
-      <div className="flex flex-col items-center gap-2">
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-2xl flex-col items-center justify-center px-3 py-6 text-center sm:px-6 sm:py-10">
+      {/* Breathing Central Brand Focal Point */}
+      <div className="flex flex-col items-center gap-1.5">
         <BrandLogo
-          alt={siteConfig.brandName || 'EYE-on-CI'}
-          className="h-28 w-28 object-contain sm:h-36 sm:w-36"
+          alt={siteConfig.brandName || 'EYE-on-CI — Digital Learning Companion'}
+          className="h-44 w-44 object-contain sm:h-52 sm:w-52"
         />
-        <div className="space-y-0.5">
-          <div className="font-display text-base font-bold tracking-wide text-[#0C0A09]">
-            {siteConfig.brandName}
-          </div>
-          <div className="text-xs font-medium text-[#0F766E]">
-            {tr(
-              siteConfig.brandTaglineHe,
-              siteConfig.brandTaglineEn || siteConfig.brandTaglineHe,
+        {((siteConfig.brandName &&
+          siteConfig.brandName.trim().toLowerCase() !== 'eye-on-ci') ||
+          !isLatinTagline) && (
+          <div className="space-y-0.5">
+            {siteConfig.brandName &&
+              siteConfig.brandName.trim().toLowerCase() !== 'eye-on-ci' && (
+                <div className="font-display text-lg font-bold tracking-wide text-[#264653] sm:text-xl">
+                  {siteConfig.brandName}
+                </div>
+              )}
+            {!isLatinTagline && taglineText && (
+              <div className="text-xs font-medium text-[#3B6978]/90 sm:text-sm">
+                {taglineText}
+              </div>
             )}
           </div>
-        </div>
-        <button
-          type="button"
-          onClick={openProfileSetSelector}
-          className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-xl border border-[#CCFBF1] bg-[#F0FDFA]/90 px-3 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/70 transition-colors"
-          title={tr('לחץ להחלפת סט הצירים והפרמטרים בפרופיל', 'Click to switch Axis & Parameter Set in Profile')}
-        >
-          <Layers className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
-          <span className="truncate">
-            {tr('סט פעיל:', 'Active Set:')} {activeSetLabel}
-          </span>
-        </button>
+        )}
       </div>
 
-      {/* Rotating Every-Minute "Here & Now" Topic + Soft Quote */}
-      <div className="my-12 max-w-xl space-y-4 sm:my-16">
-        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0F766E]">
-          <span>{tr('כאן ועכשיו', 'Here & Now')}</span>
-          <InfoBubbleButton
-            size="sm"
-            align="center"
-            title={tr('כאן ועכשיו — השראה סומטית', 'Here & Now — Somatic Inspiration')}
-            description={tr(
-              'בכל דקה מתחלפת כאן תזכורת סומטית רכה מתוך עקרונות הקונטקט אימפרוביזציה (כבידה, הריקוד הקטן, חישת עור 360°, שני הנהרות וקילוף התפוז) כדי לתמוך בנוכחות קשובה לפני או אחרי תנועה.',
-              'Every minute, a gentle somatic reminder rotates here to support mindful presence before or after movement.',
-            )}
-            prompt={tr(currentQuote.quoteHe, currentQuote.quoteEn)}
-            onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
-            fullGuideLabel={tr('למדריך המלא ←', 'Open Full Guide →')}
-          />
+      {/* Discreet Watercolor Active Set Pill */}
+      <button
+        type="button"
+        onClick={openProfileSetSelector}
+        className="mt-4 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#3B6978]/15 bg-[#EBF1F3]/75 px-3.5 py-1 text-[11px] font-medium leading-snug text-[#3B6978] transition-colors hover:bg-[#D8E4E8]/85"
+        title={tr(
+          'לחץ להחלפת סט הצירים והפרמטרים בפרופיל',
+          'Click to switch Axis & Parameter Set in Profile',
+        )}
+      >
+        <Layers className="h-3 w-3 shrink-0 text-[#3B6978]/80" />
+        <span>{activeSetLabel}</span>
+      </button>
+
+      {/* Central Watercolor "Here & Now" Card */}
+      <section className="ci-watercolor-card mt-5 w-full max-w-xl rounded-[2rem] px-6 py-7 sm:mt-6 sm:px-9 sm:py-9">
+        <div className="flex flex-col items-center space-y-4">
+          {/* Rounded Here & Now Pill Tag */}
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#3B6978]/15 bg-white/80 px-3.5 py-1 text-xs font-semibold text-[#3B6978] shadow-2xs">
+            <span>{tr('כאן ועכשיו', 'Here & Now')}</span>
+            <InfoBubbleButton
+              size="sm"
+              align="center"
+              title={tr('כאן ועכשיו — השראה סומטית', 'Here & Now — Somatic Inspiration')}
+              description={tr(
+                'בכל דקה מתחלפת כאן תזכורת סומטית רכה מתוך עקרונות הקונטקט אימפרוביזציה (כבידה, הריקוד הקטן, חישת עור 360°, שני הנהרות וקילוף התפוז) כדי לתמוך בנוכחות קשובה לפני או אחרי תנועה.',
+                'Every minute, a gentle somatic reminder rotates here to support mindful presence before or after movement.',
+              )}
+              prompt={tr(currentQuote.quoteHe, currentQuote.quoteEn)}
+              onOpenFullGuide={() => openGuideTopic('GUIDE_APP_OVERVIEW')}
+              fullGuideLabel={tr('למדריך המלא ←', 'Open Full Guide →')}
+            />
+          </div>
+
+          <h1 className="font-display text-balance text-xl font-bold text-[#264653] sm:text-2xl">
+            {tr(currentQuote.titleHe, currentQuote.titleEn)}
+          </h1>
+
+          <blockquote className="font-quote not-italic max-w-lg text-lg font-normal leading-relaxed text-[#2F3E46] sm:text-xl sm:leading-relaxed">
+            “{tr(currentQuote.quoteHe, currentQuote.quoteEn)}”
+          </blockquote>
+
+          {/* Primary Rounded Ocean-Slate CTA */}
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={handleTakeToJam}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#3B6978] px-7 py-3 text-sm font-semibold text-white shadow-sm shadow-[#3B6978]/25 transition-all hover:bg-[#2C525E] active:scale-[0.98] whitespace-nowrap"
+            >
+              <Sparkles className="h-4 w-4 shrink-0 text-[#F7EFE1]" />
+              <span>{tr('אני לוקח/ת את זה לג׳אם', 'Take this to the jam')}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+            </button>
+          </div>
         </div>
+      </section>
 
-        <h1 className="font-display text-lg font-bold text-[#0C0A09] sm:text-xl">
-          {tr(currentQuote.titleHe, currentQuote.titleEn)}
-        </h1>
-
-        <blockquote className="text-xl font-normal italic leading-relaxed text-[#1C1917] sm:text-2xl">
-          “{tr(currentQuote.quoteHe, currentQuote.quoteEn)}”
-        </blockquote>
+      {/* Soft Focus & Movement Prompt Chips */}
+      <div className="mt-6 w-full max-w-xl space-y-2.5">
+        <div className="text-xs font-medium text-[#5C6B70]">
+          {tr('הצעות למיקוד ותנועה', 'Focus & Movement Prompts')}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {focusPrompts.map((prompt) => (
+            <button
+              key={prompt.id}
+              type="button"
+              onClick={prompt.onClick}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#3B6978]/15 bg-[#EBF1F3]/85 px-4 py-2 text-xs font-medium text-[#264653] transition-colors hover:border-[#3B6978]/30 hover:bg-[#D8E4E8]/90 whitespace-nowrap"
+            >
+              {tr(prompt.labelHe, prompt.labelEn)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Calm Invitation to Add a Log + Onboarding Guide + Install Shortcut Button */}
-      <div className="flex flex-col items-center gap-3 w-full max-w-xs">
-        <button
-          type="button"
-          onClick={() => {
-            setReflectionModePreset('quick');
-            setActiveTab('reflection');
-          }}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0D9488] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0F766E] whitespace-nowrap"
-        >
-          <PlusCircle className="h-4 w-4" />
-          <span>{tr('הזמנה להוספת תיעוד', 'Add Movement Reflection')}</span>
-        </button>
-
+      {/* Gentle Onboarding Guide Link + Subtle Bottom Install Text Link */}
+      <div className="mt-6 flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={() => setOnboardingGuideOpen(true)}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] bg-[#F0FDFA] px-4 py-2.5 text-xs font-semibold text-[#0F766E] shadow-2xs transition-colors hover:bg-[#CCFBF1]/60 whitespace-nowrap"
+          className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-[#D8A458]/35 bg-[#F7EFE1]/80 px-5 py-2 text-xs font-semibold text-[#6D4C1D] transition-colors hover:bg-[#F7EFE1] whitespace-nowrap"
         >
-          <Compass className="h-4 w-4 shrink-0" />
+          <Compass className="h-3.5 w-3.5 shrink-0 text-[#B07C34]" />
           <span>{tr('איך מתחילים? הדרכה קצרה', 'How to Begin? Quick Guide')}</span>
         </button>
 
-        <PWAInstallShortcut />
+        <PWAInstallShortcut variant="link" />
       </div>
     </div>
   );

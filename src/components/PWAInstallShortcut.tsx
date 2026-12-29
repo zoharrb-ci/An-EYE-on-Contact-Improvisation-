@@ -37,7 +37,11 @@ export function getCurrentAppUrl(): string {
 
 export const APP_SHORTCUT_URL = getCurrentAppUrl();
 
-export const PWAInstallShortcut: React.FC = () => {
+interface PWAInstallShortcutProps {
+  variant?: 'button' | 'link';
+}
+
+export const PWAInstallShortcut: React.FC<PWAInstallShortcutProps> = ({ variant = 'button' }) => {
   const { isInstallable, isInstalled, isIOS, isInIframe, install } = usePWAInstall();
   const { dir, tr } = useContactWays();
   const [showModal, setShowModal] = useState(false);
@@ -87,30 +91,45 @@ export const PWAInstallShortcut: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const label = isInstalled
+    ? tr(
+        'קיצור דרך מותקן במכשיר (הצג קישור והגדרות)',
+        'App installed on this device (view link & options)',
+      )
+    : tr(
+        'התקנת קיצור דרך למסך הבית / למחשב',
+        'Install Shortcut to Home Screen / Desktop',
+      );
+
   return (
     <>
-      <button
-        type="button"
-        onClick={handleInstallClick}
-        className="w-full py-2.5 px-4 rounded-xl bg-[#FFFDF9] hover:bg-[#FEF3C7]/40 text-[#2C2826] font-medium text-xs transition-all border border-[#E8E2D5] hover:border-[#D97706]/50 shadow-sm flex items-center justify-center gap-2 group"
-        title={tr(
-          'הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה',
-          'Add EYE-on-CI shortcut to your mobile home screen or desktop',
-        )}
-      >
-        <Download className="w-3.5 h-3.5 text-[#D97706] group-hover:scale-110 transition-transform" />
-        <span>
-          {isInstalled
-            ? tr(
-                'קיצור דרך מותקן במכשיר (הצג קישור והגדרות)',
-                'App installed on this device (view link & options)',
-              )
-            : tr(
-                'התקנת קיצור דרך למסך הבית / למחשב',
-                'Install Shortcut to Home Screen / Desktop',
-              )}
-        </span>
-      </button>
+      {variant === 'link' ? (
+        <button
+          type="button"
+          onClick={handleInstallClick}
+          className="inline-flex items-center justify-center gap-1.5 py-1 text-xs font-medium text-[#7A868A] hover:text-[#3B6978] underline decoration-[#3B6978]/25 hover:decoration-[#3B6978] underline-offset-4 transition-colors"
+          title={tr(
+            'הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה',
+            'Add EYE-on-CI shortcut to your mobile home screen or desktop',
+          )}
+        >
+          <Download className="w-3.5 h-3.5 shrink-0" />
+          <span>{label}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleInstallClick}
+          className="w-full py-2.5 px-4 rounded-xl bg-[#FFFDF9] hover:bg-[#FEF3C7]/40 text-[#2C2826] font-medium text-xs transition-all border border-[#E8E2D5] hover:border-[#D97706]/50 shadow-sm flex items-center justify-center gap-2 group"
+          title={tr(
+            'הוסף קיצור דרך של EYE-on-CI למסך הבית או לשולחן העבודה',
+            'Add EYE-on-CI shortcut to your mobile home screen or desktop',
+          )}
+        >
+          <Download className="w-3.5 h-3.5 text-[#D97706] group-hover:scale-110 transition-transform" />
+          <span>{label}</span>
+        </button>
+      )}
 
       {showModal && (
         <div
@@ -125,7 +144,7 @@ export const PWAInstallShortcut: React.FC = () => {
           >
             <div className="flex items-center justify-between border-b-2 border-[#D6D3D1] pb-3 gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <BrandLogo className="w-9 h-9 rounded-lg border border-[#E7E5E4] p-0.5 bg-white shrink-0" />
+                <BrandLogo className="w-10 h-10 object-contain rounded-lg border border-[#E7E5E4] p-0.5 bg-white shrink-0" />
                 <div className="min-w-0">
                   <h3 className="font-display text-base font-bold text-[#0C0A09]">
                     {tr('התקנת קיצור דרך — EYE-on-CI', 'Install Shortcut — EYE-on-CI')}

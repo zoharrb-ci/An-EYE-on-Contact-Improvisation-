@@ -763,6 +763,11 @@ const dict: Record<string, string> = {
   'Updated': 'Actualizado',
   'Last updated': 'Última actualización',
   'Last Updated Date': 'Fecha de última actualización',
+  'Take this to the jam': 'Llevar esto a la jam',
+  'Focus & Movement Prompts': 'Propuestas de enfoque y movimiento',
+  'Weight Transfer': 'Transferencia de peso',
+  'Touch & Listening': 'Tacto y escucha',
+  'Here & Now — Breath & Presence': 'Aquí y Ahora — Respiración y presencia',
 };
 
 export default dict;

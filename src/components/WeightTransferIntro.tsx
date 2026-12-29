@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Cloud, HelpCircle, RotateCcw, X } from 'lucide-react';
 import { useContactWays } from '../context/ContactWaysContext';
 import { getLanguageMeta } from '../i18n/languages';
+import { BRAND_LOGO_URL } from './BrandLogo';
 
 export const WeightTransferIntro: React.FC = () => {
   const {
@@ -33,10 +34,10 @@ export const WeightTransferIntro: React.FC = () => {
         <div className="flex min-w-0 items-center gap-2">
           {!imgError ? (
             <img
-              src={`${import.meta.env.BASE_URL}assets/ci_logo_frameless.png`}
-              alt="Contact Ways Logo"
+              src={BRAND_LOGO_URL}
+              alt="EYE-on-CI Logo"
               onError={() => setImgError(true)}
-              className="h-8 w-8 shrink-0 object-contain"
+              className="h-9 w-9 shrink-0 object-contain"
             />
           ) : (
             <span className="shrink-0 text-sm font-bold text-[#4F46E5]">c-i</span>

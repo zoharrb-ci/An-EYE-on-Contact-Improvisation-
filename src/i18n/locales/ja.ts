@@ -763,6 +763,11 @@ const dict: Record<string, string> = {
   'Updated': '更新',
   'Last updated': '最終更新',
   'Last Updated Date': '最終更新日',
+  'Take this to the jam': 'これをジャムへ持っていく',
+  'Focus & Movement Prompts': 'フォーカス＆ムーブメントのヒント',
+  'Weight Transfer': '体重移動',
+  'Touch & Listening': 'タッチとリスニング',
+  'Here & Now — Breath & Presence': 'いまここ — 呼吸とプレゼンス',
 };
 
 export default dict;

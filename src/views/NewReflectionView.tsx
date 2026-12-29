@@ -51,6 +51,7 @@ interface TierQuotas {
 }
 
 const DEFAULT_VISIBLE_INTRO_MAX = 3;
+const REFLECTION_DRAFT_KEY = 'eye_on_ci_reflection_draft_v1';
 
 function thresholdsToQuotas(thresholds: MatrixSetThresholds): TierQuotas {
   const intro = Math.min(DEFAULT_VISIBLE_INTRO_MAX, Math.max(1, thresholds.tier1Max));
@@ -237,6 +238,36 @@ export const NewReflectionView: React.FC = () => {
   const [keyTakeaway, setKeyTakeaway] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(REFLECTION_DRAFT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { notes?: unknown; takeaway?: unknown };
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.notes === 'string' && parsed.notes) {
+          setReflectionNotes((prev) => (prev ? prev : parsed.notes as string));
+        }
+        if (typeof parsed.takeaway === 'string' && parsed.takeaway) {
+          setKeyTakeaway((prev) => (prev ? prev : parsed.takeaway as string));
+        }
+      }
+    } catch {
+      // Ignore malformed draft JSON or storage access errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!reflectionNotes && !keyTakeaway) return;
+    try {
+      localStorage.setItem(
+        REFLECTION_DRAFT_KEY,
+        JSON.stringify({ notes: reflectionNotes, takeaway: keyTakeaway }),
+      );
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, [reflectionNotes, keyTakeaway]);
 
   const maxAxisParamCount = useMemo(() => {
     const maxLen = Math.max(
@@ -509,6 +540,11 @@ export const NewReflectionView: React.FC = () => {
         keyTakeaway,
         navigateToRecords,
       });
+      try {
+        localStorage.removeItem(REFLECTION_DRAFT_KEY);
+      } catch {
+        // Ignore storage errors
+      }
       if (!navigateToRecords) {
         setSavedBanner(
           tr('הרשומה "{title}" נשמרה ביומן.', 'Saved "{title}" to your journal.', {
@@ -974,10 +1010,10 @@ export const NewReflectionView: React.FC = () => {
                   type="range"
                   min={-5}
                   max={5}
-                  step={0.5}
+                  step={1}
                   value={val}
                   onChange={(e) => updateBalance(axis.type, Number(e.target.value))}
-                  className="h-2 w-full cursor-pointer accent-[#0D9488]"
+                  className="h-3 touch-pan-y w-full cursor-pointer accent-[#0D9488]"
                 />
 
                 <div className="flex items-center justify-between gap-2 text-[11px] text-[#57534E]">
@@ -1402,7 +1438,7 @@ export const NewReflectionView: React.FC = () => {
                                       type="range"
                                       min={-5}
                                       max={5}
-                                      step={0.5}
+                                      step={1}
                                       value={paramVal}
                                       onChange={(e) =>
                                         updateParameterSlider(
@@ -1412,7 +1448,7 @@ export const NewReflectionView: React.FC = () => {
                                         )
                                       }
                                       aria-label={pickText(p.title)}
-                                      className="h-2 w-full cursor-pointer accent-[#0F766E]"
+                                      className="h-3 touch-pan-y w-full cursor-pointer accent-[#0F766E]"
                                     />
 
                                     <div className="flex items-center justify-between gap-1 text-[10px]">
@@ -2045,7 +2081,7 @@ export const NewReflectionView: React.FC = () => {
 
       {/* Always-Visible Step Navigation Bar: Continue to Another Axis OR Finish */}
       <div
-        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
+        className={`sticky bottom-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7E5E4] bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-sm backdrop-blur-xs transition-all duration-300 lg:bottom-4 ${
           isAnySectionOpen ? 'opacity-65 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
         }`}
       >

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { BRAND_LOGO_DATA_URI } from '../assets/brandLogo';
 
+export const BRAND_LOGO_URL = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}assets/eye-on-ci-logo.png`;
+
 interface BrandLogoProps {
   alt?: string;
   className?: string;
@@ -10,7 +12,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   alt = 'EYE-on-CI Logo',
   className = 'h-9 w-9 object-contain',
 }) => {
-  const [stage, setStage] = useState<'data' | 'file' | 'svg'>('data');
+  const [stage, setStage] = useState<'file' | 'data' | 'svg'>('file');
+  const resolvedClassName = className.includes('object-')
+    ? className
+    : `object-contain ${className}`;
 
   if (stage === 'svg') {
     return (
@@ -18,22 +23,22 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         viewBox="0 0 120 120"
         role="img"
         aria-label={alt}
-        className={className}
+        className={resolvedClassName}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         {/* Dynamic fluid spiral & two dancers in weight-sharing contact */}
-        <circle cx="48" cy="24" r="8" fill="#1D70B8" />
-        <circle cx="76" cy="30" r="7.5" fill="#F36523" />
+        <circle cx="48" cy="24" r="8" fill="#3B6978" />
+        <circle cx="76" cy="30" r="7.5" fill="#D8A458" />
         <path
           d="M28 62C30 40 48 32 64 42C76 50 74 68 58 78C44 86 28 80 24 68"
-          stroke="#1D70B8"
+          stroke="#3B6978"
           strokeWidth="9"
           strokeLinecap="round"
         />
         <path
           d="M92 54C88 38 70 36 58 48C46 60 52 78 70 84C84 88 96 78 96 64"
-          stroke="#F36523"
+          stroke="#D8A458"
           strokeWidth="8.5"
           strokeLinecap="round"
         />
@@ -41,7 +46,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           x="60"
           y="110"
           textAnchor="middle"
-          fill="#1E293B"
+          fill="#264653"
           fontFamily="Rubik, sans-serif"
           fontWeight="800"
           fontSize="24"
@@ -52,17 +57,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     );
   }
 
-  const src =
-    stage === 'data'
-      ? BRAND_LOGO_DATA_URI
-      : `${import.meta.env.BASE_URL}assets/ci_logo_frameless.png`;
+  const src = stage === 'file' ? BRAND_LOGO_URL : BRAND_LOGO_DATA_URI;
 
   return (
     <img
       src={src}
       alt={alt}
-      onError={() => setStage((prev) => (prev === 'data' ? 'file' : 'svg'))}
-      className={className}
+      onError={() => setStage((prev) => (prev === 'file' ? 'data' : 'svg'))}
+      className={resolvedClassName}
     />
   );
 };

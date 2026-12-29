@@ -1,59 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  /* Typography */
-  --ci-font-display: 'Rubik', sans-serif;
-  --ci-font-sans: 'Heebo', sans-serif;
+  /* Typography — Creative Watercolor & Sketchbook Journal */
+  --ci-font-display: 'Rubik', 'DM Sans', sans-serif;
+  --ci-font-sans: 'Heebo', 'DM Sans', sans-serif;
+  --ci-font-hand: 'Caveat', 'Rubik', cursive;
+  --ci-font-quote: 'Frank Ruhl Libre', 'Lora', Georgia, serif;
   --ci-font-mono: 'IBM Plex Mono', monospace;
 
-  /* 60-30-10 Surfaces & Text */
-  --ci-bg-body: #FAF9F6;
-  --ci-bg-canvas: #F7FAF9;
+  /* 60-30-10 Warm Cotton Paper Surfaces & Organic Ink */
+  --ci-bg-body: #FCFBF8;
+  --ci-bg-canvas: #F6F3EC;
   --ci-bg-surface: #FFFFFF;
-  --ci-text-heading: #0C0A09;
-  --ci-text-primary: #1C1917;
-  --ci-text-secondary: #57534E;
-  --ci-border-subtle: #E7E5E4;
-  --ci-border-divider: #D6D3D1; /* 2px vertical & horizontal dividers */
+  --ci-text-heading: #264653;
+  --ci-text-primary: #222B2E;
+  --ci-text-secondary: #5C6B70;
+  --ci-border-subtle: rgba(59, 105, 120, 0.15);
+  --ci-border-divider: rgba(59, 105, 120, 0.18);
 
-  /* Brand & Action Accent */
-  --ci-brand-primary: #0D9488;
-  --ci-brand-hover: #0F766E;
-  --ci-brand-dark: #042F2E;
+  /* Brand & Watercolor Accents — Ocean Slate Blue & Soft Ochre */
+  --ci-brand-primary: #3B6978;
+  --ci-brand-hover: #2C525E;
+  --ci-brand-dark: #20404B;
+  --ci-watercolor-wash: #EBF1F3;
+  --ci-watercolor-wash-strong: #D8E4E8;
+  --ci-accent-ochre: #D8A458;
+  --ci-accent-ochre-soft: #F7EFE1;
 
-  /* 4 Axes Color Tokens */
-  --ci-axis-mechanics-accent: #0F766E;
-  --ci-axis-mechanics-border: #14B8A6;
-  --ci-axis-mechanics-bg: #F0FDFA;
-  --ci-axis-mechanics-badge: #0D9488;
+  /* 4 Axes Color Tokens (Harmonized with Watercolor Slate & Ochre) */
+  --ci-axis-mechanics-accent: #3B6978;
+  --ci-axis-mechanics-border: #6B9AA8;
+  --ci-axis-mechanics-bg: #EBF1F3;
+  --ci-axis-mechanics-badge: #3B6978;
 
-  --ci-axis-touch-accent: #0369A1;
-  --ci-axis-touch-border: #0EA5E9;
-  --ci-axis-touch-bg: #F0F9FF;
-  --ci-axis-touch-badge: #0284C7;
+  --ci-axis-touch-accent: #2D6A8F;
+  --ci-axis-touch-border: #64A1C4;
+  --ci-axis-touch-bg: #EEF5FA;
+  --ci-axis-touch-badge: #2D6A8F;
 
-  --ci-axis-time-accent: #B45309;
-  --ci-axis-time-border: #F59E0B;
-  --ci-axis-time-bg: #FFFBEB;
-  --ci-axis-time-badge: #D97706;
+  --ci-axis-time-accent: #B07C34;
+  --ci-axis-time-border: #D8A458;
+  --ci-axis-time-bg: #F7EFE1;
+  --ci-axis-time-badge: #C99142;
 
-  --ci-axis-ethics-accent: #BE123C;
-  --ci-axis-ethics-border: #F43F5E;
-  --ci-axis-ethics-bg: #FFF1F2;
-  --ci-axis-ethics-badge: #E11D48;
+  --ci-axis-ethics-accent: #A84A5C;
+  --ci-axis-ethics-border: #D47E8E;
+  --ci-axis-ethics-bg: #FAF0F2;
+  --ci-axis-ethics-badge: #A84A5C;
 
   /* 3 Diagnostic Degrees (Under / Flow / Over) */
-  --ci-under-bg: #F0F9FF;
-  --ci-under-border: #BAE6FD;
-  --ci-under-text: #082F49;
+  --ci-under-bg: #EEF5FA;
+  --ci-under-border: #BDD8E9;
+  --ci-under-text: #1B3B50;
 
-  --ci-flow-bg: #ECFDF5;
-  --ci-flow-border: #A7F3D0;
-  --ci-flow-text: #022C22;
+  --ci-flow-bg: #EBF1F3;
+  --ci-flow-border: #B8D0D8;
+  --ci-flow-text: #1F3A44;
 
-  --ci-over-bg: #FFFBEB;
-  --ci-over-border: #FDE68A;
-  --ci-over-text: #451A03;
+  --ci-over-bg: #F7EFE1;
+  --ci-over-border: #E8CA97;
+  --ci-over-text: #4F3613;
 
   /* Elevation & Floating Portal Layer */
   --ci-z-portal-bubble: 9999;
@@ -65,7 +71,7 @@
   --border-subtle: var(--ci-border-subtle);
   --text-primary: var(--ci-text-primary);
   --text-secondary: var(--ci-text-secondary);
-  --text-tertiary: #78716C;
+  --text-tertiary: #7A868A;
 }
 
 html, body {
@@ -77,12 +83,42 @@ html, body {
   padding: 0;
 }
 
+.ci-paper-canvas {
+  background-color: #FCFBF8;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 15% 8%, rgba(216, 164, 88, 0.085) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 58% at 88% 16%, rgba(59, 105, 120, 0.075) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 96%, rgba(235, 241, 243, 0.55) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+.ci-watercolor-card {
+  background:
+    radial-gradient(circle at 14% 18%, rgba(59, 105, 120, 0.10) 0%, transparent 56%),
+    radial-gradient(circle at 88% 82%, rgba(216, 164, 88, 0.11) 0%, transparent 54%),
+    linear-gradient(155deg, rgba(235, 241, 243, 0.72) 0%, rgba(252, 251, 248, 0.94) 55%, rgba(247, 239, 225, 0.45) 100%);
+  border: 1px solid rgba(59, 105, 120, 0.15);
+  box-shadow:
+    0 14px 36px -18px rgba(38, 70, 83, 0.16),
+    0 2px 10px -4px rgba(38, 70, 83, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
 .font-display,
 h1,
 h2,
 h3 {
   font-family: var(--ci-font-display), system-ui, -apple-system, sans-serif;
   letter-spacing: -0.015em;
+}
+
+.font-hand {
+  font-family: var(--ci-font-hand), 'Rubik', cursive;
+}
+
+.font-quote {
+  font-family: var(--ci-font-quote), Georgia, serif;
+  font-style: normal;
 }
 
 .font-mono-tabular {

@@ -26,6 +26,8 @@ import {
 import { MinimalDisclosureBox } from '../components/MinimalDisclosureBox';
 import { InfoBubbleButton } from '../components/InfoBubbleButton';
 
+const DRAFT_STORAGE_KEY = 'eye_on_ci_inquiry_draft_v1';
+
 const CONNECTED_RESEARCH_APPS = [
   {
     id: 'ci-research-app-1',
@@ -64,7 +66,26 @@ export const InquiriesView: React.FC = () => {
   const [visibleItemsCount, setVisibleItemsCount] = useState(3);
   const [openAccordionIdx, setOpenAccordionIdx] = useState<number | null>(null);
   const [flippedCard, setFlippedCard] = useState(false);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(() => {
+    try {
+      return localStorage.getItem(DRAFT_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+
+  const handleDraftChange = (value: string) => {
+    setDraft(value);
+    try {
+      if (value.trim()) {
+        localStorage.setItem(DRAFT_STORAGE_KEY, value);
+      } else {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  };
 
   const modes: Array<{
     id: ConversationViewMode;
@@ -108,7 +129,7 @@ export const InquiriesView: React.FC = () => {
     e.preventDefault();
     if (!selectedInquiry || !draft.trim() || sendingInquiryId) return;
     const text = draft;
-    setDraft('');
+    handleDraftChange('');
     await sendInquiryMessage(selectedInquiry.id, text);
   };
 
@@ -136,48 +157,6 @@ export const InquiriesView: React.FC = () => {
             )}
             onOpenFullGuide={() => openGuideTopic('GUIDE_INQUIRIES_MODES')}
           />
-        </div>
-      </section>
-
-      {/* Connected External Research & Archive Applications */}
-      <section
-        className={`rounded-2xl border border-[#E7E5E4] bg-white p-4 sm:px-5 ${
-          anyInquiryOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Link2 className="h-4 w-4 text-[#0D9488] shrink-0" />
-            <h2 className="font-display text-sm font-bold text-[#0C0A09]">
-              {tr('חיבור לאפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
-            </h2>
-            <InfoBubbleButton
-              size="sm"
-              align="start"
-              title={tr('אפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
-              description={tr(
-                '• מאגר ידע: ספריית מחקר, מקורות השראה ותכנים להעמקת הידע התיאורטי והמעשי בקונטקט אימפרוביזציה.\n• מטריצה סומטית: כלי מיפוי וחקירה מובנה של 4 הצירים ו־120 מושגי התנועה (היכרות, מתקדם וחקר) לאורך מנעד Under ↔ Flow ↔ Over.',
-                '• Knowledge Base: A study library of articles, references, and resources for deepening theoretical and practical Contact Improvisation knowledge.\n• Somatic Matrix: A structured mapping and exploration tool for the 4 axes and 120 movement concepts (Intro, Advanced, and Research) across Under ↔ Flow ↔ Over.',
-              )}
-            />
-          </div>
-        </div>
-
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {CONNECTED_RESEARCH_APPS.map((app) => (
-            <a
-              key={app.id}
-              href={appendLangQuery(app.url, language)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${app.accentBg}`}
-            >
-              <span className="min-w-0 text-start text-xs font-bold truncate">
-                {tr(app.titleHe, app.titleEn)}
-              </span>
-              <ExternalLink className="h-4 w-4 shrink-0" />
-            </a>
-          ))}
         </div>
       </section>
 
@@ -306,7 +285,7 @@ export const InquiriesView: React.FC = () => {
                   <input
                     type="text"
                     value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
+                    onChange={(e) => handleDraftChange(e.target.value)}
                     disabled={Boolean(sendingInquiryId)}
                     placeholder={tr('שתף מחשבה או שאל...', 'Share or ask...')}
                     className="flex-1 rounded-xl border border-[#DCE8F5] bg-[#FBFDFF] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
@@ -419,6 +398,48 @@ export const InquiriesView: React.FC = () => {
           <span>{tr('עוד נושאי חקר (+3)', 'More Inquiries (+3)')}</span>
         </button>
       )}
+
+      {/* Connected External Research & Archive Applications */}
+      <section
+        className={`rounded-2xl border border-[#E7E5E4] bg-white p-4 sm:px-5 ${
+          anyInquiryOpen ? 'ci-bg-dim-blur' : 'transition-all duration-300'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link2 className="h-4 w-4 text-[#0D9488] shrink-0" />
+            <h2 className="font-display text-sm font-bold text-[#0C0A09]">
+              {tr('חיבור לאפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
+            </h2>
+            <InfoBubbleButton
+              size="sm"
+              align="start"
+              title={tr('אפליקציות חקר וארכיון משלימות', 'Connected Research & Archive Apps')}
+              description={tr(
+                '• מאגר ידע: ספריית מחקר, מקורות השראה ותכנים להעמקת הידע התיאורטי והמעשי בקונטקט אימפרוביזציה.\n• מטריצה סומטית: כלי מיפוי וחקירה מובנה של 4 הצירים ו־120 מושגי התנועה (היכרות, מתקדם וחקר) לאורך מנעד Under ↔ Flow ↔ Over.',
+                '• Knowledge Base: A study library of articles, references, and resources for deepening theoretical and practical Contact Improvisation knowledge.\n• Somatic Matrix: A structured mapping and exploration tool for the 4 axes and 120 movement concepts (Intro, Advanced, and Research) across Under ↔ Flow ↔ Over.',
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {CONNECTED_RESEARCH_APPS.map((app) => (
+            <a
+              key={app.id}
+              href={appendLangQuery(app.url, language)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${app.accentBg}`}
+            >
+              <span className="min-w-0 text-start text-xs font-bold truncate">
+                {tr(app.titleHe, app.titleEn)}
+              </span>
+              <ExternalLink className="h-4 w-4 shrink-0" />
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* Always-Visible Step Navigation Bar */}
       <div
